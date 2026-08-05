@@ -86,7 +86,7 @@ app.post('/api/upload', upload.single('file'), async function (req, res) {
       const filepath = path.join(uploadsDir, filename);
       fs.writeFileSync(filepath, webpBuffer);
 
-      const url = '/uploads/' + filename;
+      const url = 'uploads/' + filename;
       return res.json({ url: url, filename: filename, size: webpBuffer.length, compressed: true });
     } else {
       // SVG / GIF 或 sharp 不可用 → 原样保存
@@ -96,7 +96,7 @@ app.post('/api/upload', upload.single('file'), async function (req, res) {
       const filepath = path.join(uploadsDir, filename);
       fs.writeFileSync(filepath, req.file.buffer);
 
-      const url = '/uploads/' + filename;
+      const url = 'uploads/' + filename;
       return res.json({ url: url, filename: filename, size: req.file.size, compressed: false });
     }
   } catch (e) {

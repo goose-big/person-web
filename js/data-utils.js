@@ -7,14 +7,22 @@
  * 被 projects.js / blog.js / artwork.js / blog-profile.js 共用
  */
 
-/* 图片路径修正：file:// 协议下 /uploads/xxx 无法加载，自动补全 */
+/* 图片路径修正：兼容 file:// / localhost / GitHub Pages 三种环境 */
 function fixImgUrl(url) {
   if (!url || typeof url !== 'string') return url;
-  // 外部链接和 base64 不改
   if (url.indexOf('http://') === 0 || url.indexOf('https://') === 0 || url.indexOf('data:image/') === 0) return url;
-  // /uploads/ 开头的相对路径 → 补全
-  if (url.indexOf('/uploads/') === 0 && window.location.protocol === 'file:') {
-    return 'http://localhost:3000' + url;
+
+  // file:// 协议 → 补全为 localhost:3000
+  if (window.location.protocol === 'file:') {
+    if (url.indexOf('/uploads/') === 0) return 'http://localhost:3000' + url;
+    if (url.indexOf('uploads/') === 0) return 'http://localhost:3000/' + url;
+    return url;
+  }
+
+  // http/https 环境：绝对路径 /uploads/xxx 在子目录下会指向域名根路径
+  // 如 GitHub Pages /person-web/ 下 /uploads/x.webp 会错误指向 xxx.github.io/uploads/x.webp
+  if (url.indexOf('/uploads/') === 0 && window.location.pathname.split('/').length > 2) {
+    return url.substring(1); // 去掉前导 / ，变成相对路径
   }
   return url;
 }
