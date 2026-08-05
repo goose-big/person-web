@@ -1,0 +1,340 @@
+/* ===== 首页游戏风格（淡色主题） ===== */
+body {
+  background: var(--bg) url('../333.jpg') center/cover no-repeat fixed;
+}
+
+/* 首页主界面 */
+.game-hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120px 20px 60px;
+  text-align: center;
+  position: relative;
+  background: linear-gradient(160deg, #dfefed 0%, #cceae6 40%, #b8dcd6 100%);
+  overflow: hidden;
+}
+
+.game-hero::before {
+  content: '';
+  position: absolute;
+  top: -20%;
+  right: -10%;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(165,135,107,0.15) 0%, transparent 70%);
+  border-radius: 50%;
+  animation: heroFloat 8s ease-in-out infinite;
+}
+
+.game-hero::after {
+  content: '';
+  position: absolute;
+  bottom: -15%;
+  left: -5%;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(168,192,224,0.2) 0%, transparent 70%);
+  border-radius: 50%;
+  animation: heroFloat 10s ease-in-out infinite reverse;
+}
+
+@keyframes heroFloat {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(20px, -30px); }
+}
+
+.game-hero > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* 标题框 */
+.game-title-frame {
+  position: relative;
+  padding: 40px 60px;
+  border: 1.5px solid var(--primary);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  margin-bottom: 30px;
+  box-shadow: var(--shadow);
+}
+
+.game-subtitle {
+  font-size: 0.85rem;
+  color: var(--primary);
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+
+.game-title {
+  font-size: 3.2rem;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: 3px;
+  line-height: 1.3;
+  margin: 0 0 10px;
+}
+
+.game-title .highlight {
+  color: var(--primary-dark);
+}
+
+.game-desc {
+  font-size: 1rem;
+  color: var(--text-light);
+  line-height: 1.8;
+  margin-bottom: 32px;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* 按钮 */
+.game-buttons {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.game-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 42px;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  border-radius: 50px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: var(--transition);
+}
+
+.game-btn-primary {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: #fff;
+  border: none;
+  box-shadow: 0 4px 16px rgba(90, 127, 168, 0.35);
+}
+
+.game-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(90, 127, 168, 0.45);
+}
+
+.game-btn-outline {
+  background: transparent;
+  color: var(--primary-dark);
+  border: 1.5px solid var(--primary);
+}
+
+.game-btn-outline:hover {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* ===== 勋章精选作品 ===== */
+.medals-section {
+  padding: 20px 20px 100px;
+  text-align: center;
+}
+
+.medals-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 3px;
+  margin-bottom: 8px;
+}
+
+.medals-subtitle {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  letter-spacing: 2px;
+  margin-bottom: 48px;
+}
+
+.medals-grid {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  flex-wrap: wrap;
+}
+
+.medal-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.4s, box-shadow 0.4s;
+  width: 200px;
+  padding: 24px 16px;
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.medal-item:hover {
+  transform: translateY(-10px);
+  box-shadow: var(--shadow-hover);
+  border-color: rgba(165,135,107, 0.35);
+}
+
+.medal-icon-wrap {
+  width: 120px;
+  height: 120px;
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.medal-ring {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 3px solid;
+  opacity: 0.5;
+  animation: medalPulse 3s ease-in-out infinite;
+}
+
+.medal-item:nth-child(1) .medal-ring {
+  border-color: #c8a050;
+  box-shadow: 0 0 16px rgba(200, 160, 80, 0.2);
+  animation-delay: 0s;
+}
+.medal-item:nth-child(2) .medal-ring {
+  border-color: #9098a8;
+  box-shadow: 0 0 16px rgba(144, 152, 168, 0.2);
+  animation-delay: 0.5s;
+}
+.medal-item:nth-child(3) .medal-ring {
+  border-color: #b08860;
+  box-shadow: 0 0 16px rgba(176, 136, 96, 0.2);
+  animation-delay: 1s;
+}
+
+@keyframes medalPulse {
+  0%, 100% { transform: scale(1); opacity: 0.4; }
+  50% { transform: scale(1.08); opacity: 0.8; }
+}
+
+.medal-icon {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  position: relative;
+  z-index: 1;
+  border: 4px solid;
+  overflow: hidden;
+}
+
+.medal-item:nth-child(1) .medal-icon {
+  border-color: #c8a050;
+  background: radial-gradient(circle at 40% 35%, #f5e8c8 0%, #d4b870 100%);
+}
+.medal-item:nth-child(2) .medal-icon {
+  border-color: #a0a8b8;
+  background: radial-gradient(circle at 40% 35%, #e8ecf4 0%, #b0b8c8 100%);
+}
+.medal-item:nth-child(3) .medal-icon {
+  border-color: #c09870;
+  background: radial-gradient(circle at 40% 35%, #e8d0b8 0%, #b89068 100%);
+}
+
+.medal-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.medal-icon .medal-emoji {
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15));
+}
+
+.medal-ribbon {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+}
+
+.medal-ribbon-l,
+.medal-ribbon-r {
+  width: 20px;
+  height: 30px;
+}
+
+.medal-item:nth-child(1) .medal-ribbon-l,
+.medal-item:nth-child(1) .medal-ribbon-r {
+  background: #c8a050;
+  clip-path: polygon(0 0, 100% 20%, 100% 100%, 0 80%);
+}
+.medal-item:nth-child(1) .medal-ribbon-r {
+  clip-path: polygon(0 20%, 100% 0, 100% 80%, 0 100%);
+}
+
+.medal-item:nth-child(2) .medal-ribbon-l,
+.medal-item:nth-child(2) .medal-ribbon-r {
+  background: #9098a8;
+  clip-path: polygon(0 0, 100% 20%, 100% 100%, 0 80%);
+}
+.medal-item:nth-child(2) .medal-ribbon-r {
+  clip-path: polygon(0 20%, 100% 0, 100% 80%, 0 100%);
+}
+
+.medal-item:nth-child(3) .medal-ribbon-l,
+.medal-item:nth-child(3) .medal-ribbon-r {
+  background: #b08860;
+  clip-path: polygon(0 0, 100% 20%, 100% 100%, 0 80%);
+}
+.medal-item:nth-child(3) .medal-ribbon-r {
+  clip-path: polygon(0 20%, 100% 0, 100% 80%, 0 100%);
+}
+
+.medal-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+
+.medal-tier {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.medal-item:nth-child(1) .medal-tier { color: #b89030; }
+.medal-item:nth-child(2) .medal-tier { color: #788090; }
+.medal-item:nth-child(3) .medal-tier { color: #a07040; }
+
+/* 响应式 */
+@media (max-width: 768px) {
+  .game-title-frame { padding: 30px 24px; }
+  .game-title { font-size: 2rem; }
+  .game-subtitle { font-size: 0.72rem; letter-spacing: 3px; }
+  .game-btn { padding: 12px 32px; font-size: 0.85rem; }
+  .medals-grid { gap: 24px; }
+  .medal-item { width: 160px; }
+  .medal-icon-wrap { width: 90px; height: 90px; }
+  .medal-icon { width: 90px; height: 90px; font-size: 2.2rem; }
+}

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>作品集 | 个人作品集</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .category-section {
+      margin-bottom: 80px;
+      scroll-margin-top: 100px;
+    }
+
+    .category-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 32px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .category-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(165,135,107,0.12), rgba(165,135,107,0.06));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+
+    .category-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .category-count {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 400;
+      margin-left: 8px;
+    }
+
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .category-grid .portfolio-item {
+      margin: 0;
+    }
+
+    .category-nav {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 60px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 80px;
+      z-index: 100;
+      padding: 12px 0;
+      background: rgba(244, 247, 251, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 50px;
+    }
+
+    .category-nav-link {
+      padding: 8px 22px;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      color: var(--text-light);
+      cursor: pointer;
+      transition: var(--transition);
+      border: 1.5px solid transparent;
+      background: transparent;
+      white-space: nowrap;
+    }
+
+    .category-nav-link:hover {
+      color: var(--primary-dark);
+      background: rgba(165,135,107,0.06);
+    }
+
+    .category-nav-link.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    @media (max-width: 768px) {
+      .category-section {
+        margin-bottom: 50px;
+      }
+      .category-nav {
+        top: 70px;
+        gap: 6px;
+      }
+      .category-nav-link {
+        padding: 6px 14px;
+        font-size: 0.8rem;
+      }
+      .category-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="logo">Portfolio</a>
+    <ul class="nav-links">
+      <li><a href="index.html">首页</a></li>
+      <li><a href="about.html">关于我</a></li>
+      <li><a href="portfolio.html" class="active">作品集</a></li>
+      <li><a href="experience.html">项目经历</a></li>
+      <li><a href="blog.html">动态博客</a></li>
+      <li><a href="artwork.html">绘画作品</a></li>
+      <li><a href="contact.html">联系我</a></li>
+    </ul>
+    <div class="nav-toggle">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <section class="section" style="padding-top:140px;">
+    <div class="container">
+      <h2 class="section-title">作品集</h2>
+      <p class="section-subtitle">每一件作品，都是一段故事</p>
+
+      <div class="category-nav" id="categoryNav"></div>
+
+      <div id="portfolioContent"></div>
+
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 Portfolio. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/auth.js"></script>
+  <script src="js/data-utils.js"></script>
+  <script src="js/projects.js"></script>
+  <script>
+    // 动态渲染作品集
+    (function() {
+      const data = getProjects();
+      const ids = Object.keys(data);
+      if (ids.length === 0) {
+        document.getElementById('portfolioContent').innerHTML =
+          '<p style="text-align:center;color:var(--text-muted);padding:60px;">暂无作品，请前往后台添加</p>';
+        return;
+      }
+
+      // 按分类分组
+      const categories = {};
+      ids.forEach(function(id) {
+        var cat = data[id].category || '其他';
+        if (!categories[cat]) categories[cat] = [];
+        categories[cat].push(id);
+      });
+
+      var categoryOrder = Object.keys(categories);
+
+      // 分类图标映射（动态读取）
+      var catIcons = {};
+      getCategories().forEach(function(c) { catIcons[c.name] = c.icon; });
+
+      // 渲染分类导航
+      var navHtml = '';
+      categoryOrder.forEach(function(cat, i) {
+        var icon = catIcons[cat] || '📦';
+        navHtml += '<a href="#cat-' + i + '" class="category-nav-link' + (i === 0 ? ' active' : '') + '" data-target="cat-' + i + '">' + icon + ' ' + cat + '</a>';
+      });
+      document.getElementById('categoryNav').innerHTML = navHtml;
+
+      // 渲染分类区块
+      var contentHtml = '';
+      categoryOrder.forEach(function(cat, i) {
+        var projectIds = categories[cat];
+        var icon = catIcons[cat] || '📦';
+
+        contentHtml += '<div class="category-section" id="cat-' + i + '">';
+        contentHtml += '<div class="category-header">';
+        contentHtml += '<div class="category-icon">' + icon + '</div>';
+        contentHtml += '<div><h3 class="category-title">' + cat + ' <span class="category-count">' + projectIds.length + ' 件作品</span></h3></div>';
+        contentHtml += '</div>';
+        contentHtml += '<div class="category-grid">';
+
+        projectIds.forEach(function(id) {
+          var p = data[id];
+          contentHtml += '<a href="portfolio-detail.html#' + id + '" class="portfolio-item">';
+          contentHtml += '<div class="portfolio-thumb">';
+          if (p.cover) {
+            contentHtml += '<img src="' + fixImgUrl(p.cover) + '" alt="' + p.title + '" style="width:100%;height:100%;object-fit:cover;">';
+          } else {
+            contentHtml += '📦';
+          }
+          contentHtml += '<div class="portfolio-overlay"><span>查看详情</span></div>';
+          contentHtml += '</div>';
+          contentHtml += '<div class="portfolio-details">';
+          contentHtml += '<div class="work-category">' + (p.category || '未分类') + '</div>';
+          contentHtml += '<div class="work-title">' + (p.title || '未命名') + '</div>';
+          contentHtml += '</div>';
+          contentHtml += '</a>';
+        });
+
+        contentHtml += '</div></div>';
+      });
+
+      document.getElementById('portfolioContent').innerHTML = contentHtml;
+
+      // 分类导航交互
+      var nav = document.getElementById('categoryNav');
+      var links = nav.querySelectorAll('.category-nav-link');
+      var sections = [];
+
+      links.forEach(function(link) {
+        var targetId = link.dataset.target;
+        var section = document.getElementById(targetId);
+        if (section) sections.push({ section: section, link: link });
+      });
+
+      links.forEach(function(link) {
+        link.addEventListener('click', function(e) {
+          e.preventDefault();
+          var target = document.getElementById(this.dataset.target);
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            links.forEach(function(l) { l.classList.remove('active'); });
+            var activeLink = nav.querySelector('[data-target="' + entry.target.id + '"]');
+            if (activeLink) activeLink.classList.add('active');
+          }
+        });
+      }, { threshold: 0.3, rootMargin: '-120px 0px -50% 0px' });
+
+      sections.forEach(function(s) { observer.observe(s.section); });
+    })();
+  </script>
+  <script src="js/main.js"></script>
+</body>
+</html>

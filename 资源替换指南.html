@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>美术资源替换指南 | 个人作品集</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+      background: #f4f7fb;
+      color: #2c3e50;
+      padding: 60px 5%;
+      line-height: 1.8;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+    h1 {
+      font-size: 2rem;
+      text-align: center;
+      margin-bottom: 8px;
+      color: #5a7fa8;
+    }
+    .subtitle {
+      text-align: center;
+      color: #8a9aaa;
+      margin-bottom: 48px;
+      font-size: 0.9rem;
+    }
+    h2 {
+      font-size: 1.3rem;
+      color: #5a7fa8;
+      margin: 40px 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(122,156,198,0.18);
+    }
+    h3 {
+      font-size: 1.05rem;
+      color: #2c3e50;
+      margin: 20px 0 10px;
+    }
+    p { margin-bottom: 12px; color: #5a6a7a; }
+    ul, ol { margin: 12px 0 12px 24px; color: #5a6a7a; }
+    li { margin-bottom: 6px; }
+    code {
+      background: rgba(122,156,198,0.1);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.9em;
+      color: #5a7fa8;
+      font-family: 'Consolas', 'Monaco', monospace;
+    }
+    pre {
+      background: #fff;
+      border: 1px solid rgba(122,156,198,0.18);
+      border-radius: 12px;
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      margin: 12px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(90,127,168,0.06);
+    }
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid rgba(122,156,198,0.1);
+    }
+    th {
+      background: rgba(122,156,198,0.08);
+      font-weight: 600;
+      color: #5a7fa8;
+      font-size: 0.85rem;
+    }
+    td { font-size: 0.85rem; color: #5a6a7a; }
+    .note {
+      background: rgba(122,156,198,0.06);
+      border-left: 4px solid #7a9cc6;
+      padding: 14px 18px;
+      border-radius: 0 8px 8px 0;
+      margin: 16px 0;
+      font-size: 0.88rem;
+    }
+    .note strong { color: #5a7fa8; }
+    .highlight {
+      background: #fffbe6;
+      border-left: 4px solid #e6c830;
+      padding: 14px 18px;
+      border-radius: 0 8px 8px 0;
+      margin: 16px 0;
+      font-size: 0.88rem;
+    }
+    img { max-width: 100%; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+<h1>🎨 美术资源替换指南</h1>
+<p class="subtitle">个人作品集网站 · 自定义图片/图标/背景资源操作手册</p>
+
+<!-- ==================== 一、资源目录结构 ==================== -->
+<h2>一、推荐资源目录结构</h2>
+<p>在项目根目录下创建 <code>assets/</code> 文件夹，按类型存放所有美术资源：</p>
+<pre>项目作品集/
+├── assets/
+│   ├── icons/        ← 图标（导航、按钮、勋章等）
+│   ├── characters/   ← 角色立绘（关于我页面角色切换用）
+│   ├── medals/       ← 勋章封面图（首页精选作品用）
+│   ├── backgrounds/  ← 背景图（页面背景、Banner 等）
+│   ├── ui/           ← UI 元素（按钮装饰、边框、分隔线等）
+│   └── favicon/      ← 网站图标（favicon.ico 等）
+├── index.html
+├── about.html
+├── ...</pre>
+
+<div class="note">
+  <strong>文件格式要求：</strong>
+  <ul>
+    <li>图标/Logo：推荐 <strong>PNG</strong>（透明背景）或 <strong>SVG</strong>（矢量可缩放）</li>
+    <li>角色立绘：推荐 <strong>PNG</strong>（透明背景），尺寸建议 <strong>360×440px</strong> 以上</li>
+    <li>勋章/作品封面：<strong>JPG</strong> 或 <strong>PNG</strong>，尺寸建议 <strong>240×240px</strong> 以上</li>
+    <li>背景图：<strong>JPG</strong>（文件小）或 <strong>PNG</strong>，推荐分辨率 <strong>1920×1080</strong></li>
+    <li>文件命名：使用英文+数字，避免中文和空格，如 <code>char_engineer.png</code></li>
+  </ul>
+</div>
+
+
+<!-- ==================== 二、首页 ==================== -->
+<h2>二、首页（index.html）资源替换</h2>
+
+<h3>2.1 导航栏 Logo</h3>
+<p>当前为文字 "⚔ PORTFOLIO"，可替换为图片 Logo：</p>
+<pre>// 找到 index.html 第 356 行左右
+&lt;a href="index.html" class="logo"&gt;⚔ PORTFOLIO&lt;/a&gt;
+
+// 替换为图片：
+&lt;a href="index.html" class="logo"&gt;
+  &lt;img src="assets/icons/logo.png" alt="Logo" style="height:32px;"&gt;
+&lt;/a&gt;</pre>
+
+<h3>2.2 首页 Banner 背景</h3>
+<p>当前为渐变背景，可替换为自定义背景图：</p>
+<pre>// 在 index.html 的 &lt;style&gt; 中找到 .game-hero
+.game-hero {
+  /* 在现有 background 后追加： */
+  background:
+    url('assets/backgrounds/hero-bg.jpg') center/cover no-repeat,
+    linear-gradient(160deg, #e8eef6 0%, #d4e0f0 40%, #c8d8ec 100%);
+}</pre>
+
+<h3>2.3 勋章精选作品封面图</h3>
+<p>勋章封面图通过后台管理页面 <code>admin.html</code> 上传，无需改代码。在后台编辑作品时，<strong>封面图</strong>字段填入图片路径即可。</p>
+<p>留空时自动使用作品 emoji 图标（📦），上传后自动替换为图片。</p>
+
+<h3>2.4 按钮样式</h3>
+<p>按钮当前为圆角蓝色渐变，可替换背景色：</p>
+<pre>// .game-btn-primary 的渐变颜色
+.game-btn-primary {
+  background: linear-gradient(135deg, #你的颜色1, #你的颜色2);
+}</pre>
+
+
+<!-- ==================== 三、关于我 ==================== -->
+<h2>三、关于我（about.html）资源替换</h2>
+
+<h3>3.1 角色立绘替换</h3>
+<p>在 <code>about.html</code> 底部脚本的 <code>characters</code> 数组中，将 <code>img</code> 字段设为你的图片路径：</p>
+<pre>var characters = [
+  {
+    name: '嵌入式工程师',
+    title: 'Embedded System Developer',
+    emoji: '🧑‍💻',                        // 图片加载失败时的备用图标
+    img: 'assets/characters/engineer.png'  // ← 替换为你的角色立绘路径
+  },
+  {
+    name: '算法竞赛者',
+    title: 'Algorithm Competitor',
+    emoji: '🧮',
+    img: 'assets/characters/coder.png'     // ← 替换
+  },
+  {
+    name: '创客手艺人',
+    title: 'Maker & Crafter',
+    emoji: '🛠️',
+    img: 'assets/characters/maker.png'     // ← 替换
+  }
+];</pre>
+
+<div class="note">
+  <strong>角色立绘规格建议：</strong>
+  <ul>
+    <li>尺寸：宽 180×高 220px 以上（推荐 360×440px @2x）</li>
+    <li>格式：PNG（透明背景），让角色浮在卡片上效果更好</li>
+    <li>风格：与网站整体淡色主题协调，线条干净、色调柔和</li>
+  </ul>
+</div>
+
+<h3>3.2 属性条图标</h3>
+<p>属性面板中的 emoji 图标可直接替换为你喜欢的 emoji 或图片：</p>
+<pre>// 在 about.html 中找到 stat-row 结构
+&lt;span class="stat-icon"&gt;❤️&lt;/span&gt;   // C/C++ 技能图标
+&lt;span class="stat-icon"&gt;💙&lt;/span&gt;   // Python 技能图标
+&lt;span class="stat-icon"&gt;⚔️&lt;/span&gt;   // 嵌入式开发
+&lt;span class="stat-icon"&gt;🛡️&lt;/span&gt;   // 算法结构
+&lt;span class="stat-icon"&gt;⚡&lt;/span&gt;   // 数学建模
+&lt;span class="stat-icon"&gt;🔮&lt;/span&gt;   // RTOS/Linux
+
+// 可替换为自定义 PNG 图标：
+&lt;img src="assets/icons/skill-cpp.png" alt="" style="width:24px;height:24px;"&gt;</pre>
+
+<h3>3.3 属性条颜色</h3>
+<p>RPG 属性条的颜色可自定义：</p>
+<pre>// 在 about.html 的 &lt;style&gt; 中找到以下类
+.bar-hp  { background: linear-gradient(90deg, #7a9cc6, #5a7fa8); }  // C/C++
+.bar-mp  { background: linear-gradient(90deg, #6b9fd4, #4a7db8); }  // Python
+.bar-atk { background: linear-gradient(90deg, #e09070, #c87050); }  // 嵌入式
+.bar-def { background: linear-gradient(90deg, #c8b060, #a89840); }  // 算法
+.bar-spd { background: linear-gradient(90deg, #70b8b0, #509890); }  // 建模</pre>
+
+<h3>3.4 快捷菜单图标</h3>
+<pre>// 在 about.html 中找到 menu-btn-icon
+&lt;span class="menu-btn-icon"&gt;📦&lt;/span&gt;   // 作品集
+&lt;span class="menu-btn-icon"&gt;📜&lt;/span&gt;   // 项目经历
+&lt;span class="menu-btn-icon"&gt;📝&lt;/span&gt;   // 动态博客
+&lt;span class="menu-btn-icon"&gt;🎨&lt;/span&gt;   // 绘画作品
+&lt;span class="menu-btn-icon"&gt;📨&lt;/span&gt;   // 联系我</pre>
+
+<h3>3.5 荣誉证书物品栏</h3>
+<p>修改 <code>about.html</code> 中物品栏的文本内容，以及稀有度颜色条：</p>
+<pre>// 稀有度颜色自定义
+.rarity-legendary { background: linear-gradient(180deg, #f0c060, #e09030); }  // 传说
+.rarity-epic      { background: linear-gradient(180deg, #c060f0, #8030c0); }  // 史诗
+.rarity-rare      { background: linear-gradient(180deg, #4488ee, #2040a0); }  // 稀有
+.rarity-uncommon  { background: linear-gradient(180deg, #44cc66, #208040); }  // 精良</pre>
+
+
+<!-- ==================== 四、全局样式 ==================== -->
+<h2>四、全局样式资源替换（css/style.css）</h2>
+
+<h3>4.1 网站主色调</h3>
+<p>在 <code>css/style.css</code> 的 <code>:root</code> 中修改全局 CSS 变量：</p>
+<pre>:root {
+  --primary:       #7a9cc6;   /* 主色（当前：静谧蓝） */
+  --primary-light: #a8c0e0;   /* 浅主色 */
+  --primary-dark:  #5a7fa8;   /* 深主色 */
+  --bg:            #f4f7fb;   /* 页面背景色 */
+  --bg-card:       rgba(255,255,255,0.72);  /* 卡片背景 */
+  --text:          #2c3e50;   /* 主文字色 */
+  --text-light:    #5a6a7a;   /* 浅文字色 */
+  --text-muted:    #8a9aaa;   /* 弱文字色 */
+  --border:        rgba(122,156,198,0.18);  /* 边框色 */
+  --shadow:        0 8px 32px rgba(90,127,168,0.10);  /* 卡片阴影 */
+}</pre>
+
+<h3>4.2 网站 Favicon</h3>
+<p>将你的 <code>favicon.ico</code> 或 <code>favicon.png</code> 放入项目根目录，在每个 HTML 的 <code>&lt;head&gt;</code> 中添加：</p>
+<pre>&lt;link rel="icon" type="image/png" href="favicon.png"&gt;</pre>
+
+<h3>4.3 导航栏磨砂效果</h3>
+<pre>.navbar {
+  background: var(--bg-glass);               /* 背景色 */
+  backdrop-filter: blur(20px) saturate(1.4);  /* 模糊强度（调大=更模糊） */
+}</pre>
+
+
+<!-- ==================== 五、其他页面 ==================== -->
+<h2>五、其他页面资源替换</h2>
+
+<table>
+  <thead>
+    <tr><th>页面</th><th>可替换资源</th><th>位置</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>portfolio.html</td>
+      <td>作品封面图、分类图标</td>
+      <td>后台管理 → 编辑作品 → 封面图字段</td>
+    </tr>
+    <tr>
+      <td>blog.html</td>
+      <td>博客封面图</td>
+      <td>后台管理 → 博客管理 → 封面图字段</td>
+    </tr>
+    <tr>
+      <td>artwork.html</td>
+      <td>绘画作品封面图</td>
+      <td>后台管理 → 绘画作品管理 → 封面图字段</td>
+    </tr>
+    <tr>
+      <td>experience.html</td>
+      <td>时间线图标、项目截图</td>
+      <td>experience.html 中的 HTML 结构</td>
+    </tr>
+    <tr>
+      <td>contact.html</td>
+      <td>社交图标、头像</td>
+      <td>contact.html 中的 HTML 结构</td>
+    </tr>
+    <tr>
+      <td>所有页面</td>
+      <td>页脚信息</td>
+      <td>每个 HTML 底部的 &lt;footer&gt; 标签</td>
+    </tr>
+  </tbody>
+</table>
+
+
+<!-- ==================== 六、快速参考 ==================== -->
+<h2>六、快速参考表</h2>
+
+<table>
+  <thead>
+    <tr><th>你想改什么</th><th>改哪个文件</th><th>改什么位置</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>角色立绘</td><td>about.html</td><td>底部 <code>characters</code> 数组的 <code>img</code> 字段</td></tr>
+    <tr><td>角色名字/称号</td><td>about.html</td><td>底部 <code>characters</code> 数组的 <code>name</code>/<code>title</code></td></tr>
+    <tr><td>技能属性值</td><td>about.html</td><td><code>data-width="90"</code> 等属性值</td></tr>
+    <tr><td>荣誉证书列表</td><td>about.html</td><td><code>items-grid</code> 内的 <code>item-card</code> 结构</td></tr>
+    <tr><td>勋章封面图</td><td>admin.html</td><td>后台管理 → 编辑作品 → 封面图</td></tr>
+    <tr><td>网站主色调</td><td>css/style.css</td><td><code>:root</code> 中的 CSS 变量</td></tr>
+    <tr><td>导航栏 Logo</td><td>所有 HTML</td><td><code>&lt;a class="logo"&gt;</code> 标签</td></tr>
+    <tr><td>网站 Favicon</td><td>所有 HTML</td><td><code>&lt;head&gt;</code> 中添加 <code>&lt;link rel="icon"&gt;</code></td></tr>
+    <tr><td>作品/博客内容</td><td>admin.html</td><td>后台管理直接编辑</td></tr>
+  </tbody>
+</table>
+
+<div class="highlight">
+  <strong>⚠ 提示：</strong>修改 HTML/CSS 代码后，浏览器中按 <strong>Ctrl+Shift+R</strong>（强制刷新）才能看到最新效果。如果使用服务器运行（server.js），修改后需重启服务器。
+</div>
+
+</div>
+</body>
+</html>

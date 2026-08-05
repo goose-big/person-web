@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>绘画作品 - 个人作品集</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .artwork-page {
+      padding-top: 120px;
+      padding-bottom: 60px;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding-left: 1.5%;
+      padding-right: 3%;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .page-header h1 {
+      font-size: 2rem;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .page-header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .artwork-layout {
+      display: flex;
+      gap: 32px;
+      align-items: flex-start;
+    }
+
+    .artwork-sidebar {
+      width: 170px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 100px;
+    }
+
+    .artwork-sidebar h3 {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      font-weight: 500;
+      letter-spacing: 1px;
+      padding-left: 4px;
+    }
+
+    .artwork-cat-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      color: var(--text);
+      transition: all 0.2s;
+      margin-bottom: 2px;
+      border: 1px solid transparent;
+    }
+
+    .artwork-cat-item:hover {
+      background: rgba(165,135,107,0.06);
+      color: var(--primary);
+    }
+
+    .artwork-cat-item.active {
+      background: rgba(165,135,107,0.12);
+      border-color: rgba(165,135,107,0.3);
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+
+    .artwork-cat-icon { font-size: 1.05rem; width: 22px; text-align: center; flex-shrink: 0; }
+
+    .artwork-cat-count {
+      margin-left: auto;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      background: var(--bg-alt);
+      padding: 2px 8px;
+      border-radius: 10px;
+      min-width: 24px;
+      text-align: center;
+    }
+
+    .artwork-cat-item.active .artwork-cat-count {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .artwork-masonry { flex: 1; min-width: 0; display: flex; gap: 12px; align-items: flex-start; }
+    .artwork-column { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+
+    .artwork-card {
+      background: var(--bg-card);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 1px 8px rgba(0,0,0,0.04);
+      transition: transform 0.3s, box-shadow 0.3s;
+      cursor: pointer;
+      border: 1px solid var(--border);
+    }
+
+    .artwork-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    }
+
+    .artwork-cover {
+      width: 100%;
+      background: var(--bg-alt);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      min-height: 80px;
+    }
+
+    .artwork-cover img { width: 100%; display: block; height: auto; }
+    .artwork-cover-icon { font-size: 2rem; padding: 24px 0; display: block; }
+
+    .artwork-body { padding: 10px 14px 14px; }
+    .artwork-meta { display: flex; justify-content: space-between; font-size: 0.65rem; color: var(--text-muted); margin-bottom: 4px; }
+    .artwork-title { font-size: 0.82rem; font-weight: 600; color: var(--text); margin-bottom: 4px; line-height: 1.35; }
+    .artwork-desc { font-size: 0.7rem; color: var(--text-muted); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .artwork-tags { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 8px; }
+    .artwork-tag { font-size: 0.62rem; padding: 2px 6px; border-radius: 20px; background: var(--bg-alt); color: var(--text-muted); }
+
+    /* ===== 卡片式图片弹窗 ===== */
+    .lightbox-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(40,30,22,0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      animation: lbFadeIn 0.25s ease;
+      padding: 30px;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+    .lightbox-overlay.active { display: flex; }
+
+    @keyframes lbFadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .lightbox-container {
+      display: flex;
+      flex-direction: row;
+      width: 100%;
+      max-width: 1000px;
+      max-height: 85vh;
+      background: #fff;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.08);
+      position: relative;
+    }
+
+    /* 左侧图片区 */
+    .lightbox-image-area {
+      position: relative;
+      background: #1a1510;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      min-width: 0;
+      min-height: 300px;
+      overflow: hidden;
+    }
+
+    .lightbox-image-area img {
+      max-width: 100%;
+      max-height: 80vh;
+      object-fit: contain;
+      display: block;
+    }
+
+    .lightbox-image-area .no-image-placeholder {
+      font-size: 4rem;
+      color: rgba(255,255,255,0.2);
+      padding: 60px 0;
+    }
+
+    .lightbox-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fff;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      z-index: 2;
+    }
+    .lightbox-arrow:hover { background: rgba(255,255,255,0.3); }
+    .lightbox-arrow:disabled { opacity: 0.2; cursor: default; }
+    .lightbox-arrow-left { left: 12px; }
+    .lightbox-arrow-right { right: 12px; }
+
+    .lightbox-dot-nav {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 5px;
+      padding: 4px 10px;
+      background: rgba(0,0,0,0.3);
+      border-radius: 12px;
+    }
+    .lightbox-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.35);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .lightbox-dot.active { background: #fff; width: 18px; border-radius: 4px; }
+
+    /* 右侧信息区 */
+    .lightbox-info-area {
+      width: 360px;
+      flex-shrink: 0;
+      padding: 20px 28px 24px;
+      overflow-y: auto;
+      border-left: 1px solid var(--border);
+    }
+
+    .lightbox-info-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .lightbox-info-icon {
+      font-size: 2rem;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .lightbox-info-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+
+    .lightbox-info-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .lightbox-info-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .lightbox-info-tag {
+      font-size: 0.68rem;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: var(--bg-alt);
+      color: var(--text-muted);
+    }
+
+    .lightbox-info-body h3 {
+      font-size: 0.95rem;
+      color: var(--text);
+      margin: 14px 0 4px;
+      font-weight: 600;
+    }
+
+    .lightbox-info-body p {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      line-height: 1.75;
+      margin-bottom: 8px;
+    }
+
+    .lightbox-info-body .lb-desc {
+      font-size: 0.88rem;
+      color: var(--text-light);
+      line-height: 1.7;
+      margin-bottom: 10px;
+    }
+
+    /* 关闭按钮 */
+    .lightbox-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.5);
+      border: none;
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+      z-index: 10001;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .lightbox-close:hover { background: rgba(0,0,0,0.7); }
+
+    .lightbox-counter {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255,255,255,0.5);
+      font-size: 0.75rem;
+      z-index: 10001;
+      display: none;
+    }
+    .lightbox-counter.active { display: block; }
+
+    @media (max-width: 900px) {
+      .lightbox-overlay { padding: 12px; }
+      .lightbox-container { flex-direction: column; max-height: 94vh; border-radius: 16px; }
+      .lightbox-image-area { flex: none; max-height: 40vh; min-height: 180px; }
+      .lightbox-image-area img { max-height: 40vh; }
+      .lightbox-info-area { width: 100%; max-height: 50vh; padding: 16px 18px 20px; border-left: none; border-top: 1px solid var(--border); }
+      .lightbox-arrow { width: 32px; height: 32px; font-size: 1rem; }
+    }
+
+    @media (max-width: 1024px) {
+      .artwork-masonry { gap: 14px; }
+      .artwork-column { gap: 14px; }
+    }
+
+    @media (max-width: 768px) {
+      .artwork-page { padding-left: 4%; padding-right: 4%; }
+      .artwork-layout { flex-direction: column; gap: 20px; }
+      .artwork-sidebar { width: 100%; position: static; }
+      .artwork-sidebar h3 { display: none; }
+      .artwork-sidebar ul { display: flex; flex-wrap: wrap; gap: 6px; }
+      .artwork-cat-item { padding: 7px 14px; border-radius: 20px; font-size: 0.8rem; margin-bottom: 0; }
+      .artwork-cat-count { display: none; }
+      .artwork-masonry { gap: 10px; }
+      .artwork-column { gap: 10px; }
+    }
+
+    @media (max-width: 480px) {
+      .artwork-masonry { flex-direction: column; }
+    }
+  </style>
+</head>
+<body data-page="artwork">
+  <nav class="navbar">
+    <a href="index.html" class="logo">Portfolio</a>
+    <ul class="nav-links">
+      <li><a href="index.html">首页</a></li>
+      <li><a href="about.html">关于我</a></li>
+      <li><a href="portfolio.html">作品集</a></li>
+      <li><a href="experience.html">项目经历</a></li>
+      <li><a href="blog.html">动态博客</a></li>
+      <li><a href="artwork.html" class="active">绘画作品</a></li>
+      <li><a href="contact.html">联系我</a></li>
+    </ul>
+    <div class="nav-toggle"><span></span><span></span><span></span></div>
+  </nav>
+
+  <main class="artwork-page">
+    <div class="page-header">
+      <h1>绘画作品</h1>
+      <p>记录绘画、手工与摄影创作，用双手表达对世界的感知</p>
+    </div>
+    <div class="artwork-layout">
+      <aside class="artwork-sidebar">
+        <h3>分类</h3>
+        <ul id="artworkCatList"></ul>
+      </aside>
+      <div class="artwork-masonry" id="artworkMasonry"></div>
+    </div>
+  </main>
+
+  <!-- 图片弹窗 -->
+  <div class="lightbox-overlay" id="lightbox">
+    <div class="lightbox-container">
+      <div class="lightbox-image-area" id="lightboxImageArea">
+        <button class="lightbox-arrow lightbox-arrow-left" id="lbPrev" onclick="lbPrev()">‹</button>
+        <img id="lbImage" src="" alt="">
+        <div class="lightbox-dot-nav" id="lbDots"></div>
+        <button class="lightbox-arrow lightbox-arrow-right" id="lbNext" onclick="lbNext()">›</button>
+        <div class="lightbox-counter" id="lbCounter"></div>
+      </div>
+      <div class="lightbox-info-area" id="lightboxInfo"></div>
+      <button class="lightbox-close" id="lbClose" onclick="closeLightbox()">✕</button>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 Portfolio. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/auth.js"></script>
+  <script src="js/data-utils.js"></script>
+  <script src="js/artwork.js"></script>
+  <script>
+    (function() {
+      var data = getArtworks();
+      var masonry = document.getElementById('artworkMasonry');
+      var catList = document.getElementById('artworkCatList');
+      var currentCat = '全部';
+      var COLUMN_COUNT = 3;
+
+      function getColumnCount() {
+        var w = window.innerWidth;
+        if (w <= 480) return 1;
+        if (w <= 768) return 2;
+        return 3;
+      }
+
+      function getCatCounts() {
+        var counts = {};
+        data.forEach(function(a) {
+          counts[a.category] = (counts[a.category] || 0) + 1;
+        });
+        return counts;
+      }
+
+      function renderCategories() {
+        var counts = getCatCounts();
+        var cats = ['全部'];
+        data.forEach(function(a) {
+          if (cats.indexOf(a.category) === -1) cats.push(a.category);
+        });
+        var catIcons = {};
+        data.forEach(function(a) {
+          if (!catIcons[a.category]) catIcons[a.category] = '🖼️';
+        });
+        catIcons['全部'] = '📂';
+        var totalCount = data.length;
+
+        catList.innerHTML = cats.map(function(c) {
+          var count = c === '全部' ? totalCount : (counts[c] || 0);
+          return '<li class="artwork-cat-item' + (c === currentCat ? ' active' : '') + '" data-cat="' + c + '">' +
+            '<span class="artwork-cat-icon">' + (catIcons[c] || '📦') + '</span>' +
+            '<span>' + c + '</span>' +
+            '<span class="artwork-cat-count">' + count + '</span>' +
+          '</li>';
+        }).join('');
+
+        catList.querySelectorAll('.artwork-cat-item').forEach(function(item) {
+          item.addEventListener('click', function() {
+            currentCat = this.dataset.cat;
+            renderCategories();
+            renderMasonry();
+          });
+        });
+      }
+
+      function cardHTML(a) {
+        var coverHtml;
+        if (a.cover) {
+          coverHtml = '<div class="artwork-cover"><img src="' + fixImgUrl(a.cover) + '" alt="' + a.title + '" onerror="this.parentElement.innerHTML=\'<span class=\\\'artwork-cover-icon\\\'>🖼️</span>\'" loading="lazy"></div>';
+        } else {
+          coverHtml = '<div class="artwork-cover"><span class="artwork-cover-icon">🖼️</span></div>';
+        }
+
+        var tagsHtml = (a.tags || []).slice(0, 3).map(function(t) {
+          return '<span class="artwork-tag">' + t + '</span>';
+        }).join('');
+
+        return '<div class="artwork-card" data-artwork-id="' + a.id + '">' +
+          coverHtml +
+          '<div class="artwork-body">' +
+            '<div class="artwork-meta"><span>' + (a.date || '') + '</span><span>' + (a.category || '') + '</span></div>' +
+            '<div class="artwork-title">' + (a.title || '未命名') + '</div>' +
+            '<div class="artwork-desc">' + (a.description || '') + '</div>' +
+            (tagsHtml ? '<div class="artwork-tags">' + tagsHtml + '</div>' : '') +
+          '</div>' +
+        '</div>';
+      }
+
+      function estimateCardHeight(a) {
+        var h = 0;
+        if (a.cover) { h += 140; } else { h += 80 + 48; }
+        h += 48;
+        var descLen = (a.description || '').length;
+        h += Math.ceil(descLen / 50) * 16;
+        if ((a.tags || []).length > 0) h += 22;
+        return h;
+      }
+
+      function renderMasonry() {
+        var filtered = currentCat === '全部' ? data : data.filter(function(a) { return a.category === currentCat; });
+        if (filtered.length === 0) {
+          masonry.innerHTML = '<div style="text-align:center;padding:60px 20px;color:var(--text-muted);flex:1;">暂无作品</div>';
+          return;
+        }
+        COLUMN_COUNT = getColumnCount();
+        var columns = [];
+        for (var i = 0; i < COLUMN_COUNT; i++) columns.push({ cards: [], height: 0 });
+
+        filtered.forEach(function(a) {
+          var shortest = columns.reduce(function(prev, curr) { return curr.height < prev.height ? curr : prev; }, columns[0]);
+          shortest.cards.push(a);
+          shortest.height += estimateCardHeight(a);
+        });
+
+        masonry.innerHTML = columns.map(function(col) {
+          return '<div class="artwork-column">' + col.cards.map(cardHTML).join('') + '</div>';
+        }).join('');
+
+        // 绑定卡片点击 → 弹窗
+        masonry.querySelectorAll('.artwork-card').forEach(function(card) {
+          card.addEventListener('click', function() {
+            var id = this.dataset.artworkId;
+            var artwork = data.find(function(a) { return a.id === id; });
+            if (artwork) openLightbox(artwork);
+          });
+        });
+      }
+
+      // ===== 弹窗逻辑 =====
+      var lbImages = [];
+      var lbIndex = 0;
+      var lbArtwork = null;
+
+      window.openLightbox = function(artwork) {
+        lbArtwork = artwork;
+
+        // 收集所有图片：封面 + 内容块中的 image 类型
+        lbImages = [];
+        if (artwork.cover) lbImages.push(artwork.cover);
+        (artwork.content || []).forEach(function(block) {
+          if (block.type === 'image' && block.value) {
+            lbImages.push(block.value);
+          }
+        });
+
+        lbIndex = 0;
+        renderLightboxImage();
+        renderLightboxInfo();
+        showLightbox();
+      };
+
+      function renderLightboxImage() {
+        var imgEl = document.getElementById('lbImage');
+        var area = document.getElementById('lightboxImageArea');
+
+        if (lbImages.length === 0) {
+          imgEl.style.display = 'none';
+          // show placeholder
+          var ph = area.querySelector('.no-image-placeholder');
+          if (!ph) {
+            ph = document.createElement('div');
+            ph.className = 'no-image-placeholder';
+            ph.textContent = '🖼️';
+            area.insertBefore(ph, area.firstChild);
+          }
+          ph.style.display = 'block';
+        } else {
+          var ph2 = area.querySelector('.no-image-placeholder');
+          if (ph2) ph2.style.display = 'none';
+          imgEl.style.display = 'block';
+          imgEl.src = fixImgUrl(lbImages[lbIndex]);
+        }
+
+        // 更新圆点导航
+        var dotsHtml = '';
+        if (lbImages.length > 1) {
+          for (var i = 0; i < lbImages.length; i++) {
+            dotsHtml += '<div class="lightbox-dot' + (i === lbIndex ? ' active' : '') + '" onclick="lbGoTo(' + i + ')"></div>';
+          }
+        }
+        document.getElementById('lbDots').innerHTML = dotsHtml;
+
+        // 更新计数器
+        var counter = document.getElementById('lbCounter');
+        if (lbImages.length > 1) {
+          counter.textContent = (lbIndex + 1) + ' / ' + lbImages.length;
+          counter.classList.add('active');
+        } else {
+          counter.classList.remove('active');
+        }
+
+        // 箭头状态
+        document.getElementById('lbPrev').disabled = lbIndex <= 0;
+        document.getElementById('lbNext').disabled = lbIndex >= lbImages.length - 1;
+      }
+
+      function renderLightboxInfo() {
+        var a = lbArtwork;
+        var tagsHtml = (a.tags || []).map(function(t) {
+          return '<span class="lightbox-info-tag">' + t + '</span>';
+        }).join('');
+
+        // 文本内容（排除 image 类型）
+        var bodyHtml = '';
+        if (a.description) {
+          bodyHtml += '<div class="lb-desc">' + a.description + '</div>';
+        }
+        (a.content || []).forEach(function(block) {
+          if (block.type === 'image') return;
+          if (block.type === 'heading') {
+            bodyHtml += '<h3>' + block.value + '</h3>';
+          } else if (block.type === 'text') {
+            bodyHtml += '<p>' + block.value + '</p>';
+          }
+        });
+
+        document.getElementById('lightboxInfo').innerHTML =
+          '<div class="lightbox-info-header">' +
+            '<div class="lightbox-info-title">' + (a.title || '未命名') + '</div>' +
+            '<div class="lightbox-info-meta">' +
+              '<span>' + (a.date || '') + '</span>' +
+              '<span>' + (a.category || '') + '</span>' +
+            '</div>' +
+            (tagsHtml ? '<div class="lightbox-info-tags">' + tagsHtml + '</div>' : '') +
+          '</div>' +
+          '<div class="lightbox-info-body">' + bodyHtml + '</div>';
+      }
+
+      function showLightbox() {
+        document.getElementById('lightbox').classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+
+      window.closeLightbox = function() {
+        document.getElementById('lightbox').classList.remove('active');
+        document.getElementById('lbCounter').classList.remove('active');
+        document.body.style.overflow = '';
+      };
+
+      window.lbPrev = function() {
+        if (lbIndex > 0) { lbIndex--; renderLightboxImage(); }
+      };
+
+      window.lbNext = function() {
+        if (lbIndex < lbImages.length - 1) { lbIndex++; renderLightboxImage(); }
+      };
+
+      window.lbGoTo = function(i) {
+        lbIndex = i; renderLightboxImage();
+      };
+
+      // 关闭按钮
+      document.getElementById('lbClose').addEventListener('click', closeLightbox);
+      document.getElementById('lightbox').addEventListener('click', function(e) {
+        if (e.target === this) closeLightbox();
+      });
+
+      // 键盘导航
+      document.addEventListener('keydown', function(e) {
+        if (!document.getElementById('lightbox').classList.contains('active')) return;
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') lbPrev();
+        if (e.key === 'ArrowRight') lbNext();
+      });
+
+      renderCategories();
+      renderMasonry();
+
+      window.addEventListener('resize', function() {
+        var newCount = getColumnCount();
+        if (newCount !== COLUMN_COUNT) renderMasonry();
+      });
+    })();
+  </script>
+</body>
+</html>

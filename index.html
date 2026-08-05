@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="个人作品集 - 嵌入式工程师">
+  <title>个人作品集 | 首页</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/index.css">
+</head>
+<body>
+
+  <!-- 导航栏 -->
+  <nav class="navbar">
+    <a href="index.html" class="logo">⚔ PORTFOLIO</a>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">首页</a></li>
+      <li><a href="about.html">关于我</a></li>
+      <li><a href="portfolio.html">作品集</a></li>
+      <li><a href="experience.html">项目经历</a></li>
+      <li><a href="blog.html">动态博客</a></li>
+      <li><a href="artwork.html">绘画作品</a></li>
+      <li><a href="contact.html">联系我</a></li>
+    </ul>
+    <div class="nav-toggle">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <!-- 主界面 -->
+  <main class="game-hero">
+    <div class="game-title-frame">
+      <div class="game-subtitle">✦ EMBEDDED ENGINEER ✦</div>
+      <h1 class="game-title">你好，我是<br><span class="highlight">嵌入式工程师</span></h1>
+      <p class="game-desc">专注于嵌入式系统开发、算法竞赛与数学建模<br>用代码解决问题，用双手创造作品</p>
+      <div class="game-buttons">
+        <a href="portfolio.html" class="game-btn game-btn-primary">⚔ 进入作品集</a>
+        <a href="contact.html" class="game-btn game-btn-outline">📨 联系我</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- 勋章精选作品 -->
+  <section class="medals-section">
+    <div class="container">
+      <div class="medals-title">🏆 精选作品</div>
+      <div class="medals-subtitle">— FEATURED WORKS —</div>
+      <div class="medals-grid" id="medalsGrid">
+        <p style="color:var(--text-muted);">加载中...</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 页脚 -->
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 PORTFOLIO. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/auth.js"></script>
+  <script src="js/data-utils.js"></script>
+  <script src="js/projects.js"></script>
+  <script>
+    // 勋章作品渲染
+    (function() {
+      const data = getProjects();
+      const ids = Object.keys(data);
+      const count = Math.min(ids.length, 3);
+      const tierNames = ['金质勋章', '银质勋章', '铜质勋章'];
+      let html = '';
+
+      if (count === 0) {
+        document.getElementById('medalsGrid').innerHTML =
+          '<p style="color:var(--text-muted);padding:40px;">暂无作品</p>';
+        return;
+      }
+
+      for (let i = 0; i < count; i++) {
+        const p = data[ids[i]];
+        const detailUrl = 'portfolio-detail.html#' + ids[i];
+        html += '<a href="' + detailUrl + '" class="medal-item">';
+        html += '<div class="medal-icon-wrap">';
+        html += '<div class="medal-ring"></div>';
+        if (p.cover) {
+          html += '<div class="medal-icon"><img src="' + fixImgUrl(p.cover) + '" alt="' + p.title + '" onerror="this.style.display=\'none\';this.insertAdjacentHTML(\'afterend\',\'<span class=medal-emoji>📦</span>\')"></div>';
+        } else {
+          html += '<div class="medal-icon"><span class="medal-emoji">📦</span></div>';
+        }
+        html += '<div class="medal-ribbon"><div class="medal-ribbon-l"></div><div class="medal-ribbon-r"></div></div>';
+        html += '</div>';
+        html += '<div class="medal-name">' + (p.title || '未命名') + '</div>';
+        html += '<div class="medal-tier">' + tierNames[i] + '</div>';
+        html += '</a>';
+      }
+
+      document.getElementById('medalsGrid').innerHTML = html;
+    })();
+  </script>
+  <script src="js/main.js"></script>
+</body>
+</html>
