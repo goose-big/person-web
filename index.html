@@ -83,7 +83,7 @@
         html += '<div class="medal-icon-wrap">';
         html += '<div class="medal-ring"></div>';
         if (p.cover) {
-          html += '<div class="medal-icon"><img src="' + fixImgUrl(p.cover) + '" alt="' + p.title + '" onerror="this.style.display=\'none\';this.insertAdjacentHTML(\'afterend\',\'<span class=medal-emoji>📦</span>\')"></div>';
+          html += '<div class="medal-icon"><img src="' + fixImgUrl(p.cover) + '" alt="' + p.title + '" loading="lazy" decoding="async" onerror="this.style.display=\'none\';this.insertAdjacentHTML(\'afterend\',\'<span class=medal-emoji>📦</span>\')"></div>';
         } else {
           html += '<div class="medal-icon"><span class="medal-emoji">📦</span></div>';
         }

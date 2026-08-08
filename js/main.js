@@ -9,7 +9,30 @@ document.addEventListener('DOMContentLoaded', () => {
   initSkillBars();
   initPortfolioFilter();
   initTimeline();
+  initLazyBackground();
 });
+
+/* ---------- 背景图延迟加载 ---------- */
+function initLazyBackground() {
+  var bgUrl = '333.jpg';
+  var img = new Image();
+  img.onload = function() {
+    document.body.classList.add('bg-loaded');
+  };
+  img.onerror = function() {
+    // 图片加载失败，保持 CSS 渐变背景
+  };
+  // 使用 requestIdleCallback 延迟加载，不阻塞首屏渲染
+  if (window.requestIdleCallback) {
+    requestIdleCallback(function() {
+      img.src = bgUrl;
+    }, { timeout: 2000 });
+  } else {
+    setTimeout(function() {
+      img.src = bgUrl;
+    }, 200);
+  }
+}
 
 /* ---------- 导航栏 ---------- */
 function initNavbar() {

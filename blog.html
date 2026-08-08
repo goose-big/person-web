@@ -338,7 +338,7 @@
       var html = '<div class="blog-featured" onclick="location.href=\'blog-detail.html#' + encodeURIComponent(featured.id) + '\'">';
 
       if (featured.cover) {
-        html += '<div class="blog-featured-image"><img src="' + fixImgUrl(escapeText(featured.cover)) + '" alt="' + escapeText(featured.title) + '" onerror="this.style.display=\'none\';this.insertAdjacentHTML(\'afterend\',\'<span style=font-size:5rem;display:block;text-align:center;padding:40px;color:var(--text-muted);>📝</span>\')" loading="lazy"><div class="blog-featured-badge">最新发布</div></div>';
+        html += '<div class="blog-featured-image"><img src="' + fixImgUrl(escapeText(featured.cover)) + '" alt="' + escapeText(featured.title) + '" loading="lazy" decoding="async" onerror="this.style.display=\'none\';this.insertAdjacentHTML(\'afterend\',\'<span style=font-size:5rem;display:block;text-align:center;padding:40px;color:var(--text-muted);>📝</span>\')"><div class="blog-featured-badge">最新发布</div></div>';
       } else {
         html += '<div class="blog-featured-image"><span>📝</span><div class="blog-featured-badge">最新发布</div></div>';
       }
