@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>小键盘配置工具</title>
+    <style>
+        body { font-family: 'Roboto', 'Microsoft YaHei', sans-serif; background-color: #f0f2f5; color: #333; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px 0; box-sizing: border-box; }
+        .container { background-color: #fff; padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); text-align: center; max-width: 600px; }
+        h1 { color: #1a202c; margin-bottom: 10px; font-size: 1.5em; }
+        h3 { color: #2d3748; margin: 25px 0 10px; font-size: 1.1em; }
+        .status { color: #718096; font-size: 0.9em; margin-bottom: 20px; }
+        button { background-color: #4299e1; color: white; border: none; padding: 12px 20px; border-radius: 8px; font-weight: 500; cursor: pointer; transition: background-color 0.3s, transform 0.2s; margin: 5px; }
+        button:hover:not(:disabled) { background-color: #3182ce; }
+        button:disabled { background-color: #cbd5e0; cursor: not-allowed; }
+        .keyboard { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 30px 0; }
+        .key { width: 80px; height: 60px; border: 1px solid #e2e8f0; background-color: #fff; border-radius: 8px; display: flex; justify-content: center; align-items: center; font-size: 0.95em; font-weight: 500; cursor: pointer; transition: background-color 0.3s; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .key.empty { visibility: hidden; }
+        .settings { text-align: left; background: #f7fafc; border-radius: 8px; padding: 20px; margin-top: 20px; }
+        .settings label { display: block; margin: 10px 0; font-size: 0.95em; }
+        .settings input { width: 100%; box-sizing: border-box; padding: 8px 10px; margin-top: 4px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 1em; }
+        .settings input:disabled { background: #edf2f7; }
+        .hint { font-size: 0.82em; color: #a0aec0; line-height: 1.6; }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; }
+        .modal { background: #fff; padding: 30px; border-radius: 12px; width: 400px; }
+        .modal h4 { margin: 15px 0 8px; }
+        .modal label { margin-right: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>小键盘配置工具</h1>
+        <div class="status" id="status">未连接</div>
+        <button id="connect-btn">连接键盘</button>
+
+        <div class="keyboard" id="keyboard-layout"></div>
+        <button id="read-btn" disabled>从键盘读取键位</button>
+        <button id="write-btn" disabled>保存键位到键盘</button>
+
+        <div class="settings">
+            <h3>蓝牙设备设置</h3>
+            <label>蓝牙名称
+                <input type="text" id="ble-name" maxlength="10" placeholder="例如：我的键盘" disabled>
+            </label>
+            <label>蓝牙密码
+                <input type="text" id="ble-password" maxlength="15" placeholder="可选，仅保存在键盘中" disabled>
+            </label>
+            <button id="read-settings-btn" disabled>读取设置</button>
+            <button id="write-settings-btn" disabled>保存设置</button>
+            <p class="hint">
+                名称支持中文。修改名称后，需要给键盘<b>断电重新上电</b>才会生效。<br>
+                密码只会保存在键盘里（不参与配对），目前仅供记录用途。<br>
+                提示：网页需在 <b>https</b> 或 <b>localhost</b> 环境下才能使用蓝牙功能。
+            </p>
+        </div>
+    </div>
+
+    <div id="edit-modal" class="modal-overlay" style="display:none;">
+        <div class="modal">
+            <h2>编辑按键</h2>
+            <div>
+                <h4>修饰键</h4>
+                <input type="checkbox" id="mod-ctrl" value="1"><label>Ctrl</label>
+                <input type="checkbox" id="mod-shift" value="2"><label>Shift</label>
+                <input type="checkbox" id="mod-alt" value="4"><label>Alt</label>
+                <input type="checkbox" id="mod-gui" value="8"><label>GUI</label>
+            </div>
+            <div>
+                <h4>主键</h4>
+                <select id="keycode-select"></select>
+            </div>
+            <button id="modal-save-btn">确定</button>
+            <button id="modal-cancel-btn">取消</button>
+        </div>
+    </div>
+
+    <script>
+        // ---- 与固件约定的 UUID 和数据结构 ----
+        const SERVICE_UUID        = "12345678-1234-5678-1234-56789abcdef0";
+        const KEYMAP_CHAR_UUID    = "12345678-1234-5678-1234-56789abcdef1";
+        const SETTINGS_CHAR_UUID  = "12345678-1234-5678-1234-56789abcdef2";
+        const KEYMAP_SIZE   = 30;  // 15 个键 × 2 字节
+        const NAME_SIZE     = 32;  // 蓝牙名称占 32 字节
+        const PASSWORD_SIZE = 16;  // 密码占 16 字节
+        const SETTINGS_SIZE = NAME_SIZE + PASSWORD_SIZE;
+
+        // HID Keycodes
+        const hidKeycodes = {
+            0x00: "None", 0x04: "A", 0x05: "B", 0x06: "C", 0x07: "D", 0x08: "E", 0x09: "F", 0x0A: "G", 0x0B: "H", 0x0C: "I", 0x0D: "J", 0x0E: "K", 0x0F: "L", 0x10: "M", 0x11: "N", 0x12: "O", 0x13: "P", 0x14: "Q", 0x15: "R", 0x16: "S", 0x17: "T", 0x18: "U", 0x19: "V", 0x1A: "W", 0x1B: "X", 0x1C: "Y", 0x1D: "Z",
+            0x1E: "1", 0x1F: "2", 0x20: "3", 0x21: "4", 0x22: "5", 0x23: "6", 0x24: "7", 0x25: "8", 0x26: "9", 0x27: "0",
+            0x28: "Enter", 0x29: "Esc", 0x2A: "Backspace", 0x2B: "Tab", 0x2C: "Space",
+            0x3A: "F1", 0x3B: "F2", 0x3C: "F3", 0x3D: "F4", 0x3E: "F5", 0x3F: "F6", 0x40: "F7", 0x41: "F8", 0x42: "F9", 0x43: "F10", 0x44: "F11", 0x45: "F12",
+        };
+
+        let bleDevice;
+        let keymapCharacteristic;
+        let settingsCharacteristic;
+
+        // 默认键位表（与固件一致）：Q W E R T / A S D F G / Z X C V + 空
+        let keymap = new Uint8Array([
+            0, 0x14,  0, 0x1A,  0, 0x08,  0, 0x15,  0, 0x17,
+            0, 0x04,  0, 0x16,  0, 0x07,  0, 0x09,  0, 0x0A,
+            0, 0x1D,  0, 0x1B,  0, 0x06,  0, 0x19,  0, 0x00
+        ]);
+        let selectedKeyIndex = -1;
+
+        const keyboardLayout = document.getElementById('keyboard-layout');
+        const connectBtn = document.getElementById('connect-btn');
+        const readBtn = document.getElementById('read-btn');
+        const writeBtn = document.getElementById('write-btn');
+        const statusEl = document.getElementById('status');
+        const editModal = document.getElementById('edit-modal');
+        const modalSaveBtn = document.getElementById('modal-save-btn');
+        const modalCancelBtn = document.getElementById('modal-cancel-btn');
+        const keycodeSelect = document.getElementById('keycode-select');
+        const nameInput = document.getElementById('ble-name');
+        const passwordInput = document.getElementById('ble-password');
+        const readSettingsBtn = document.getElementById('read-settings-btn');
+        const writeSettingsBtn = document.getElementById('write-settings-btn');
+
+        function setStatus(text) { statusEl.textContent = text; }
+
+        // 把 DataView 转成 Uint8Array 拷贝
+        function toBytes(dataView) {
+            return new Uint8Array(dataView.buffer, dataView.byteOffset, dataView.byteLength).slice();
+        }
+
+        // 从定长字节数组里读出 '\0' 结尾的字符串
+        function bytesToString(bytes) {
+            let end = bytes.indexOf(0);
+            if (end === -1) end = bytes.length;
+            return new TextDecoder().decode(bytes.subarray(0, end));
+        }
+
+        function populateKeycodeSelect() {
+            for (const code in hidKeycodes) {
+                const option = document.createElement('option');
+                option.value = code;
+                option.textContent = hidKeycodes[code];
+                keycodeSelect.appendChild(option);
+            }
+        }
+
+        function renderKeyboard() {
+            keyboardLayout.innerHTML = '';
+            for (let i = 0; i < 15; i++) {
+                const key = document.createElement('div');
+                key.className = 'key';
+                const modifier = keymap[i * 2];
+                const keycode = keymap[i * 2 + 1];
+
+                if (keycode === 0) {
+                    key.classList.add('empty');
+                } else {
+                    let text = '';
+                    if (modifier & 1) text += "C+";
+                    if (modifier & 2) text += "S+";
+                    if (modifier & 4) text += "A+";
+                    if (modifier & 8) text += "G+";
+                    text += hidKeycodes[keycode] || `0x${keycode.toString(16)}`;
+                    key.textContent = text;
+                    key.dataset.index = i;
+                    key.addEventListener('click', () => openEditModal(i));
+                }
+                keyboardLayout.appendChild(key);
+            }
+        }
+
+        function openEditModal(index) {
+            selectedKeyIndex = index;
+            const modifier = keymap[index * 2];
+            const keycode = keymap[index * 2 + 1];
+
+            document.getElementById('mod-ctrl').checked = !!(modifier & 1);
+            document.getElementById('mod-shift').checked = !!(modifier & 2);
+            document.getElementById('mod-alt').checked = !!(modifier & 4);
+            document.getElementById('mod-gui').checked = !!(modifier & 8);
+            keycodeSelect.value = keycode;
+            editModal.style.display = 'flex';
+        }
+
+        modalSaveBtn.addEventListener('click', () => {
+            let modifier = 0;
+            if (document.getElementById('mod-ctrl').checked) modifier |= 1;
+            if (document.getElementById('mod-shift').checked) modifier |= 2;
+            if (document.getElementById('mod-alt').checked) modifier |= 4;
+            if (document.getElementById('mod-gui').checked) modifier |= 8;
+
+            keymap[selectedKeyIndex * 2] = modifier;
+            keymap[selectedKeyIndex * 2 + 1] = parseInt(keycodeSelect.value);
+            renderKeyboard();
+            editModal.style.display = 'none';
+        });
+
+        modalCancelBtn.addEventListener('click', () => {
+            editModal.style.display = 'none';
+        });
+
+        // ---- 蓝牙连接 ----
+        function setConnectedUI(connected) {
+            readBtn.disabled = !connected;
+            writeBtn.disabled = !connected;
+            readSettingsBtn.disabled = !connected;
+            writeSettingsBtn.disabled = !connected;
+            nameInput.disabled = !connected;
+            passwordInput.disabled = !connected;
+            connectBtn.textContent = connected ? '已连接' : '连接键盘';
+        }
+
+        async function connect() {
+            if (!navigator.bluetooth) {
+                alert('当前浏览器不支持蓝牙，或页面不是 https/localhost 环境。请用 Chrome/Edge 并通过 https 或 localhost 打开。');
+                return;
+            }
+            try {
+                setStatus('正在请求设备...');
+                bleDevice = await navigator.bluetooth.requestDevice({
+                    filters: [{ services: [SERVICE_UUID] }],
+                    optionalServices: [SERVICE_UUID]
+                });
+                bleDevice.addEventListener('gattserverdisconnected', () => {
+                    setStatus('连接已断开');
+                    setConnectedUI(false);
+                });
+
+                setStatus('正在连接...');
+                const server = await bleDevice.gatt.connect();
+                const service = await server.getPrimaryService(SERVICE_UUID);
+                keymapCharacteristic = await service.getCharacteristic(KEYMAP_CHAR_UUID);
+                settingsCharacteristic = await service.getCharacteristic(SETTINGS_CHAR_UUID);
+
+                setConnectedUI(true);
+                setStatus('已连接：' + (bleDevice.name || '未命名设备'));
+                // 连接后自动读取一次键位和设置
+                await readKeymap();
+                await readSettings();
+            } catch (err) {
+                console.error(err);
+                setStatus('连接失败：' + err.message);
+            }
+        }
+
+        // ---- 键位读写 ----
+        async function readKeymap() {
+            if (!keymapCharacteristic) return;
+            const value = await keymapCharacteristic.readValue();
+            const bytes = toBytes(value);
+            keymap.set(bytes.subarray(0, KEYMAP_SIZE));
+            renderKeyboard();
+        }
+
+        async function writeKeymap() {
+            if (!keymapCharacteristic) return;
+            await keymapCharacteristic.writeValue(keymap);
+            setStatus('键位已保存到键盘');
+        }
+
+        // ---- 设备设置读写 ----
+        async function readSettings() {
+            if (!settingsCharacteristic) return;
+            const value = await settingsCharacteristic.readValue();
+            const bytes = toBytes(value);
+            if (bytes.length < SETTINGS_SIZE) return;
+            nameInput.value = bytesToString(bytes.subarray(0, NAME_SIZE));
+            passwordInput.value = bytesToString(bytes.subarray(NAME_SIZE, SETTINGS_SIZE));
+        }
+
+        async function writeSettings() {
+            if (!settingsCharacteristic) return;
+            const buf = new Uint8Array(SETTINGS_SIZE);
+            const enc = new TextEncoder();
+            // 各留最后一个字节给 '\0'，所以名称最多 31 字节、密码最多 15 字节
+            buf.set(enc.encode(nameInput.value).subarray(0, NAME_SIZE - 1), 0);
+            buf.set(enc.encode(passwordInput.value).subarray(0, PASSWORD_SIZE - 1), NAME_SIZE);
+            await settingsCharacteristic.writeValue(buf);
+            setStatus('设置已保存，重启键盘后新名称生效');
+        }
+
+        connectBtn.addEventListener('click', connect);
+        readBtn.addEventListener('click', () => readKeymap().catch(e => setStatus('读取失败：' + e.message)));
+        writeBtn.addEventListener('click', () => writeKeymap().catch(e => setStatus('保存失败：' + e.message)));
+        readSettingsBtn.addEventListener('click', () => readSettings().catch(e => setStatus('读取失败：' + e.message)));
+        writeSettingsBtn.addEventListener('click', () => writeSettings().catch(e => setStatus('保存失败：' + e.message)));
+
+        populateKeycodeSelect();
+        renderKeyboard();
+    </script>
+</body>
+</html>

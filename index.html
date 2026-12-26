@@ -1,102 +1,181 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="个人作品集 - 嵌入式工程师">
-  <title>个人作品集 | 首页</title>
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/index.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>项目档案 · Portfolio</title>
+<meta name="description" content="二十个嵌入式、机器人与数据项目的图文档案，含代码与现场照片。">
+<link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body>
-
-  <!-- 导航栏 -->
-  <nav class="navbar">
-    <a href="index.html" class="logo">⚔ PORTFOLIO</a>
-    <ul class="nav-links">
-      <li><a href="index.html" class="active">首页</a></li>
-      <li><a href="about.html">关于我</a></li>
-      <li><a href="portfolio.html">作品集</a></li>
-      <li><a href="experience.html">项目经历</a></li>
-      <li><a href="blog.html">动态博客</a></li>
-      <li><a href="artwork.html">绘画作品</a></li>
-      <li><a href="contact.html">联系我</a></li>
-    </ul>
-    <div class="nav-toggle">
-      <span></span><span></span><span></span>
+<body class="index">
+<header class="topbar"><div class="wrap topbar__in"><a class="brand" href="index.html"><span class="brand__mark"></span>项目档案<span class="brand__sub">/ PORTFOLIO</span></a>
+<nav class="topnav"><a href="index.html#works">项目</a><a href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">GitHub</a></nav>
+</div></header>
+<main>
+  <section class="hero"><div class="wrap hero__in">
+    <div>
+      <p class="eyebrow">Project archive · 2024—2026</p>
+      <h1>把想法做成<em>能跑的东西</em></h1>
+      <p class="lede">二十个项目，从机构、电路到代码：仿生机器人、嵌入式硬件、感知与算法的实验，以及几个纯离线的工具。每个项目一页，图片、代码与文档都在这里，可以直接读。</p>
     </div>
-  </nav>
-
-  <!-- 主界面 -->
-  <main class="game-hero">
-    <div class="game-title-frame">
-      <div class="game-subtitle">✦ EMBEDDED ENGINEER ✦</div>
-      <h1 class="game-title">你好，我是<br><span class="highlight">嵌入式工程师</span></h1>
-      <p class="game-desc">专注于嵌入式系统开发、算法竞赛与数学建模<br>用代码解决问题，用双手创造作品</p>
-      <div class="game-buttons">
-        <a href="portfolio.html" class="game-btn game-btn-primary">⚔ 进入作品集</a>
-        <a href="contact.html" class="game-btn game-btn-outline">📨 联系我</a>
-      </div>
+    <div class="stats">
+      <div class="stat"><b>20</b><span>个项目</span></div>
+      <div class="stat"><b>76</b><span>个代码文件</span></div>
+      <div class="stat"><b>34</b><span>张现场图</span></div>
+      <div class="stat"><b>4</b><span>个方向</span></div>
     </div>
-  </main>
+  </div></section>
 
-  <!-- 勋章精选作品 -->
-  <section class="medals-section">
-    <div class="container">
-      <div class="medals-title">🏆 精选作品</div>
-      <div class="medals-subtitle">— FEATURED WORKS —</div>
-      <div class="medals-grid" id="medalsGrid">
-        <p style="color:var(--text-muted);">加载中...</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- 页脚 -->
-  <footer class="footer">
-    <div class="container">
-      <p>&copy; 2026 PORTFOLIO. All rights reserved.</p>
-    </div>
-  </footer>
-
-  <script src="js/auth.js"></script>
-  <script src="js/data-utils.js"></script>
-  <script src="js/projects.js"></script>
-  <script>
-    // 勋章作品渲染
-    (function() {
-      const data = getProjects();
-      const ids = Object.keys(data);
-      const count = Math.min(ids.length, 3);
-      const tierNames = ['金质勋章', '银质勋章', '铜质勋章'];
-      let html = '';
-
-      if (count === 0) {
-        document.getElementById('medalsGrid').innerHTML =
-          '<p style="color:var(--text-muted);padding:40px;">暂无作品</p>';
-        return;
-      }
-
-      for (let i = 0; i < count; i++) {
-        const p = data[ids[i]];
-        const detailUrl = 'portfolio-detail.html#' + ids[i];
-        html += '<a href="' + detailUrl + '" class="medal-item">';
-        html += '<div class="medal-icon-wrap">';
-        html += '<div class="medal-ring"></div>';
-        if (p.cover) {
-          html += '<div class="medal-icon"><img src="' + fixImgUrl(p.cover) + '" alt="' + p.title + '" loading="lazy" decoding="async" onerror="this.style.display=\'none\';this.insertAdjacentHTML(\'afterend\',\'<span class=medal-emoji>📦</span>\')"></div>';
-        } else {
-          html += '<div class="medal-icon"><span class="medal-emoji">📦</span></div>';
-        }
-        html += '<div class="medal-ribbon"><div class="medal-ribbon-l"></div><div class="medal-ribbon-r"></div></div>';
-        html += '</div>';
-        html += '<div class="medal-name">' + (p.title || '未命名') + '</div>';
-        html += '<div class="medal-tier">' + tierNames[i] + '</div>';
-        html += '</a>';
-      }
-
-      document.getElementById('medalsGrid').innerHTML = html;
-    })();
-  </script>
-  <script src="js/main.js"></script>
+  <section id="works"><div class="wrap">
+    <div class="sec-head"><h2>Works</h2><p>当前显示 <b id="count">20</b> 个项目</p></div>
+    <div class="filters"><button class="chip" data-cat="全部" aria-pressed="true">全部</button><button class="chip" data-cat="机器人" aria-pressed="false">机器人</button><button class="chip" data-cat="嵌入式硬件" aria-pressed="false">嵌入式硬件</button><button class="chip" data-cat="数据与算法" aria-pressed="false">数据与算法</button><button class="chip" data-cat="工具与软件" aria-pressed="false">工具与软件</button></div>
+    <div class="grid"><a class="card rv" data-cat="机器人" href="projects/jellyfish.html">
+<div class="card__media"><img src="assets/img/jellyfish/card.jpg" alt="仿生海蜇机器人" decoding="async"><span class="card__num">01</span></div>
+<div class="card__body">
+  <span class="card__cat">机器人 · 2026</span>
+  <h3>仿生海蜇机器人</h3>
+  <p>偏心轮 + 中心滑块带动径向连杆，一个动力源让多片桨叶同步搏动；二代加入 IMU 感觉输入与脉冲神经网络。</p>
+  <div class="card__foot"><span>0 个代码文件 · 6 张图</span><span class="go">阅读 →</span></div>
+</div></a><a class="card rv" data-cat="机器人" href="projects/crab.html">
+<div class="card__media"><img src="assets/img/crab/card.jpg" alt="仿生螃蟹" decoding="async"><span class="card__num">02</span></div>
+<div class="card__body">
+  <span class="card__cat">机器人 · 2026</span>
+  <h3>仿生螃蟹</h3>
+  <p>32 个舵机（4 总线 + 28 PWM）驱动的八足仿生螃蟹，三关节腿 + 独立钳部，参数走 ini，遥控走摇杆。</p>
+  <div class="card__foot"><span>4 个代码文件 · 5 张图</span><span class="go">阅读 →</span></div>
+</div></a><a class="card rv" data-cat="机器人" href="projects/climbing-robot.html">
+<div class="card__media"><img src="assets/img/climbing-robot/card.jpg" alt="四足攀爬机器人 + 三自由度机械臂" decoding="async"><span class="card__num">03</span></div>
+<div class="card__body">
+  <span class="card__cat">机器人 · 2026</span>
+  <h3>四足攀爬机器人 + 三自由度机械臂</h3>
+  <p>12 个 Lobot 总线舵机、八路薄膜压力、JY61P 姿态、ESP-NOW 遥控与 Wi-Fi 网页控制，跑在 FreeRTOS 多任务框架上。</p>
+  <div class="card__foot"><span>7 个代码文件 · 6 张图</span><span class="go">阅读 →</span></div>
+</div></a><a class="card rv" data-cat="机器人" href="projects/snake-ball.html">
+<div class="card__media"><div class="ph"><span class="ph__num">04</span><span class="ph__cat">机器人</span></div><span class="card__num">04</span></div>
+<div class="card__body">
+  <span class="card__cat">机器人 · 2026</span>
+  <h3>全向球蛇形机器人</h3>
+  <p>球内平衡车 + 电位器测角 + 远程开关；控制板当中转站，把角度数据分发给一排小球。</p>
+  <div class="card__foot"><span>3 个代码文件 · 0 张图</span><span class="go">阅读 →</span></div>
+</div></a><a class="card rv" data-cat="机器人" href="projects/hc12-river-car.html">
+<div class="card__media"><div class="ph"><span class="ph__num">05</span><span class="ph__cat">机器人</span></div><span class="card__num">05</span></div>
+<div class="card__body">
+  <span class="card__cat">机器人 · 2026</span>
+  <h3>HC-12 遥控小车（河道监测）</h3>
+  <p>两片 ESP32 + HC-12 做出一条可靠的低速无线链路：指令带序号与校验、收不到就重发，回程带水质遥测。</p>
+  <div class="card__foot"><span>2 个代码文件 · 0 张图</span><span class="go">阅读 →</span></div>
+</div></a><a class="card rv" data-cat="机器人" href="projects/shell-filter.html">
+<div class="card__media"><div class="ph"><span class="ph__num">06</span><span class="ph__cat">机器人</span></div><span class="card__num">06</span></div>
+<div class="card__body">
+  <span class="card__cat">机器人 · 2026</span>
+  <h3>仿双贝壳类滤水结构</h3>
+  <p>模仿双壳贝类进水—滤食—排水的流路，做一套可演示的滤水结构；控制侧留了 ESP32 网页控制固件。</p>
+  <div class="card__foot"><span>1 个代码文件 · 0 张图</span><span class="go">阅读 →</span></div>
+</div></a><a class="card rv" data-cat="嵌入式硬件" href="projects/one-hand-keyboard.html">
+<div class="card__media"><img src="assets/img/one-hand-keyboard/card.jpg" alt="单手和弦键盘" decoding="async"><span class="card__num">07</span></div>
+<div class="card__body">
+  <span class="card__cat">嵌入式硬件 · 2026</span>
+  <h3>单手和弦键盘</h3>
+  <p>12 个核心键做声母 + 韵母并击，最多四键同时按下出一个音节；同一块板子还带轨迹球与左右键。</p>
+  <div class="card__foot"><span>7 个代码文件 · 4 张图</span><span class="go">阅读 →</span></div>
+</div></a><a class="card rv" data-cat="嵌入式硬件" href="projects/macro-keypad.html">
+<div class="card__media"><div class="ph"><span class="ph__num">08</span><span class="ph__cat">嵌入式硬件</span></div><span class="card__num">08</span></div>
+<div class="card__body">
+  <span class="card__cat">嵌入式硬件 · 2026</span>
+  <h3>BLE 小键盘</h3>
+  <p>扫描、灯效、HID、存储四层分开的小键盘，键位参数存在 NVS，配置在浏览器页面里改。</p>
+  <div class="card__foot"><span>7 个代码文件 · 0 张图</span><span class="go">阅读 →</span></div>
+</div></a><a class="card rv" data-cat="嵌入式硬件" href="projects/eink-tag.html">
+<div class="card__media"><img src="assets/img/eink-tag/card.jpg" alt="4.2 寸三色墨水屏价签" decoding="async"><span class="card__num">09</span></div>
+<div class="card__body">
+  <span class="card__cat">嵌入式硬件 · 2026</span>
+  <h3>4.2 寸三色墨水屏价签</h3>
+  <p>400×300 黑白红墨水屏，MicroPython 驱动 SSD1683，上电自显 + 闪屏自检，一条命令完成刷写。</p>
+  <div class="card__foot"><span>4 个代码文件 · 2 张图</span><span class="go">阅读 →</span></div>
+</div></a><a class="card rv" data-cat="嵌入式硬件" href="projects/driver-lib.html">
+<div class="card__media"><div class="ph"><span class="ph__num">10</span><span class="ph__cat">嵌入式硬件</span></div><span class="card__num">10</span></div>
+<div class="card__body">
+  <span class="card__cat">嵌入式硬件 · 2024 — 2026</span>
+  <h3>驱动与库函数集</h3>
+  <p>从各个项目里沉淀下来的一套驱动：软件 I2C、OLED、MPU6050、TB6612、按键与 LED、DHT11、BLE HID 栈、HC-12 收发对。</p>
+  <div class="card__foot"><span>11 个代码文件 · 0 张图</span><span class="go">阅读 →</span></div>
+</div></a><a class="card rv" data-cat="数据与算法" href="projects/eeg-platform.html">
+<div class="card__media"><div class="ph"><span class="ph__num">11</span><span class="ph__cat">数据与算法</span></div><span class="card__num">11</span></div>
+<div class="card__body">
+  <span class="card__cat">数据与算法 · 2026</span>
+  <h3>16 通道脑电采集与实验平台</h3>
+  <p>ESP32-S3 + 双 LH001 前端，16 通道 250 Hz，Wi-Fi 传电脑；主平台加插件跑任务，实验方案各自迭代。</p>
+  <div class="card__foot"><span>1 个代码文件 · 0 张图</span><span class="go">阅读 →</span></div>
+</div></a><a class="card rv" data-cat="数据与算法" href="projects/eid-exo.html">
+<div class="card__media"><img src="assets/img/eid-exo/card.jpg" alt="延迟感知相位提前 EID 外骨骼" decoding="async"><span class="card__num">12</span></div>
+<div class="card__body">
+  <span class="card__cat">数据与算法 · 2026</span>
+  <h3>延迟感知相位提前 EID 外骨骼</h3>
+  <p>补的不只是幅值，而是时间：把闭环延迟折成相位负担 Λ = ωτ，只预测控制系统真正需要的短时未来扰动。</p>
+  <div class="card__foot"><span>6 个代码文件 · 1 张图</span><span class="go">阅读 →</span></div>
+</div></a><a class="card rv" data-cat="数据与算法" href="projects/bms-6s.html">
+<div class="card__media"><img src="assets/img/bms-6s/card.jpg" alt="6S 锂电池多参数监测与温升预报" decoding="async"><span class="card__num">13</span></div>
+<div class="card__body">
+  <span class="card__cat">数据与算法 · 2026</span>
+  <h3>6S 锂电池多参数监测与温升预报</h3>
+  <p>把快充 BMS 拆成“决策约束层 + 功率执行层”，在低压缩比平台上做状态监测—健康评估—风险预测—协同控制。</p>
+  <div class="card__foot"><span>0 个代码文件 · 4 张图</span><span class="go">阅读 →</span></div>
+</div></a><a class="card rv" data-cat="数据与算法" href="projects/odor-e-nose.html">
+<div class="card__media"><img src="assets/img/odor-e-nose/card.jpg" alt="气味指纹电子鼻" decoding="async"><span class="card__num">14</span></div>
+<div class="card__body">
+  <span class="card__cat">数据与算法 · 2026</span>
+  <h3>气味指纹电子鼻</h3>
+  <p>把粪便气味当作动物健康的外显代理：多传感器阵列做高维响应，用“气味指纹”而非单一浓度判断状态。</p>
+  <div class="card__foot"><span>3 个代码文件 · 2 张图</span><span class="go">阅读 →</span></div>
+</div></a><a class="card rv" data-cat="数据与算法" href="projects/tano-mercury.html">
+<div class="card__media"><img src="assets/img/tano-mercury/card.jpg" alt="模块化履带机器人 · 汞迁移与鱼类风险" decoding="async"><span class="card__num">15</span></div>
+<div class="card__body">
+  <span class="card__cat">数据与算法 · 2026</span>
+  <h3>模块化履带机器人 · 汞迁移与鱼类风险</h3>
+  <p>三块 ESP32-S3 分工的履带车：把水质与土壤探头送到人不好走的岸边，同时用公开数据训练鱼体汞风险模型。</p>
+  <div class="card__foot"><span>3 个代码文件 · 1 张图</span><span class="go">阅读 →</span></div>
+</div></a><a class="card rv" data-cat="数据与算法" href="projects/avalanche-radar.html">
+<div class="card__media"><img src="assets/img/avalanche-radar/card.jpg" alt="双雷达雪山模型与雪崩风险" decoding="async"><span class="card__num">16</span></div>
+<div class="card__body">
+  <span class="card__cat">数据与算法 · 2026</span>
+  <h3>双雷达雪山模型与雪崩风险</h3>
+  <p>室内刨冰雪山验证：激光雷达扫雪面、毫米波穿雪到地，配准后逐点算厚度与坡度，再按五因子加权出风险。</p>
+  <div class="card__foot"><span>5 个代码文件 · 3 张图</span><span class="go">阅读 →</span></div>
+</div></a><a class="card rv" data-cat="工具与软件" href="projects/campus-lms.html">
+<div class="card__media"><div class="ph"><span class="ph__num">17</span><span class="ph__cat">工具与软件</span></div><span class="card__num">17</span></div>
+<div class="card__body">
+  <span class="card__cat">工具与软件 · 2026</span>
+  <h3>校园课业通</h3>
+  <p>管理员 / 教师 / 学生三角色打通的作业闭环原型：发布、提交、批阅、退回重交，桌面工作台 + 移动端卡片。</p>
+  <div class="card__foot"><span>6 个代码文件 · 0 张图</span><span class="go">阅读 →</span></div>
+</div></a><a class="card rv" data-cat="工具与软件" href="projects/web-builder.html">
+<div class="card__media"><div class="ph"><span class="ph__num">18</span><span class="ph__cat">工具与软件</span></div><span class="card__num">18</span></div>
+<div class="card__body">
+  <span class="card__cat">工具与软件 · 2026</span>
+  <h3>离线网页生成工具</h3>
+  <p>单文件、零依赖、不联网：按关键词和板块实例生成静态网页，板块可拖动复制，图片直接粘贴，配色圆角随手改。</p>
+  <div class="card__foot"><span>2 个代码文件 · 0 张图</span><span class="go">阅读 →</span></div>
+</div></a><a class="card rv" data-cat="工具与软件" href="projects/ppt-tool.html">
+<div class="card__media"><div class="ph"><span class="ph__num">19</span><span class="ph__cat">工具与软件</span></div><span class="card__num">19</span></div>
+<div class="card__body">
+  <span class="card__cat">工具与软件 · 2026</span>
+  <h3>离线 PPT 生成工具</h3>
+  <p>写大纲就是写 PPT：# 页标题、- 要点、&gt; 备注、[imgN] 插图，右侧实时预览，选好配色一键导出 .pptx。</p>
+  <div class="card__foot"><span>4 个代码文件 · 0 张图</span><span class="go">阅读 →</span></div>
+</div></a><a class="card rv" data-cat="工具与软件" href="projects/xiuzhen-game.html">
+<div class="card__media"><div class="ph"><span class="ph__num">20</span><span class="ph__cat">工具与软件</span></div><span class="card__num">20</span></div>
+<div class="card__body">
+  <span class="card__cat">工具与软件 · 2026</span>
+  <h3>九道修真 · 游戏设计文档</h3>
+  <p>2D 单机修仙：九大本源大道 + 相性矩阵决定取舍，门派与散修二选一，回合制战斗与外观异变。</p>
+  <div class="card__foot"><span>0 个代码文件 · 0 张图</span><span class="go">阅读 →</span></div>
+</div></a></div>
+  </div></section>
+</main>
+<footer><div class="wrap foot">
+  <span>项目档案 · 图片与代码托管在 GitHub，静态页面由 GitHub Pages 提供</span>
+  <a href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">github.com/goose-big/person-web ↗</a>
+</div></footer>
+<script src="assets/js/site.js" defer></script>
 </body>
 </html>

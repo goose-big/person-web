@@ -1,0 +1,2816 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>四足攀爬机器人 + 三自由度机械臂 · 项目档案</title>
+<meta name="description" content="12 个 Lobot 总线舵机、八路薄膜压力、JY61P 姿态、ESP-NOW 遥控与 Wi-Fi 网页控制，跑在 FreeRTOS 多任务框架上。">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="">
+<header class="topbar"><div class="wrap topbar__in"><a class="back" href="../index.html">← 全部项目</a>
+<nav class="topnav"><a href="../index.html#works">项目</a><a href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">GitHub</a></nav>
+</div></header>
+<main class="wrap">
+  <div class="phero">
+    <p class="path"><b>03</b> / 机器人 / 2026</p>
+    <h1>四足攀爬机器人 + 三自由度机械臂</h1>
+    <p class="en">Quadruped climbing robot with 3-DOF arm</p>
+    <p class="lede">12 个 Lobot 总线舵机、八路薄膜压力、JY61P 姿态、ESP-NOW 遥控与 Wi-Fi 网页控制，跑在 FreeRTOS 多任务框架上。</p>
+    <div class="chips"><span>FreeRTOS</span><span>运动学 FK/IK</span><span>ESP-NOW</span><span>压力阵列</span></div>
+    <div class="pcover"><img src="../assets/img/climbing-robot/01.jpg" alt="四足攀爬机器人 + 三自由度机械臂"></div>
+  </div>
+  <div class="pbody">
+    <div>
+      <section class="sec"><h2>概览</h2><p>集训阶段把从机构到代码的整条链路走了一遍：欠驱动足部设计、二维 DXF 出图、3D 打印、焊接线束、舵机装配、单腿调试、整机总装。四条腿标为 LF / LB / RF / RB，每条腿三个自由度，共 12 个 Lobot 总线舵机。</p><p>代码侧的核心是单腿运动学：ClimberKinematics 里写正解与逆解，把足端空间位置换成三个关节角；LobotServoController 负责总线舵机的帧封装与下发；ESP32-S3 用多串口分别接总线、遥控与调试口。</p><p>传感器这一层做了两件事：八路薄膜压力分布在四条腿上（每条腿两个），走 ADC1 的 GPIO1/2/4/5/6/7/8/9（刻意避开 GPIO3），50 ms 采一轮、每通道 8 次平均，再做五点中值滤波与一维 Kalman；JY61P 走 I2C 读姿态，用来判断机身倾角。</p><p>遥控有两条链路：ESP-NOW 点对点，和 Wi-Fi 网页控制。整机跑在 FreeRTOS 上，采集、通信、控制分成独立任务，用队列传数据。</p><p>报告里也写清了边界：步态目前还是开环，压力和 IMU 的数据虽然已经采到、滤好、入队，但还没有闭进控制环；压力标定 0–3.3 V 线性映射到 0–2000 g 只是占位参数，正式用必须先做零点与满量程标定。</p></section>
+      <section class="sec"><h2>关键设计</h2><ul class="plist"><li><span class="idx">01</span><div><h4>单腿接口统一</h4><p>正解 / 逆解封装成一套接口，四条腿共用，步态规划只跟足端坐标打交道。</p></div></li><li><span class="idx">02</span><div><h4>避坑式的引脚分配</h4><p>八路压力全放 ADC1 且跳过 GPIO3，避免与其它通道冲突。</p></div></li><li><span class="idx">03</span><div><h4>信号链条完整</h4><p>8 次平均 → 五点中值 → 一维 Kalman，三级处理后才进队列。</p></div></li><li><span class="idx">04</span><div><h4>通信双冗余</h4><p>ESP-NOW 低延迟，Wi-Fi 网页作为调试与备用通道。</p></div></li><li><span class="idx">05</span><div><h4>边界写得明白</h4><p>开环步态、占位标定，都明确标成待补的实测项，而不是当成已完成。</p></div></li></ul></section>
+      <section class="sec"><h2>图片</h2><div class="gal"><figure><img src="../assets/img/climbing-robot/01.jpg" alt="机械臂总装_12.jpg" loading="lazy" decoding="async"><figcaption>机械臂总装_12.jpg</figcaption></figure><figure><img src="../assets/img/climbing-robot/02.jpg" alt="腿单元装配特写" loading="lazy" decoding="async"><figcaption>腿单元装配特写</figcaption></figure><figure><img src="../assets/img/climbing-robot/03.jpg" alt="四足整机" loading="lazy" decoding="async"><figcaption>四足整机</figcaption></figure><figure><img src="../assets/img/climbing-robot/04.jpg" alt="整机联调" loading="lazy" decoding="async"><figcaption>整机联调</figcaption></figure><figure><img src="../assets/img/climbing-robot/05.jpg" alt="运动学推导的现场记录" loading="lazy" decoding="async"><figcaption>运动学推导的现场记录</figcaption></figure><figure><img src="../assets/img/climbing-robot/06.jpg" alt="零件打印" loading="lazy" decoding="async"><figcaption>零件打印</figcaption></figure></div></section>
+      <section class="sec"><h2>代码</h2><details class="file"><summary class="file__bar"><span class="file__name">FKIK_FreeRTOS.ino</span><span class="file__note">主程序：任务划分、步态与指令调度</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &quot;ClimberKinematics.h&quot;
+#include &quot;ESP32NOW_Receiver.h&quot;
+// #include &quot;ESP32ADC1Voltage.h&quot;
+// #include &quot;JY61P_Sensor.h&quot;
+#include &quot;LobotServoController.h&quot;
+#include &quot;RobotRemoteControl.h&quot;
+#include &quot;RobotWebControlService.h&quot;
+
+#include &lt;WiFi.h&gt;
+
+#if __has_include(&lt;esp_arduino_version.h&gt;)
+#include &lt;esp_arduino_version.h&gt;
+#endif
+
+#include &lt;freertos/FreeRTOS.h&gt;
+#include &lt;freertos/queue.h&gt;
+#include &lt;freertos/task.h&gt;
+
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+#include &lt;math.h&gt;
+
+using namespace ClimberKinematics;
+
+constexpr int Servo_Rx_Pin = 18;
+constexpr int Servo_Tx_Pin = 17;
+constexpr uint32_t Servo_Baud = 9600;
+// constexpr int UART2_Rx_Pin = 16;
+// constexpr int UART2_Tx_Pin = 15;
+// constexpr uint32_t UART2_Baud = 115200;
+constexpr uint32_t Debug_Baud = 921600; // 提高波特率减少串口卡顿
+constexpr size_t Command_Buffer_Size = 128;
+constexpr uint16_t Home_Move_Time = 1500;
+constexpr uint16_t Gait_Min_Cycle_Time = 4000;
+constexpr double Gait_Drag_Distance = 15.0;
+constexpr double Gait_Drag_Down_Distance = 15.0;
+constexpr double Gait_Drag_Y_Distance = 15.0;
+// Positive local offsets used to release the microspine foot after engagement.
+constexpr double Gait_Disengage_X_Distance = 70.0;
+constexpr double Gait_Disengage_Y_Distance = 70.0;
+constexpr double Gait_Disengage_Z_Distance = 70.0;
+
+/*
+// Pressure sensor configuration: P1/P2=LF, P3/P4=LB, P5/P6=RF, P7/P8=RB.
+constexpr uint8_t ADC1_PINS[ESP32ADC1_CHANNEL_COUNT] = {1, 2, 4, 5, 6, 7, 8, 9};
+constexpr uint8_t ADC_SAMPLES_PER_CHANNEL = 8;
+constexpr uint32_t ADC_SAMPLE_PERIOD_MS = 50;
+constexpr uint32_t PRESSURE_SERIAL_OUTPUT_PERIOD_MS = 500;
+constexpr uint8_t PRESSURE_MEDIAN_WINDOW_SIZE = 5;
+constexpr float KALMAN_PROCESS_NOISE = 5.0f;
+constexpr float KALMAN_MEASUREMENT_NOISE = 100.0f;
+constexpr float SENSOR_ZERO_VOLTAGE = 0.0f;
+constexpr float SENSOR_FULL_SCALE_VOLTAGE = 3.3f;
+constexpr float SENSOR_FULL_SCALE_PRESSURE_G = 2000.0f;
+
+// JY61P I2C configuration.
+constexpr int JY61P_SDA_PIN = 41;
+constexpr int JY61P_SCL_PIN = 42;
+constexpr uint32_t JY61P_I2C_FREQUENCY_HZ = 400000;
+constexpr uint8_t JY61P_I2C_ADDRESS = 0x50;
+constexpr uint32_t JY61P_SAMPLE_PERIOD_MS = 200;
+constexpr uint32_t JY61P_SERIAL_OUTPUT_PERIOD_MS = 500;
+*/
+
+// ESP-NOW receiver configuration.
+constexpr uint8_t ESP32NOW_ONBOARD_LED_PIN = 48;
+constexpr bool ESP32NOW_LED_ACTIVE_HIGH = true;
+constexpr uint32_t ESP32NOW_COMMAND_TIMEOUT_MS = 500;
+// Leave this false until the controller MAC address is verified over USB Serial.
+constexpr bool ESP32NOW_USE_SENDER_MAC_FILTER = false;
+constexpr uint8_t ESP32NOW_ALLOWED_SENDER_MAC[6] = {
+    0x74, 0x4D, 0xBD, 0x22, 0x81, 0xA4};
+
+// Wi-Fi access-point configuration. ESP-NOW shares this Wi-Fi channel.
+constexpr char WIFI_AP_SSID[] = &quot;DavidGOGOGO&quot;;
+constexpr char WIFI_AP_PASSWORD[] = &quot;DavidGOGOGO&quot;;
+constexpr char WIFI_LOCAL_DOMAIN[] = &quot;DavidGOGOGO.ai&quot;;
+constexpr uint8_t WIFI_AP_CHANNEL = 1;
+constexpr uint8_t WIFI_CONTROL_ONBOARD_LED_PIN = 48;
+constexpr bool WIFI_CONTROL_LED_ACTIVE_HIGH = true;
+// Both modules maintain independent state; the ESP-NOW task owns GPIO48 output.
+constexpr bool WIFI_CONTROL_LED_OUTPUT_ENABLED = false;
+constexpr uint8_t STATUS_LED_BRIGHTNESS = 24;
+constexpr uint32_t STATUS_LED_BLINK_PERIOD_MS = 500;
+
+// FreeRTOS task and queue configuration. ESP32-S3 provides Core 0 and Core 1.
+constexpr BaseType_t ROBOT_CONTROL_CORE = 1;
+// constexpr BaseType_t PRESSURE_ACQUISITION_CORE = 0;
+// constexpr uint8_t PRESSURE_QUEUE_LENGTH = 3;
+// constexpr uint8_t JY61P_QUEUE_LENGTH = 3;
+constexpr uint32_t ROBOT_TASK_STACK_SIZE = 8192;
+// constexpr uint32_t PRESSURE_TASK_STACK_SIZE = 4096;
+// constexpr uint32_t JY61P_TASK_STACK_SIZE = 4096;
+// constexpr uint32_t ESP32NOW_TASK_STACK_SIZE = 4096;
+// constexpr uint32_t WIFI_CONTROL_TASK_STACK_SIZE = 6144;
+constexpr UBaseType_t ROBOT_TASK_PRIORITY = 2;
+// constexpr UBaseType_t ESP32NOW_TASK_PRIORITY = 4;
+// constexpr UBaseType_t WIFI_CONTROL_TASK_PRIORITY = 3;
+// constexpr UBaseType_t PRESSURE_TASK_PRIORITY = 2;
+// constexpr UBaseType_t JY61P_TASK_PRIORITY = 1;
+
+const ServoIds Servo_Ids_LF = {1, 2, 3};
+const ServoIds Servo_Ids_LB = {4, 5, 6};
+const ServoIds Servo_Ids_RF = {7, 8, 9};
+const ServoIds Servo_Ids_RB = {10, 11, 12};
+
+struct ServoDirections {
+  int8_t theta1;
+  int8_t theta2;
+  int8_t theta3;
+};
+
+// 舵机方向设置：1 为正向，-1 为反向
+// 4号舵机对应 LB 的 theta1
+const ServoDirections Servo_Dir_LF = {1, 1, 1};
+const ServoDirections Servo_Dir_LB = {1, -1, -1}; 
+const ServoDirections Servo_Dir_RF = {1, 1, -1};
+const ServoDirections Servo_Dir_RB = {1, 1, 1};
+
+uint16_t Apply_Direction(uint16_t pos, int8_t dir) {
+  return dir == 1 ? pos : 1000 - pos;
+}
+
+const Parameters Robot_Parameters = {
+  64.19,
+  102.20,
+  108.56,
+  Degrees_To_Radians(-33.66),
+  Degrees_To_Radians(-73.76)
+};
+
+const JointLimits Servo_Limits = {
+  {Degrees_To_Radians(-120.0),
+   Degrees_To_Radians(-120.0),
+   Degrees_To_Radians(-120.0)},
+  {Degrees_To_Radians(120.0),
+   Degrees_To_Radians(120.0),
+   Degrees_To_Radians(120.0)}
+};
+
+const JointAngles Initial_Joints = {
+  Degrees_To_Radians(0.0),
+  Degrees_To_Radians(0.0),
+  Degrees_To_Radians(0.0)
+};
+
+const CartesianPosition Home_Target = {0.0, 180.0, -40.0};
+
+enum LegIdentifier : uint8_t {
+  LEG_INVALID = 0,
+  LEG_LF,
+  LEG_LB,
+  LEG_RF,
+  LEG_RB
+};
+
+enum GaitPhase : uint8_t {
+  GAIT_IDLE = 0,
+  GAIT_BODY_SHIFT,
+  GAIT_LIFT,
+  GAIT_SWING,
+  GAIT_LOWER,
+  GAIT_ENGAGE_DRAG,
+  GAIT_DISENGAGE
+};
+
+struct GaitParameters {
+  double stepHeight;
+  double stepLength;
+  uint16_t gaitCycleTimeMs;
+  ClimberKinematics::GaitDirection direction;
+};
+
+struct GaitState {
+  bool active;
+  bool stopRequested;
+  uint8_t activeLegIndex;
+  GaitPhase activePhase;
+  uint32_t phaseStartMs;
+  GaitParameters parameters;
+};
+
+struct CommandReceiverState {
+  char buffer[Command_Buffer_Size] = {};
+  size_t length = 0;
+};
+
+/*
+struct PressureSample {
+  float pressure_g[ESP32ADC1_CHANNEL_COUNT];
+  uint32_t sampleTimeMs;
+};
+
+struct JY61PSample {
+  JY61PData data;
+  uint32_t sampleTimeMs;
+};
+*/
+
+HardwareSerial Servo_Serial(1);
+// HardwareSerial UART2_Serial(2);
+LobotServoController Servo_Controller(Servo_Serial);
+ArmController Robot_Leg_LF(
+    Servo_Controller, Robot_Parameters, Servo_Limits, Servo_Ids_LF);
+ArmController Robot_Leg_LB(
+    Servo_Controller, Robot_Parameters, Servo_Limits, Servo_Ids_LB);
+ArmController Robot_Leg_RF(
+    Servo_Controller, Robot_Parameters, Servo_Limits, Servo_Ids_RF);
+ArmController Robot_Leg_RB(
+    Servo_Controller, Robot_Parameters, Servo_Limits, Servo_Ids_RB);
+
+CommandReceiverState USB_Command_State;
+CommandReceiverState UART1_Command_State;
+// CommandReceiverState UART2_Command_State;
+const LegIdentifier Gait_Leg_Order[4] = {LEG_LF, LEG_RF, LEG_LB, LEG_RB};
+CartesianPosition Gait_Foot_Targets[4];
+// Signed local-Y offsets retained while engaged feet support the body.
+double Gait_Foot_Engage_Y_Offsets[4] = {};
+double Gait_Body_Lateral_Offset = 0.0;
+GaitState Robot_Gait = {};
+bool Robot_Home_Pose_Confirmed = false;
+bool Gait_Started_Via_Serial = false; // 新增标志位，记录步态是否由串口指令启动
+
+/*
+ESP32ADC1VoltageSampler ADC1_Voltage_Sampler;
+JY61PSensor JY61P_Sensor;
+*/
+ESP32NOWReceiver ESP32NOW_Receiver;
+/*
+RobotRemoteControl WiFi_Remote_Control;
+RobotWebControlService WiFi_Web_Control_Service;
+*/
+/*
+float Pressure_Median_Buffer[ESP32ADC1_CHANNEL_COUNT][PRESSURE_MEDIAN_WINDOW_SIZE] = {};
+float Kalman_Estimate_G[ESP32ADC1_CHANNEL_COUNT] = {};
+float Kalman_Error_Covariance[ESP32ADC1_CHANNEL_COUNT] = {};
+uint8_t Pressure_Median_Index = 0;
+uint8_t Pressure_Median_Sample_Count = 0;
+bool Kalman_Is_Initialized[ESP32ADC1_CHANNEL_COUNT] = {};
+QueueHandle_t Pressure_Queue = nullptr;
+QueueHandle_t JY61P_Queue = nullptr;
+PressureSample Latest_Pressure_Sample = {};
+JY61PSample Latest_JY61P_Sample = {};
+bool Latest_Pressure_Sample_Available = false;
+bool Latest_JY61P_Sample_Available = false;
+uint32_t Last_Pressure_Output_Time_Ms = 0;
+uint32_t Last_JY61P_Output_Time_Ms = 0;
+volatile uint32_t Pressure_Queue_Overwrite_Count = 0;
+volatile uint32_t JY61P_Queue_Overwrite_Count = 0;
+*/
+bool Status_LED_Blink_State = false;
+uint32_t Status_LED_Last_Blink_Time_Ms = 0;
+
+void Robot_Control_Task(void *parameter);
+void ESP32NOW_Receiver_Task(void *parameter);
+/*
+void Pressure_Acquisition_Task(void *parameter);
+void JY61P_Acquisition_Task(void *parameter);
+void WIFI_Control_Task(void *parameter);
+*/
+void Robot_Initialize();
+void Robot_Read_Command();
+void Robot_Read_Command_From_Stream(
+    Stream &amp;commandStream,
+    CommandReceiverState &amp;receiverState);
+void Robot_Process_Command_Character(
+    char character,
+    CommandReceiverState &amp;receiverState);
+void Robot_Read_Command_From_Servo_Serial();
+void Robot_Process_Command(const char *command);
+LegIdentifier Robot_Parse_Leg_Identifier(const char *legName);
+ArmController *Robot_Get_Leg_Controller(LegIdentifier leg);
+const ServoIds *Robot_Get_Servo_Ids(LegIdentifier leg);
+const char *Robot_Leg_Name(LegIdentifier leg);
+void Robot_Move_Command(
+    LegIdentifier leg, double x, double y, double z, unsigned int moveTime);
+void Robot_Move_All_To_Home();
+void Robot_Gait_Start(
+    double stepHeight, double stepLength, unsigned int gaitCycleTime, ClimberKinematics::GaitDirection dir = ClimberKinematics::GAIT_DIR_FORWARD);
+void Robot_Gait_Request_Stop();
+void Robot_Gait_Cancel();
+void Robot_Gait_Update();
+bool Robot_Gait_Is_Active();
+uint8_t Robot_Gait_Leg_Index(LegIdentifier leg);
+bool Robot_Is_Left_Leg(LegIdentifier leg);
+double Robot_Gait_Local_Y_Target(
+    LegIdentifier leg, double engageYOffset, double bodyLateralOffset);
+const char *Robot_Gait_Phase_Name(GaitPhase phase);
+void Robot_Gait_Print_Active_Phase();
+uint16_t Robot_Gait_Phase_Time();
+void Robot_Gait_Advance_Phase();
+bool Robot_Gait_Send_Current_Phase();
+bool Robot_Gait_Send_Single_Leg_Target(
+    LegIdentifier leg, const CartesianPosition &amp;target, uint16_t moveTime);
+bool Robot_Gait_Send_All_Leg_Targets(
+    const CartesianPosition targets[4], uint16_t moveTime);
+void Robot_Print_Plan(const CoordinateMovePlan &amp;plan);
+void Robot_Print_Status(ControlStatus status);
+void Robot_Print_Help();
+/*
+float Convert_Sensor_Voltage(
+    uint8_t channelIndex,
+    uint16_t adcMillivolts,
+    void *context);
+float Convert_Voltage_To_Pressure_G(float voltageV);
+float Calculate_Median_Pressure_G(uint8_t channelIndex);
+void Update_Pressure_Filter();
+void Pressure_Queue_Send_Latest_Sample();
+void Robot_Process_Pressure_Queue();
+void Robot_Print_Filtered_Pressures();
+void JY61P_Queue_Send_Latest_Sample(const JY61PData &amp;data);
+void Robot_Process_JY61P_Queue();
+void Robot_Print_JY61P_Data();
+*/
+bool Robot_Initialize_Wireless();
+/*
+void Robot_Update_Status_LED();
+void Robot_Set_Status_LED_Color(uint8_t red, uint8_t green, uint8_t blue);
+*/
+
+void setup() {
+  Serial.begin(Debug_Baud);
+
+  const BaseType_t robotTaskCreated = xTaskCreatePinnedToCore(
+      Robot_Control_Task,
+      &quot;RobotControl&quot;,
+      ROBOT_TASK_STACK_SIZE,
+      nullptr,
+      ROBOT_TASK_PRIORITY,
+      nullptr,
+      ROBOT_CONTROL_CORE);
+
+  if (robotTaskCreated != pdPASS) {
+    Serial.println(F(&quot;FreeRTOS task creation failed / FreeRTOS 任务创建失败。&quot;));
+  }
+
+  Robot_Initialize_Wireless();
+
+  // Add the ESP-NOW receiver task so it actually processes remote commands
+  xTaskCreatePinnedToCore(
+      ESP32NOW_Receiver_Task,
+      &quot;ESP32NOW_Recv&quot;,
+      4096,
+      nullptr,
+      1,
+      nullptr,
+      0);
+}
+
+void loop() {
+  vTaskDelay(pdMS_TO_TICKS(1000));
+}
+
+bool Robot_Initialize_Wireless() {
+  // Configure the shared 2.4 GHz radio once before either network task starts.
+  WiFi.mode(WIFI_MODE_NULL);
+  delay(50);
+  WiFi.mode(WIFI_AP_STA);
+  WiFi.setSleep(false);
+  if (!WiFi.softAP(WIFI_AP_SSID, WIFI_AP_PASSWORD, WIFI_AP_CHANNEL)) {
+    Serial.println(F(&quot;Wi-Fi AP initialization failed / Wi-Fi AP 初始化失败。&quot;));
+    return false;
+  }
+
+  Serial.print(F(&quot;Wi-Fi AP started / Wi-Fi AP 已启动: &quot;));
+  Serial.println(WIFI_AP_SSID);
+  Serial.print(F(&quot;Wi-Fi channel / Wi-Fi 信道: &quot;));
+  Serial.println(WIFI_AP_CHANNEL);
+  return true;
+}
+
+void Robot_Control_Task(void *parameter) {
+  (void)parameter;
+
+  Servo_Serial.begin(Servo_Baud, SERIAL_8N1, Servo_Rx_Pin, Servo_Tx_Pin);
+  // UART2_Serial.begin(UART2_Baud, SERIAL_8N1, UART2_Rx_Pin, UART2_Tx_Pin);
+  vTaskDelay(pdMS_TO_TICKS(300));
+  Robot_Initialize();
+  Robot_Leg_LF.Set_Current_Joint_Angles(Initial_Joints);
+  Robot_Leg_LB.Set_Current_Joint_Angles(Initial_Joints);
+  Robot_Leg_RF.Set_Current_Joint_Angles(Initial_Joints);
+  Robot_Leg_RB.Set_Current_Joint_Angles(Initial_Joints);
+
+  for (;;) {
+    Robot_Read_Command();
+    
+    // Remote control processing logic
+    ESP32NOWMotionCommand currentMotion = ESP32NOW_Receiver.GetCurrentMotion();
+    bool isGaitActive = Robot_Gait_Is_Active();
+    
+    /*
+    // Debug print (throttle to avoid spamming)
+    static uint32_t lastDebugPrint = 0;
+    if (millis() - lastDebugPrint &gt; 500) {
+        if (currentMotion != ESP32NOWMotionCommand::Stop) {
+            Serial.print(&quot;ESP-NOW Motion Received: &quot;);
+            Serial.println((int)currentMotion);
+        }
+        lastDebugPrint = millis();
+    }
+    */
+    
+    // Handle remote control logic safely
+    if (currentMotion != ESP32NOWMotionCommand::Stop &amp;&amp; !isGaitActive) {
+       if (!Robot_Home_Pose_Confirmed) {
+           // Serial.println(&quot;Homing first before gait!&quot;);
+           Robot_Move_All_To_Home();
+           // Wait long enough for the home move to finish
+           vTaskDelay(pdMS_TO_TICKS(2000));
+       }
+       // Serial.println(&quot;Starting Gait via ESP-NOW!&quot;);
+       
+       ClimberKinematics::GaitDirection dir = ClimberKinematics::GAIT_DIR_FORWARD;
+       if (currentMotion == ESP32NOWMotionCommand::Backward) dir = ClimberKinematics::GAIT_DIR_BACKWARD;
+       else if (currentMotion == ESP32NOWMotionCommand::Left) dir = ClimberKinematics::GAIT_DIR_LEFT;
+       else if (currentMotion == ESP32NOWMotionCommand::Right) dir = ClimberKinematics::GAIT_DIR_RIGHT;
+
+       Gait_Started_Via_Serial = false; // 遥控器触发，清除串口标志位
+       // 降低速度：步幅减小到 30mm，周期增加到 6000ms
+       Robot_Gait_Start(20.0, 30.0, 6000, dir); 
+    } else if (currentMotion == ESP32NOWMotionCommand::Stop &amp;&amp; isGaitActive) {
+       // 关键修复：只有当步态不是由串口启动时，遥控器的停止信号才有效
+       if (!Gait_Started_Via_Serial) {
+           // Serial.println(&quot;Stopping Gait via ESP-NOW!&quot;);
+           Robot_Gait_Request_Stop();
+       }
+    }
+    
+    Robot_Gait_Update();
+    // Robot_Process_Pressure_Queue();
+    // Robot_Process_JY61P_Queue();
+    // Robot_Print_Filtered_Pressures();
+    // Robot_Print_JY61P_Data();
+    vTaskDelay(pdMS_TO_TICKS(1));
+  }
+}
+
+/*
+void Pressure_Acquisition_Task(void *parameter) {
+  (void)parameter;
+
+  ADC1_Voltage_Sampler.SetVoltageConverter(Convert_Sensor_Voltage);
+  if (!ADC1_Voltage_Sampler.Begin(ADC1_PINS, ADC_SAMPLES_PER_CHANNEL)) {
+    Serial.println(F(&quot;ADC1 initialization failed / ADC1 初始化失败。&quot;));
+    vTaskDelete(nullptr);
+  }
+
+  TickType_t lastWakeTime = xTaskGetTickCount();
+  for (;;) {
+    if (ADC1_Voltage_Sampler.SampleAll()) {
+      Update_Pressure_Filter();
+      Pressure_Queue_Send_Latest_Sample();
+    }
+    vTaskDelayUntil(&amp;lastWakeTime, pdMS_TO_TICKS(ADC_SAMPLE_PERIOD_MS));
+  }
+}
+
+/*
+void JY61P_Acquisition_Task(void *parameter) {
+  (void)parameter;
+
+  if (!JY61P_Sensor.begin(
+          Wire,
+          JY61P_SDA_PIN,
+          JY61P_SCL_PIN,
+          JY61P_I2C_FREQUENCY_HZ,
+          JY61P_I2C_ADDRESS)) {
+    Serial.println(F(&quot;JY61P initialization failed / JY61P 初始化失败。&quot;));
+    vTaskDelete(nullptr);
+  }
+
+  TickType_t lastWakeTime = xTaskGetTickCount();
+  for (;;) {
+    JY61PData data = {};
+    if (JY61P_Sensor.read(data)) {
+      JY61P_Queue_Send_Latest_Sample(data);
+    }
+    vTaskDelayUntil(&amp;lastWakeTime, pdMS_TO_TICKS(JY61P_SAMPLE_PERIOD_MS));
+  }
+}
+*/
+
+void ESP32NOW_Receiver_Task(void *parameter) {
+  (void)parameter;
+
+  const uint8_t *allowedSenderMac = ESP32NOW_USE_SENDER_MAC_FILTER
+                                        ? ESP32NOW_ALLOWED_SENDER_MAC
+                                        : nullptr;
+  const bool esp32nowInitialized = ESP32NOW_Receiver.begin(
+      ESP32NOW_ONBOARD_LED_PIN,
+      ESP32NOW_LED_ACTIVE_HIGH,
+      ESP32NOW_COMMAND_TIMEOUT_MS,
+      allowedSenderMac);
+  if (!esp32nowInitialized) {
+    Serial.println(F(&quot;ESP32NOW initialization failed / ESP32NOW 初始化失败。&quot;));
+    vTaskDelete(nullptr);
+    return;
+  }
+
+  // Module LED writes are disabled; the shared Core 0 arbiter owns GPIO48.
+  ESP32NOW_Receiver.SetLedOutputEnabled(false);
+
+  Serial.println(F(&quot;ESP32NOW receiver initialized / ESP32NOW 接收端已初始化。&quot;));
+  Serial.print(F(&quot;ESP32NOW receiver MAC / 接收端 MAC: &quot;));
+  Serial.println(ESP32NOW_Receiver.getMacAddress());
+
+  for (;;) {
+    ESP32NOW_Receiver.update();
+    // Robot_Update_Status_LED();
+    vTaskDelay(pdMS_TO_TICKS(1));
+  }
+}
+
+/*
+void WIFI_Control_Task(void *parameter) {
+  (void)parameter;
+
+  WiFi_Remote_Control.begin(
+      WIFI_CONTROL_ONBOARD_LED_PIN,
+      WIFI_CONTROL_LED_ACTIVE_HIGH);
+  WiFi_Remote_Control.SetLedOutputEnabled(
+      WIFI_CONTROL_LED_OUTPUT_ENABLED);
+
+  WiFi_Web_Control_Service.begin(
+      WiFi_Remote_Control,
+      WiFi.softAPIP());
+  Serial.print(F(&quot;Wi-Fi control URL / Wi-Fi 控制地址: http://&quot;));
+  Serial.println(WiFi.softAPIP());
+  Serial.print(F(&quot;Wi-Fi local domain / Wi-Fi 本地域名: http://&quot;));
+  Serial.println(WIFI_LOCAL_DOMAIN);
+
+  for (;;) {
+    WiFi_Web_Control_Service.Update();
+    WiFi_Remote_Control.Update();
+    // Keep web-control LED feedback available if ESP-NOW initialization fails.
+    // Robot_Update_Status_LED();
+    vTaskDelay(pdMS_TO_TICKS(1));
+  }
+}
+*/
+
+/*
+void Robot_Update_Status_LED() {
+  bool shouldBlink = false;
+  uint8_t red = 0;
+  uint8_t green = 0;
+  uint8_t blue = 0;
+
+  // ESP-NOW state takes precedence over the web-control state on GPIO48.
+  if (ESP32NOW_Receiver.GetCurrentMotion() != ESP32NOWMotionCommand::Stop) {
+    green = STATUS_LED_BRIGHTNESS;
+  } else if (ESP32NOW_Receiver.IsAutoObstacleAvoidanceEnabled()) {
+    green = STATUS_LED_BRIGHTNESS;
+    shouldBlink = true;
+  }
+
+  if (shouldBlink) {
+    const uint32_t now = millis();
+    if (now - Status_LED_Last_Blink_Time_Ms &gt;= STATUS_LED_BLINK_PERIOD_MS) {
+      Status_LED_Last_Blink_Time_Ms = now;
+      Status_LED_Blink_State = !Status_LED_Blink_State;
+    }
+    if (!Status_LED_Blink_State) {
+      red = 0;
+      green = 0;
+      blue = 0;
+    }
+  } else {
+    Status_LED_Blink_State = false;
+    Status_LED_Last_Blink_Time_Ms = millis();
+  }
+
+  Robot_Set_Status_LED_Color(red, green, blue);
+}
+
+void Robot_Set_Status_LED_Color(uint8_t red, uint8_t green, uint8_t blue) {
+#if defined(ESP_ARDUINO_VERSION_MAJOR) &amp;&amp; ESP_ARDUINO_VERSION_MAJOR &gt;= 3
+  rgbLedWrite(ESP32NOW_ONBOARD_LED_PIN, red, green, blue);
+#else
+  const bool isOn = red != 0 || green != 0 || blue != 0;
+  digitalWrite(
+      ESP32NOW_ONBOARD_LED_PIN,
+      ESP32NOW_LED_ACTIVE_HIGH ? isOn : !isOn);
+#endif
+}
+*/
+
+void Robot_Initialize() {
+  CartesianPosition initialTarget;
+  if (Forward_Kinematics(Robot_Parameters, Initial_Joints, initialTarget)) {
+    for (uint8_t i = 0; i &lt; 4U; ++i) {
+      Gait_Foot_Targets[i] = initialTarget;
+    }
+  }
+
+  Serial.println();
+  Serial.println(F(&quot;Climber FK/IK controller ready / 攀爬机器人控制器已就绪。&quot;));
+  Serial.println(F(&quot;Startup does not move servos / 上电不会自动驱动舵机。&quot;));
+  Robot_Print_Help();
+}
+
+void Robot_Read_Command() {
+  Robot_Read_Command_From_Stream(Serial, USB_Command_State);
+  Robot_Read_Command_From_Servo_Serial();
+  // Robot_Read_Command_From_Stream(UART2_Serial, UART2_Command_State);
+}
+
+void Robot_Read_Command_From_Stream(
+    Stream &amp;commandStream,
+    CommandReceiverState &amp;receiverState) {
+  while (commandStream.available() &gt; 0) {
+    const char character = static_cast&lt;char&gt;(commandStream.read());
+    Robot_Process_Command_Character(character, receiverState);
+  }
+}
+
+void Robot_Process_Command_Character(
+    char character,
+    CommandReceiverState &amp;receiverState) {
+  if (character == &#x27;\r&#x27;) {
+    return;
+  }
+  if (character == &#x27;\n&#x27;) {
+    receiverState.buffer[receiverState.length] = &#x27;\0&#x27;;
+    if (receiverState.length &gt; 0U) {
+      Robot_Process_Command(receiverState.buffer);
+    }
+    receiverState.length = 0;
+    return;
+  }
+  if (receiverState.length &gt;= Command_Buffer_Size - 1U) {
+    receiverState.length = 0;
+    Serial.println(F(&quot;Command too long / 命令过长，已丢弃。&quot;));
+    return;
+  }
+  receiverState.buffer[receiverState.length++] = character;
+}
+
+void Robot_Read_Command_From_Servo_Serial() {
+  while (Servo_Serial.available() &gt; 0) {
+    // Lobot feedback frames start with 0x55 0x55. Let the official parser
+    // consume those binary frames; otherwise treat the input as a text command.
+    if (Servo_Serial.peek() == 0x55) {
+      Servo_Controller.receiveHandle();
+      continue;
+    }
+
+    Robot_Process_Command_Character(
+        static_cast&lt;char&gt;(Servo_Serial.read()),
+        UART1_Command_State);
+  }
+}
+
+void Robot_Process_Command(const char *command) {
+  double x = 0.0;
+  double y = 0.0;
+  double z = 0.0;
+  unsigned int moveTime = 0U;
+  unsigned int gaitCycleTime = 0U;
+  double stepHeight = 0.0;
+  double stepLength = 0.0;
+  char legName[3] = {};
+
+  if (strcmp(command, &quot;MOVE 0&quot;) == 0) {
+    Robot_Move_All_To_Home();
+    return;
+  }
+  if (sscanf(command,
+             &quot;MOVE %2s %lf %lf %lf %u&quot;,
+             legName,
+             &amp;x,
+             &amp;y,
+             &amp;z,
+             &amp;moveTime) == 5) {
+    Robot_Move_Command(
+        Robot_Parse_Leg_Identifier(legName), x, y, z, moveTime);
+    return;
+  }
+    if (sscanf(command,
+               &quot;GAIT START %lf %lf %u&quot;,
+               &amp;stepHeight,
+               &amp;stepLength,
+               &amp;gaitCycleTime) == 3) {
+      Gait_Started_Via_Serial = true; // 串口指令启动，设置标志位
+      Robot_Gait_Start(stepHeight, stepLength, gaitCycleTime, ClimberKinematics::GAIT_DIR_FORWARD);
+      return;
+    }
+    if (strcmp(command, &quot;GAIT STOP&quot;) == 0) {
+      Gait_Started_Via_Serial = false; // 串口停止，清除标志位
+      Robot_Gait_Request_Stop();
+      return;
+    }
+  if (strcmp(command, &quot;HELP&quot;) == 0) {
+    Robot_Print_Help();
+    return;
+  }
+
+  Serial.println(F(&quot;Unknown command / 未知命令，输入 HELP 查看帮助。&quot;));
+}
+
+LegIdentifier Robot_Parse_Leg_Identifier(const char *legName) {
+  if (strcmp(legName, &quot;LF&quot;) == 0) {
+    return LEG_LF;
+  }
+  if (strcmp(legName, &quot;LB&quot;) == 0) {
+    return LEG_LB;
+  }
+  if (strcmp(legName, &quot;RF&quot;) == 0) {
+    return LEG_RF;
+  }
+  if (strcmp(legName, &quot;RB&quot;) == 0) {
+    return LEG_RB;
+  }
+  return LEG_INVALID;
+}
+
+ArmController *Robot_Get_Leg_Controller(LegIdentifier leg) {
+  switch (leg) {
+    case LEG_LF:
+      return &amp;Robot_Leg_LF;
+    case LEG_LB:
+      return &amp;Robot_Leg_LB;
+    case LEG_RF:
+      return &amp;Robot_Leg_RF;
+    case LEG_RB:
+      return &amp;Robot_Leg_RB;
+    default:
+      return 0;
+  }
+}
+
+const ServoIds *Robot_Get_Servo_Ids(LegIdentifier leg) {
+  switch (leg) {
+    case LEG_LF:
+      return &amp;Servo_Ids_LF;
+    case LEG_LB:
+      return &amp;Servo_Ids_LB;
+    case LEG_RF:
+      return &amp;Servo_Ids_RF;
+    case LEG_RB:
+      return &amp;Servo_Ids_RB;
+    default:
+      return 0;
+  }
+}
+
+const char *Robot_Leg_Name(LegIdentifier leg) {
+  switch (leg) {
+    case LEG_LF:
+      return &quot;LF&quot;;
+    case LEG_LB:
+      return &quot;LB&quot;;
+    case LEG_RF:
+      return &quot;RF&quot;;
+    case LEG_RB:
+      return &quot;RB&quot;;
+    default:
+      return &quot;INVALID&quot;;
+  }
+}
+
+void Robot_Move_Command(
+    LegIdentifier leg, double x, double y, double z, unsigned int moveTime) {
+  if (Robot_Gait.active) {
+    Serial.println(F(&quot;Gait active / 步态运行中，单腿 MOVE 被拒绝。&quot;));
+    return;
+  }
+  ArmController *const controller = Robot_Get_Leg_Controller(leg);
+  if (controller == 0) {
+    Serial.println(F(&quot;Invalid leg / 腿编号必须为 LF、LB、RF 或 RB。&quot;));
+    return;
+  }
+  if (moveTime == 0U || moveTime &gt; 65535U) {
+    Serial.println(F(&quot;Invalid time / 时间必须为 1..65535 ms。&quot;));
+    return;
+  }
+
+  const CartesianPosition target = {x, y, z};
+  CoordinateMovePlan executedPlan;
+  const ControlStatus status = controller-&gt;Plan_Coordinate_Move(
+      target, executedPlan);
+
+  Serial.print(F(&quot;Leg / 腿: &quot;));
+  Serial.println(Robot_Leg_Name(leg));
+  if (status != CONTROL_OK) {
+    Robot_Print_Status(status);
+    return;
+  }
+
+  CartesianPosition targets[4];
+  for (uint8_t i = 0; i &lt; 4U; ++i) {
+    targets[i] = Gait_Foot_Targets[i];
+  }
+  targets[Robot_Gait_Leg_Index(leg)] = target;
+
+  if (Robot_Gait_Send_All_Leg_Targets(
+          targets, static_cast&lt;uint16_t&gt;(moveTime))) {
+    Robot_Home_Pose_Confirmed = false;
+    Robot_Print_Status(CONTROL_OK);
+    Robot_Print_Plan(executedPlan);
+  }
+}
+
+void Robot_Move_All_To_Home() {
+  Robot_Gait_Cancel();
+  Robot_Home_Pose_Confirmed = false;
+  CoordinateMovePlan planLF;
+  CoordinateMovePlan planLB;
+  CoordinateMovePlan planRF;
+  CoordinateMovePlan planRB;
+  const ControlStatus statusLF =
+      Robot_Leg_LF.Plan_Coordinate_Move(Home_Target, planLF);
+  const ControlStatus statusLB =
+      Robot_Leg_LB.Plan_Coordinate_Move(Home_Target, planLB);
+  const ControlStatus statusRF =
+      Robot_Leg_RF.Plan_Coordinate_Move(Home_Target, planRF);
+  const ControlStatus statusRB =
+      Robot_Leg_RB.Plan_Coordinate_Move(Home_Target, planRB);
+
+  if (statusLF != CONTROL_OK || statusLB != CONTROL_OK ||
+      statusRF != CONTROL_OK || statusRB != CONTROL_OK) {
+    Serial.println(F(&quot;Home move rejected / 四腿归零运动被拒绝。&quot;));
+    if (statusLF != CONTROL_OK) {
+      Serial.print(F(&quot;LF: &quot;));
+      Robot_Print_Status(statusLF);
+    }
+    if (statusLB != CONTROL_OK) {
+      Serial.print(F(&quot;LB: &quot;));
+      Robot_Print_Status(statusLB);
+    }
+    if (statusRF != CONTROL_OK) {
+      Serial.print(F(&quot;RF: &quot;));
+      Robot_Print_Status(statusRF);
+    }
+    if (statusRB != CONTROL_OK) {
+      Serial.print(F(&quot;RB: &quot;));
+      Robot_Print_Status(statusRB);
+    }
+    return;
+  }
+
+  LobotServo commands[12] = {
+      {Servo_Ids_LF.theta1, Apply_Direction(planLF.servoPositions.theta1, Servo_Dir_LF.theta1)},
+      {Servo_Ids_LF.theta2, Apply_Direction(planLF.servoPositions.theta2, Servo_Dir_LF.theta2)},
+      {Servo_Ids_LF.theta3, Apply_Direction(planLF.servoPositions.theta3, Servo_Dir_LF.theta3)},
+      {Servo_Ids_LB.theta1, Apply_Direction(planLB.servoPositions.theta1, Servo_Dir_LB.theta1)},
+      {Servo_Ids_LB.theta2, Apply_Direction(planLB.servoPositions.theta2, Servo_Dir_LB.theta2)},
+      {Servo_Ids_LB.theta3, Apply_Direction(planLB.servoPositions.theta3, Servo_Dir_LB.theta3)},
+      {Servo_Ids_RF.theta1, Apply_Direction(planRF.servoPositions.theta1, Servo_Dir_RF.theta1)},
+      {Servo_Ids_RF.theta2, Apply_Direction(planRF.servoPositions.theta2, Servo_Dir_RF.theta2)},
+      {Servo_Ids_RF.theta3, Apply_Direction(planRF.servoPositions.theta3, Servo_Dir_RF.theta3)},
+      {Servo_Ids_RB.theta1, Apply_Direction(planRB.servoPositions.theta1, Servo_Dir_RB.theta1)},
+      {Servo_Ids_RB.theta2, Apply_Direction(planRB.servoPositions.theta2, Servo_Dir_RB.theta2)},
+      {Servo_Ids_RB.theta3, Apply_Direction(planRB.servoPositions.theta3, Servo_Dir_RB.theta3)}};
+
+  Servo_Controller.moveServos(commands, 12, Home_Move_Time);
+  Robot_Leg_LF.Set_Current_Joint_Angles(planLF.selectedJoints);
+  Robot_Leg_LB.Set_Current_Joint_Angles(planLB.selectedJoints);
+  Robot_Leg_RF.Set_Current_Joint_Angles(planRF.selectedJoints);
+  Robot_Leg_RB.Set_Current_Joint_Angles(planRB.selectedJoints);
+  for (uint8_t i = 0; i &lt; 4U; ++i) {
+    Gait_Foot_Targets[i] = Home_Target;
+    Gait_Foot_Engage_Y_Offsets[i] = 0.0;
+  }
+  Gait_Body_Lateral_Offset = 0.0;
+  Robot_Home_Pose_Confirmed = true;
+  Serial.println(F(&quot;Home move sent / 已发送四腿归零运动。&quot;));
+}
+
+uint8_t Robot_Gait_Leg_Index(LegIdentifier leg) {
+  switch (leg) {
+    case LEG_LF:
+      return 0U;
+    case LEG_LB:
+      return 1U;
+    case LEG_RF:
+      return 2U;
+    case LEG_RB:
+      return 3U;
+    default:
+      return 0U;
+  }
+}
+
+bool Robot_Is_Left_Leg(LegIdentifier leg) {
+  return leg == LEG_LF || leg == LEG_LB;
+}
+
+double Robot_Gait_Local_Y_Target(
+    LegIdentifier leg, double engageYOffset, double bodyLateralOffset) {
+  const double mirroredBodyOffset =
+      Robot_Is_Left_Leg(leg) ? -bodyLateralOffset : bodyLateralOffset;
+  return Home_Target.y + engageYOffset + mirroredBodyOffset;
+}
+
+const char *Robot_Gait_Phase_Name(GaitPhase phase) {
+  switch (phase) {
+    case GAIT_BODY_SHIFT:
+      return &quot;BODY_SHIFT&quot;;
+    case GAIT_LIFT:
+      return &quot;LIFT&quot;;
+    case GAIT_SWING:
+      return &quot;SWING&quot;;
+    case GAIT_LOWER:
+      return &quot;LOWER&quot;;
+    case GAIT_ENGAGE_DRAG:
+      return &quot;ENGAGE_DRAG&quot;;
+    case GAIT_DISENGAGE:
+      return &quot;DISENGAGE&quot;;
+    default:
+      return &quot;IDLE&quot;;
+  }
+}
+
+void Robot_Gait_Print_Active_Phase() {
+  Serial.print(F(&quot;Gait / 步态: &quot;));
+  Serial.print(Robot_Leg_Name(Gait_Leg_Order[Robot_Gait.activeLegIndex]));
+  Serial.print(F(&quot; &quot;));
+  Serial.println(Robot_Gait_Phase_Name(Robot_Gait.activePhase));
+}
+
+uint16_t Robot_Gait_Phase_Time() {
+  const uint32_t legSlotTime = Robot_Gait.parameters.gaitCycleTimeMs / 4U;
+  uint32_t phaseTime = 0U;
+
+  switch (Robot_Gait.activePhase) {
+    case GAIT_BODY_SHIFT:
+      phaseTime = Robot_Gait.parameters.gaitCycleTimeMs * 20U / 100U;
+      break;
+    case GAIT_LIFT:
+      phaseTime = legSlotTime * 20U / 100U;
+      break;
+    case GAIT_SWING:
+      phaseTime = legSlotTime * 15U / 100U;
+      break;
+    case GAIT_LOWER:
+      phaseTime = legSlotTime * 15U / 100U;
+      break;
+    case GAIT_ENGAGE_DRAG:
+      phaseTime = legSlotTime * 10U / 100U;
+      break;
+    case GAIT_DISENGAGE:
+      phaseTime = legSlotTime * 20U / 100U;
+      break;
+    default:
+      return 0U;
+  }
+
+  return static_cast&lt;uint16_t&gt;(phaseTime &gt; 0U ? phaseTime : 1U);
+}
+
+void Robot_Gait_Advance_Phase() {
+  switch (Robot_Gait.activePhase) {
+    case GAIT_BODY_SHIFT:
+      Robot_Gait.activeLegIndex = 0U;
+      Robot_Gait.activePhase = GAIT_DISENGAGE;
+      break;
+    case GAIT_DISENGAGE:
+      Robot_Gait.activePhase = GAIT_LIFT;
+      break;
+    case GAIT_LIFT:
+      Robot_Gait.activePhase = GAIT_SWING;
+      break;
+    case GAIT_SWING:
+      Robot_Gait.activePhase = GAIT_LOWER;
+      break;
+    case GAIT_LOWER:
+      Robot_Gait.activePhase = GAIT_ENGAGE_DRAG;
+      break;
+    case GAIT_ENGAGE_DRAG:
+      if (Robot_Gait.activeLegIndex + 1U &lt; 4U) {
+        ++Robot_Gait.activeLegIndex;
+        Robot_Gait.activePhase = GAIT_DISENGAGE;
+      } else {
+        Robot_Gait.activePhase = GAIT_BODY_SHIFT;
+      }
+      break;
+    default:
+      Robot_Gait.activePhase = GAIT_IDLE;
+      break;
+  }
+}
+
+void Robot_Gait_Start(
+    double stepHeight, double stepLength, unsigned int gaitCycleTime, ClimberKinematics::GaitDirection dir) {
+  if (Robot_Gait.active) {
+    Serial.println(F(&quot;Gait already active / 步态已在运行。&quot;));
+    return;
+  }
+  if (!Robot_Home_Pose_Confirmed) {
+    Serial.println(F(&quot;Run MOVE 0 first / 请先执行 MOVE 0。&quot;));
+    return;
+  }
+  if (!isfinite(stepHeight) || !isfinite(stepLength) || stepHeight &lt;= 0.0 ||
+      stepLength &lt;= Gait_Drag_Distance) {
+    Serial.println(F(&quot;Invalid gait size / 步幅长度必须大于拖动距离，步幅高度必须为正。&quot;));
+    return;
+  }
+  if (gaitCycleTime &lt; Gait_Min_Cycle_Time || gaitCycleTime &gt; 65535U) {
+    Serial.println(F(&quot;Invalid gait cycle / 步态周期必须为 4000..65535 ms。&quot;));
+    return;
+  }
+
+  Robot_Gait.active = true;
+  Robot_Gait.stopRequested = false;
+  Robot_Gait.activeLegIndex = 0U;
+  Robot_Gait.activePhase = GAIT_DISENGAGE;
+  Robot_Gait.parameters.stepHeight = stepHeight;
+  Robot_Gait.parameters.stepLength = stepLength;
+  Robot_Gait.parameters.gaitCycleTimeMs =
+      static_cast&lt;uint16_t&gt;(gaitCycleTime);
+  Robot_Gait.parameters.direction = dir;
+  Robot_Gait.phaseStartMs = millis();
+
+  Robot_Gait_Print_Active_Phase();
+  if (!Robot_Gait_Send_Current_Phase()) {
+    Robot_Gait_Cancel();
+    return;
+  }
+
+  Robot_Home_Pose_Confirmed = false;
+  Serial.println(F(&quot;Gait started / 步态已启动。&quot;));
+}
+
+void Robot_Gait_Request_Stop() {
+  if (!Robot_Gait.active) {
+    Serial.println(F(&quot;Gait idle / 步态未运行。&quot;));
+    return;
+  }
+
+  Robot_Gait.stopRequested = true;
+  Serial.println(F(&quot;Gait stop requested / 步态将在当前阶段结束后停止。&quot;));
+}
+
+void Robot_Gait_Cancel() {
+  if (Robot_Gait.active) {
+    Serial.println(F(&quot;Gait canceled / 步态已取消。&quot;));
+  }
+  Robot_Gait.active = false;
+  Robot_Gait.stopRequested = false;
+  Robot_Gait.activePhase = GAIT_IDLE;
+}
+
+bool Robot_Gait_Is_Active() {
+  return Robot_Gait.active;
+}
+
+void Robot_Gait_Update() {
+  if (!Robot_Gait.active) {
+    return;
+  }
+
+  const uint32_t elapsed = millis() - Robot_Gait.phaseStartMs;
+  if (elapsed &lt; Robot_Gait_Phase_Time()) {
+    return;
+  }
+
+  if (Robot_Gait.stopRequested) {
+    Robot_Gait.active = false;
+    Robot_Gait.stopRequested = false;
+    Robot_Gait.activePhase = GAIT_IDLE;
+    Serial.println(F(&quot;Gait stopped / 步态已停止。&quot;));
+    return;
+  }
+
+  Robot_Gait_Advance_Phase();
+  Robot_Gait.phaseStartMs = millis();
+  Robot_Gait_Print_Active_Phase();
+  if (!Robot_Gait_Send_Current_Phase()) {
+    Robot_Gait_Cancel();
+  }
+}
+
+bool Robot_Gait_Send_Single_Leg_Target(
+    LegIdentifier leg, const CartesianPosition &amp;target, uint16_t moveTime) {
+  if (Robot_Get_Leg_Controller(leg) == 0) {
+    return false;
+  }
+
+  CartesianPosition targets[4];
+  for (uint8_t i = 0; i &lt; 4U; ++i) {
+    targets[i] = Gait_Foot_Targets[i];
+  }
+  targets[Robot_Gait_Leg_Index(leg)] = target;
+
+  return Robot_Gait_Send_All_Leg_Targets(targets, moveTime);
+}
+
+bool Robot_Gait_Send_All_Leg_Targets(
+    const CartesianPosition targets[4], uint16_t moveTime) {
+  CoordinateMovePlan planLF;
+  CoordinateMovePlan planLB;
+  CoordinateMovePlan planRF;
+  CoordinateMovePlan planRB;
+  const ControlStatus statusLF =
+      Robot_Leg_LF.Plan_Coordinate_Move(targets[0], planLF);
+  const ControlStatus statusLB =
+      Robot_Leg_LB.Plan_Coordinate_Move(targets[1], planLB);
+  const ControlStatus statusRF =
+      Robot_Leg_RF.Plan_Coordinate_Move(targets[2], planRF);
+  const ControlStatus statusRB =
+      Robot_Leg_RB.Plan_Coordinate_Move(targets[3], planRB);
+
+  // Plan every leg before sending so a failed body shift never moves a subset.
+  if (statusLF != CONTROL_OK || statusLB != CONTROL_OK ||
+      statusRF != CONTROL_OK || statusRB != CONTROL_OK) {
+    Serial.println(F(&quot;Gait body shift rejected / 步态重心转移被拒绝。&quot;));
+    if (statusLF != CONTROL_OK) {
+      Serial.print(F(&quot;LF: &quot;));
+      Robot_Print_Status(statusLF);
+    }
+    if (statusLB != CONTROL_OK) {
+      Serial.print(F(&quot;LB: &quot;));
+      Robot_Print_Status(statusLB);
+    }
+    if (statusRF != CONTROL_OK) {
+      Serial.print(F(&quot;RF: &quot;));
+      Robot_Print_Status(statusRF);
+    }
+    if (statusRB != CONTROL_OK) {
+      Serial.print(F(&quot;RB: &quot;));
+      Robot_Print_Status(statusRB);
+    }
+    return false;
+  }
+
+  LobotServo commands[12] = {
+      {Servo_Ids_LF.theta1, Apply_Direction(planLF.servoPositions.theta1, Servo_Dir_LF.theta1)},
+      {Servo_Ids_LF.theta2, Apply_Direction(planLF.servoPositions.theta2, Servo_Dir_LF.theta2)},
+      {Servo_Ids_LF.theta3, Apply_Direction(planLF.servoPositions.theta3, Servo_Dir_LF.theta3)},
+      {Servo_Ids_LB.theta1, Apply_Direction(planLB.servoPositions.theta1, Servo_Dir_LB.theta1)},
+      {Servo_Ids_LB.theta2, Apply_Direction(planLB.servoPositions.theta2, Servo_Dir_LB.theta2)},
+      {Servo_Ids_LB.theta3, Apply_Direction(planLB.servoPositions.theta3, Servo_Dir_LB.theta3)},
+      {Servo_Ids_RF.theta1, Apply_Direction(planRF.servoPositions.theta1, Servo_Dir_RF.theta1)},
+      {Servo_Ids_RF.theta2, Apply_Direction(planRF.servoPositions.theta2, Servo_Dir_RF.theta2)},
+      {Servo_Ids_RF.theta3, Apply_Direction(planRF.servoPositions.theta3, Servo_Dir_RF.theta3)},
+      {Servo_Ids_RB.theta1, Apply_Direction(planRB.servoPositions.theta1, Servo_Dir_RB.theta1)},
+      {Servo_Ids_RB.theta2, Apply_Direction(planRB.servoPositions.theta2, Servo_Dir_RB.theta2)},
+      {Servo_Ids_RB.theta3, Apply_Direction(planRB.servoPositions.theta3, Servo_Dir_RB.theta3)}};
+  Servo_Controller.moveServos(commands, 12, moveTime);
+  Robot_Leg_LF.Set_Current_Joint_Angles(planLF.selectedJoints);
+  Robot_Leg_LB.Set_Current_Joint_Angles(planLB.selectedJoints);
+  Robot_Leg_RF.Set_Current_Joint_Angles(planRF.selectedJoints);
+  Robot_Leg_RB.Set_Current_Joint_Angles(planRB.selectedJoints);
+  for (uint8_t i = 0; i &lt; 4U; ++i) {
+    Gait_Foot_Targets[i] = targets[i];
+  }
+  return true;
+}
+
+bool Robot_Gait_Send_Current_Phase() {
+  const LegIdentifier leg = Gait_Leg_Order[Robot_Gait.activeLegIndex];
+  const uint16_t moveTime = Robot_Gait_Phase_Time();
+
+  if (Robot_Gait.activePhase == GAIT_BODY_SHIFT) {
+    CartesianPosition targets[4];
+    for (uint8_t i = 0; i &lt; 4U; ++i) {
+      targets[i] = Gait_Foot_Targets[i];
+    }
+
+    const double bodyShiftMag =
+        Robot_Gait.parameters.stepLength - Gait_Drag_Distance;
+        
+    double bodyShiftX = 0.0;
+    double bodyShiftY = 0.0;
+    
+    if (Robot_Gait.parameters.direction == GAIT_DIR_FORWARD) {
+      bodyShiftX = bodyShiftMag;
+    } else if (Robot_Gait.parameters.direction == GAIT_DIR_BACKWARD) {
+      bodyShiftX = -bodyShiftMag;
+    } else if (Robot_Gait.parameters.direction == GAIT_DIR_LEFT) {
+      bodyShiftY = bodyShiftMag;
+    } else if (Robot_Gait.parameters.direction == GAIT_DIR_RIGHT) {
+      bodyShiftY = -bodyShiftMag;
+    }
+
+    for (uint8_t i = 0; i &lt; 4U; ++i) {
+      targets[i].x -= bodyShiftX;
+      targets[i].y = Robot_Gait_Local_Y_Target(
+          static_cast&lt;LegIdentifier&gt;(i + 1U),
+          Gait_Foot_Engage_Y_Offsets[i],
+          0.0) - bodyShiftY;
+    }
+    if (!Robot_Gait_Send_All_Leg_Targets(targets, moveTime)) {
+      return false;
+    }
+    Gait_Body_Lateral_Offset = 0.0;
+    return true;
+  }
+
+  const uint8_t targetIndex = Robot_Gait_Leg_Index(leg);
+  CartesianPosition target = Gait_Foot_Targets[targetIndex];
+  switch (Robot_Gait.activePhase) {
+    case GAIT_LIFT:
+      // Cancel the temporary release X offset before starting the swing.
+      target.x -= Gait_Disengage_X_Distance;
+      target.y = Robot_Gait_Local_Y_Target(
+          leg, 0.0, Gait_Body_Lateral_Offset);
+      target.z = Home_Target.z + Robot_Gait.parameters.stepHeight;
+      break;
+    case GAIT_SWING:
+      if (Robot_Gait.parameters.direction == GAIT_DIR_FORWARD) {
+        target.x += Robot_Gait.parameters.stepLength;
+      } else if (Robot_Gait.parameters.direction == GAIT_DIR_BACKWARD) {
+        target.x -= Robot_Gait.parameters.stepLength;
+      } else if (Robot_Gait.parameters.direction == GAIT_DIR_LEFT) {
+        target.y += Robot_Gait.parameters.stepLength;
+      } else if (Robot_Gait.parameters.direction == GAIT_DIR_RIGHT) {
+        target.y -= Robot_Gait.parameters.stepLength;
+      }
+      break;
+    case GAIT_LOWER:
+      target.z = Home_Target.z;
+      break;
+    case GAIT_ENGAGE_DRAG:
+      target.x -= Gait_Drag_Distance;
+      target.y = Robot_Gait_Local_Y_Target(
+          leg, -Gait_Drag_Y_Distance, Gait_Body_Lateral_Offset);
+      target.z = Home_Target.z - Gait_Drag_Down_Distance;
+      break;
+    case GAIT_DISENGAGE:
+      target.x += Gait_Disengage_X_Distance;
+      target.y += Gait_Disengage_Y_Distance;
+      target.z += Gait_Disengage_Z_Distance;
+      break;
+    default:
+      return false;
+  }
+  if (!Robot_Gait_Send_Single_Leg_Target(leg, target, moveTime)) {
+    return false;
+  }
+  if (Robot_Gait.activePhase == GAIT_LIFT) {
+    Gait_Foot_Engage_Y_Offsets[targetIndex] = 0.0;
+  } else if (Robot_Gait.activePhase == GAIT_ENGAGE_DRAG) {
+    Gait_Foot_Engage_Y_Offsets[targetIndex] = -Gait_Drag_Y_Distance;
+  } else if (Robot_Gait.activePhase == GAIT_DISENGAGE) {
+    Gait_Foot_Engage_Y_Offsets[targetIndex] = 0.0;
+  }
+  return true;
+}
+
+void Robot_Print_Plan(const CoordinateMovePlan &amp;plan) {
+  Serial.print(F(&quot;Selected IK solution / 选中逆解: &quot;));
+  Serial.println(plan.selectedSolutionIndex + 1U);
+  Serial.print(F(&quot;theta1 = &quot;));
+  Serial.print(Radians_To_Degrees(plan.selectedJoints.theta1), 6);
+  Serial.println(F(&quot; deg&quot;));
+  Serial.print(F(&quot;theta2 = &quot;));
+  Serial.print(Radians_To_Degrees(plan.selectedJoints.theta2), 6);
+  Serial.println(F(&quot; deg&quot;));
+  Serial.print(F(&quot;theta3 = &quot;));
+  Serial.print(Radians_To_Degrees(plan.selectedJoints.theta3), 6);
+  Serial.println(F(&quot; deg&quot;));
+  Serial.print(F(&quot;Servo values / 舵机位置值: &quot;));
+  Serial.print(plan.servoPositions.theta1);
+  Serial.print(F(&quot;, &quot;));
+  Serial.print(plan.servoPositions.theta2);
+  Serial.print(F(&quot;, &quot;));
+  Serial.println(plan.servoPositions.theta3);
+}
+
+void Robot_Print_Status(ControlStatus status) {
+  switch (status) {
+    case CONTROL_OK:
+      Serial.println(F(&quot;OK / 成功&quot;));
+      break;
+    case CONTROL_TARGET_UNREACHABLE:
+      Serial.println(F(&quot;TARGET_UNREACHABLE / 目标不可达&quot;));
+      break;
+    case CONTROL_NO_SOLUTION_WITHIN_LIMITS:
+      Serial.println(F(&quot;NO_SAFE_IK / 没有满足舵机限位的逆解&quot;));
+      break;
+    case CONTROL_INVALID_KINEMATICS:
+      Serial.println(F(&quot;INVALID_KINEMATICS / 运动学参数或输入无效&quot;));
+      break;
+    case CONTROL_INVALID_SERVO_CONFIGURATION:
+      Serial.println(F(&quot;INVALID_SERVO_CONFIG / 舵机配置无效&quot;));
+      break;
+    case CONTROL_SELECTION_FAILED:
+      Serial.println(F(&quot;SELECTION_FAILED / 逆解选择失败&quot;));
+      break;
+    case CONTROL_MAPPING_FAILED:
+      Serial.println(F(&quot;MAPPING_FAILED / 角度映射失败&quot;));
+      break;
+    case CONTROL_INVALID_SERVO_POSITION:
+      Serial.println(F(&quot;INVALID_SERVO_POSITION / 舵机位置值无效&quot;));
+      break;
+    default:
+      Serial.println(F(&quot;UNKNOWN / 未知状态&quot;));
+      break;
+  }
+}
+
+void Robot_Print_Help() {
+  Serial.println(F(&quot;Commands / 串口命令:&quot;));
+  Serial.println(F(&quot;  MOVE 0&quot;));
+  Serial.println(F(&quot;  MOVE LF|LB|RF|RB x y z timeMs&quot;));
+  Serial.println(F(&quot;  Example / 示例: MOVE LF 0 180 -120 1500&quot;));
+  Serial.println(F(&quot;  GAIT START stepHeight stepLength gaitCycleTimeMs&quot;));
+  Serial.println(F(&quot;  GAIT STOP&quot;));
+  Serial.println(F(&quot;  HELP&quot;));
+}
+
+/*
+float Convert_Sensor_Voltage(
+    uint8_t channelIndex,
+    uint16_t adcMillivolts,
+    void *context) {
+  (void)channelIndex;
+  (void)context;
+
+  // Add voltage-divider compensation or per-sensor voltage calibration here.
+  return adcMillivolts / 1000.0f;
+}
+
+float Convert_Voltage_To_Pressure_G(float voltageV) {
+  const float clampedVoltage = constrain(
+      voltageV,
+      SENSOR_ZERO_VOLTAGE,
+      SENSOR_FULL_SCALE_VOLTAGE);
+  const float voltageRange =
+      SENSOR_FULL_SCALE_VOLTAGE - SENSOR_ZERO_VOLTAGE;
+
+  if (voltageRange &lt;= 0.0f) {
+    return 0.0f;
+  }
+
+  return (clampedVoltage - SENSOR_ZERO_VOLTAGE) *
+         SENSOR_FULL_SCALE_PRESSURE_G / voltageRange;
+}
+
+float Calculate_Median_Pressure_G(uint8_t channelIndex) {
+  float sortedSamples[PRESSURE_MEDIAN_WINDOW_SIZE] = {};
+
+  for (uint8_t sampleIndex = 0;
+       sampleIndex &lt; Pressure_Median_Sample_Count;
+       ++sampleIndex) {
+    sortedSamples[sampleIndex] =
+        Pressure_Median_Buffer[channelIndex][sampleIndex];
+  }
+
+  for (uint8_t sampleIndex = 1;
+       sampleIndex &lt; Pressure_Median_Sample_Count;
+       ++sampleIndex) {
+    const float valueToInsert = sortedSamples[sampleIndex];
+    int8_t sortedIndex = static_cast&lt;int8_t&gt;(sampleIndex) - 1;
+
+    while (sortedIndex &gt;= 0 &amp;&amp;
+           sortedSamples[sortedIndex] &gt; valueToInsert) {
+      sortedSamples[sortedIndex + 1] = sortedSamples[sortedIndex];
+      --sortedIndex;
+    }
+
+    sortedSamples[sortedIndex + 1] = valueToInsert;
+  }
+
+  const uint8_t middleIndex = Pressure_Median_Sample_Count / 2U;
+  if (Pressure_Median_Sample_Count % 2U == 0U) {
+    return (sortedSamples[middleIndex - 1U] + sortedSamples[middleIndex]) /
+           2.0f;
+  }
+
+  return sortedSamples[middleIndex];
+}
+
+void Update_Pressure_Filter() {
+  for (uint8_t channelIndex = 0;
+       channelIndex &lt; ESP32ADC1_CHANNEL_COUNT;
+       ++channelIndex) {
+    const ESP32ADC1VoltageData &amp;data =
+        ADC1_Voltage_Sampler.GetChannelData(channelIndex);
+    Pressure_Median_Buffer[channelIndex][Pressure_Median_Index] =
+        Convert_Voltage_To_Pressure_G(data.voltage_V);
+  }
+
+  Pressure_Median_Index =
+      (Pressure_Median_Index + 1U) % PRESSURE_MEDIAN_WINDOW_SIZE;
+  if (Pressure_Median_Sample_Count &lt; PRESSURE_MEDIAN_WINDOW_SIZE) {
+    ++Pressure_Median_Sample_Count;
+  }
+
+  for (uint8_t channelIndex = 0;
+       channelIndex &lt; ESP32ADC1_CHANNEL_COUNT;
+       ++channelIndex) {
+    const float medianPressureG = Calculate_Median_Pressure_G(channelIndex);
+
+    if (!Kalman_Is_Initialized[channelIndex]) {
+      Kalman_Estimate_G[channelIndex] = medianPressureG;
+      Kalman_Error_Covariance[channelIndex] = KALMAN_MEASUREMENT_NOISE;
+      Kalman_Is_Initialized[channelIndex] = true;
+      continue;
+    }
+
+    Kalman_Error_Covariance[channelIndex] += KALMAN_PROCESS_NOISE;
+    const float kalmanGain = Kalman_Error_Covariance[channelIndex] /
+        (Kalman_Error_Covariance[channelIndex] + KALMAN_MEASUREMENT_NOISE);
+    Kalman_Estimate_G[channelIndex] += kalmanGain *
+        (medianPressureG - Kalman_Estimate_G[channelIndex]);
+    Kalman_Error_Covariance[channelIndex] *= 1.0f - kalmanGain;
+  }
+}
+
+void Pressure_Queue_Send_Latest_Sample() {
+  if (Pressure_Queue == nullptr) {
+    return;
+  }
+
+  PressureSample sample = {};
+  for (uint8_t channelIndex = 0;
+       channelIndex &lt; ESP32ADC1_CHANNEL_COUNT;
+       ++channelIndex) {
+    sample.pressure_g[channelIndex] = Kalman_Estimate_G[channelIndex];
+  }
+  sample.sampleTimeMs = millis();
+
+  // The producer must never wait. If all three records are pending, discard
+  // the oldest record so the queue remains FIFO for the newest samples.
+  if (xQueueSendToBack(Pressure_Queue, &amp;sample, 0) == pdPASS) {
+    return;
+  }
+
+  PressureSample discardedSample;
+  if (xQueueReceive(Pressure_Queue, &amp;discardedSample, 0) == pdPASS) {
+    ++Pressure_Queue_Overwrite_Count;
+  }
+  xQueueSendToBack(Pressure_Queue, &amp;sample, 0);
+}
+
+void Robot_Process_Pressure_Queue() {
+  PressureSample receivedSample;
+
+  // Receive pending records in insertion order. The latest completed record
+  // becomes the value available to future contact-control logic.
+  while (xQueueReceive(Pressure_Queue, &amp;receivedSample, 0) == pdPASS) {
+    Latest_Pressure_Sample = receivedSample;
+    Latest_Pressure_Sample_Available = true;
+  }
+}
+
+void Robot_Print_Filtered_Pressures() {
+  if (!Latest_Pressure_Sample_Available) {
+    return;
+  }
+
+  const uint32_t currentTimeMs = millis();
+  if (currentTimeMs - Last_Pressure_Output_Time_Ms &lt;
+      PRESSURE_SERIAL_OUTPUT_PERIOD_MS) {
+    return;
+  }
+  Last_Pressure_Output_Time_Ms = currentTimeMs;
+
+  Serial.print(F(&quot;Pressure(g) | &quot;));
+  for (uint8_t channelIndex = 0;
+       channelIndex &lt; ESP32ADC1_CHANNEL_COUNT;
+       ++channelIndex) {
+    Serial.printf(
+        &quot;P%u: %.1f&quot;,
+        channelIndex + 1U,
+        Latest_Pressure_Sample.pressure_g[channelIndex]);
+    if (channelIndex &lt; ESP32ADC1_CHANNEL_COUNT - 1U) {
+      Serial.print(F(&quot; | &quot;));
+    }
+  }
+  Serial.println();
+}
+
+void JY61P_Queue_Send_Latest_Sample(const JY61PData &amp;data) {
+  if (JY61P_Queue == nullptr) {
+    return;
+  }
+
+  JY61PSample sample = {};
+  sample.data = data;
+  sample.sampleTimeMs = millis();
+
+  // The JY61P producer never waits. When three IMU records are pending,
+  // replace the oldest record with the newest complete measurement.
+  if (xQueueSendToBack(JY61P_Queue, &amp;sample, 0) == pdPASS) {
+    return;
+  }
+
+  JY61PSample discardedSample;
+  if (xQueueReceive(JY61P_Queue, &amp;discardedSample, 0) == pdPASS) {
+    ++JY61P_Queue_Overwrite_Count;
+  }
+  xQueueSendToBack(JY61P_Queue, &amp;sample, 0);
+}
+
+void Robot_Process_JY61P_Queue() {
+  JY61PSample receivedSample;
+
+  // Receive pending IMU records in insertion order and retain the newest one
+  // for future attitude-aware climbing control.
+  while (xQueueReceive(JY61P_Queue, &amp;receivedSample, 0) == pdPASS) {
+    Latest_JY61P_Sample = receivedSample;
+    Latest_JY61P_Sample_Available = true;
+  }
+}
+
+void Robot_Print_JY61P_Data() {
+  if (!Latest_JY61P_Sample_Available) {
+    return;
+  }
+
+  const uint32_t currentTimeMs = millis();
+  if (currentTimeMs - Last_JY61P_Output_Time_Ms &lt;
+      JY61P_SERIAL_OUTPUT_PERIOD_MS) {
+    return;
+  }
+  Last_JY61P_Output_Time_Ms = currentTimeMs;
+
+  const JY61PData &amp;data = Latest_JY61P_Sample.data;
+  Serial.printf(
+      &quot;JY61P | Ax:%.3f Ay:%.3f Az:%.3f g | Gx:%.3f Gy:%.3f Gz:%.3f dps | Roll:%.3f Pitch:%.3f Yaw:%.3f deg\n&quot;,
+      data.acceleration_g[0],
+      data.acceleration_g[1],
+      data.acceleration_g[2],
+      data.angular_velocity_dps[0],
+      data.angular_velocity_dps[1],
+      data.angular_velocity_dps[2],
+      data.angle_deg[0],
+      data.angle_deg[1],
+      data.angle_deg[2]);
+}
+*/</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">ClimberKinematics.cpp</span><span class="file__note">单腿正解 / 逆解</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &quot;ClimberKinematics.h&quot;
+
+#include &lt;math.h&gt;
+
+#include &quot;LobotServoController.h&quot;
+
+namespace ClimberKinematics {
+namespace {
+
+const double kPi = 3.1415926535897932384626433832795;
+const double kDefaultTolerance = 1.0e-6;
+const double kServoMinimumAngle = -120.0 * kPi / 180.0;
+const double kServoMaximumAngle = 120.0 * kPi / 180.0;
+const double kServoPositionMaximum = 1000.0;
+
+bool Finite_Number(double value) {
+  return isfinite(value) != 0;
+}
+
+bool Valid_Parameters(const Parameters &amp;p) {
+  return Finite_Number(p.L1) &amp;&amp; Finite_Number(p.L2) &amp;&amp; Finite_Number(p.L3) &amp;&amp;
+         Finite_Number(p.alpha2) &amp;&amp; Finite_Number(p.alpha3) &amp;&amp; p.L1 &gt;= 0.0 &amp;&amp;
+         p.L2 &gt; 0.0 &amp;&amp; p.L3 &gt; 0.0;
+}
+
+bool Valid_Limits(const JointLimits &amp;limits) {
+  return Finite_Number(limits.minimum.theta1) &amp;&amp;
+         Finite_Number(limits.minimum.theta2) &amp;&amp;
+         Finite_Number(limits.minimum.theta3) &amp;&amp;
+         Finite_Number(limits.maximum.theta1) &amp;&amp;
+         Finite_Number(limits.maximum.theta2) &amp;&amp;
+         Finite_Number(limits.maximum.theta3) &amp;&amp;
+         limits.minimum.theta1 &lt;= limits.maximum.theta1 &amp;&amp;
+         limits.minimum.theta2 &lt;= limits.maximum.theta2 &amp;&amp;
+         limits.minimum.theta3 &lt;= limits.maximum.theta3;
+}
+
+double Selected_Tolerance(double tolerance) {
+  return Finite_Number(tolerance) &amp;&amp; tolerance &gt; 0.0 ? tolerance
+                                                    : kDefaultTolerance;
+}
+
+bool Angle_Inside_Limits(double angle,
+                         double minimum,
+                         double maximum) {
+  if (!Finite_Number(angle) || !Finite_Number(minimum) ||
+      !Finite_Number(maximum) || minimum &gt; maximum) {
+    return false;
+  }
+  return angle &gt;= minimum &amp;&amp; angle &lt;= maximum;
+}
+
+double Clamp_Unit(double value) {
+  if (value &gt; 1.0) {
+    return 1.0;
+  }
+  if (value &lt; -1.0) {
+    return -1.0;
+  }
+  return value;
+}
+
+void Append_Elbow_Solutions(const Parameters &amp;p,
+                            double radialDistance,
+                            double z,
+                            double theta1,
+                            double tolerance,
+                            IKResult &amp;result) {
+  const double planarX = radialDistance - p.L1;
+  const double denominator = 2.0 * p.L2 * p.L3;
+  const double rawD =
+      (planarX * planarX + z * z - p.L2 * p.L2 - p.L3 * p.L3) /
+      denominator;
+
+  if (!Finite_Number(rawD) || rawD &gt; 1.0 + tolerance ||
+      rawD &lt; -1.0 - tolerance) {
+    return;
+  }
+
+  const double d = Clamp_Unit(rawD);
+  double sinMagnitudeSquared = 1.0 - d * d;
+  if (sinMagnitudeSquared &lt; 0.0) {
+    sinMagnitudeSquared = 0.0;
+  }
+  const double sinMagnitude = sqrt(sinMagnitudeSquared);
+  const uint8_t elbowCount = sinMagnitude &lt;= tolerance ? 1 : 2;
+
+  for (uint8_t elbow = 0; elbow &lt; elbowCount; ++elbow) {
+    if (result.solutionCount &gt;= 2) {
+      return;
+    }
+
+    const double s = elbow == 0 ? sinMagnitude : -sinMagnitude;
+    JointAngles &amp;solution = result.solutions[result.solutionCount];
+    solution.theta1 = theta1;
+    solution.theta3 = atan2(s, d) - p.alpha3;
+    solution.theta2 =
+        atan2(z, planarX) - atan2(p.L3 * s, p.L2 + p.L3 * d) -
+        p.alpha2;
+    ++result.solutionCount;
+  }
+}
+
+void Filter_Solutions_By_Limits(const IKResult &amp;raw,
+                                const JointLimits &amp;limits,
+                                IKResult &amp;filtered) {
+  filtered = {};
+  filtered.status = raw.status;
+  filtered.theta1Singular = raw.theta1Singular;
+
+  for (uint8_t i = 0; i &lt; raw.solutionCount; ++i) {
+    JointAngles candidate = raw.solutions[i];
+
+    if (Joint_Angles_Within_Limits(candidate, limits)) {
+      filtered.solutions[filtered.solutionCount++] = candidate;
+    } else {
+      ++filtered.rejectedByLimits;
+    }
+  }
+
+  if (raw.status == IK_OK &amp;&amp; filtered.solutionCount == 0) {
+    filtered.status = IK_NO_SOLUTION_WITHIN_LIMITS;
+  } else if (filtered.solutionCount &gt; 0) {
+    filtered.status = IK_OK;
+  }
+}
+
+}  // namespace
+
+bool Forward_Kinematics(const Parameters &amp;p,
+                        const JointAngles &amp;joints,
+                        CartesianPosition &amp;position) {
+  if (!Valid_Parameters(p) || !Finite_Number(joints.theta1) ||
+      !Finite_Number(joints.theta2) || !Finite_Number(joints.theta3)) {
+    return false;
+  }
+
+  const double q2 = joints.theta2 + p.alpha2;
+  const double q23 = q2 + joints.theta3 + p.alpha3;
+  const double radialDistance =
+      p.L1 + p.L2 * cos(q2) + p.L3 * cos(q23);
+
+  position.x = radialDistance * sin(joints.theta1);
+  position.y = radialDistance * cos(joints.theta1);
+  position.z = p.L2 * sin(q2) + p.L3 * sin(q23);
+  return Finite_Number(position.x) &amp;&amp; Finite_Number(position.y) &amp;&amp;
+         Finite_Number(position.z);
+}
+
+IKResult Inverse_Kinematics(const Parameters &amp;p,
+                            const CartesianPosition &amp;target,
+                            double numericalTolerance) {
+  IKResult result = {};
+  result.status = IK_INVALID_INPUT;
+
+  if (!Valid_Parameters(p)) {
+    result.status = IK_INVALID_PARAMETERS;
+    return result;
+  }
+  if (!Finite_Number(target.x) || !Finite_Number(target.y) ||
+      !Finite_Number(target.z)) {
+    return result;
+  }
+
+  const double tolerance = Selected_Tolerance(numericalTolerance);
+  const double rho = hypot(target.x, target.y);
+  const double lengthScale = 1.0 + p.L1 + p.L2 + p.L3;
+  result.theta1Singular = rho &lt;= tolerance * lengthScale;
+
+  const double theta1 =
+      result.theta1Singular ? 0.0 : atan2(target.x, target.y);
+  Append_Elbow_Solutions(p, rho, target.z, theta1, tolerance, result);
+
+  result.status = result.solutionCount &gt; 0 ? IK_OK : IK_UNREACHABLE;
+  return result;
+}
+
+uint8_t Joint_Limit_Violation_Mask(const JointAngles &amp;joints,
+                                   const JointLimits &amp;limits) {
+  if (!Valid_Limits(limits)) {
+    return JOINT_1_OUT_OF_RANGE | JOINT_2_OUT_OF_RANGE |
+           JOINT_3_OUT_OF_RANGE;
+  }
+
+  uint8_t violations = JOINT_LIMIT_OK;
+  if (!Angle_Inside_Limits(joints.theta1,
+                         limits.minimum.theta1,
+                         limits.maximum.theta1)) {
+    violations |= JOINT_1_OUT_OF_RANGE;
+  }
+  if (!Angle_Inside_Limits(joints.theta2,
+                         limits.minimum.theta2,
+                         limits.maximum.theta2)) {
+    violations |= JOINT_2_OUT_OF_RANGE;
+  }
+  if (!Angle_Inside_Limits(joints.theta3,
+                         limits.minimum.theta3,
+                         limits.maximum.theta3)) {
+    violations |= JOINT_3_OUT_OF_RANGE;
+  }
+  return violations;
+}
+
+bool Joint_Angles_Within_Limits(const JointAngles &amp;joints,
+                                const JointLimits &amp;limits) {
+  return Joint_Limit_Violation_Mask(joints, limits) == JOINT_LIMIT_OK;
+}
+
+IKResult Inverse_Kinematics_With_Limits(const Parameters &amp;parameters,
+                                        const CartesianPosition &amp;target,
+                                        const JointLimits &amp;limits,
+                                        double numericalTolerance) {
+  IKResult result = {};
+  if (!Valid_Limits(limits)) {
+    result.status = IK_INVALID_PARAMETERS;
+    return result;
+  }
+
+  const double tolerance = Selected_Tolerance(numericalTolerance);
+  const IKResult normal =
+      Inverse_Kinematics(parameters, target, tolerance);
+  Filter_Solutions_By_Limits(normal, limits, result);
+  return result;
+}
+
+bool Select_Preferred_Solution(const IKResult &amp;result,
+                               const JointAngles &amp;currentJoints,
+                               JointAngles &amp;selectedSolution,
+                               uint8_t *selectedIndex) {
+  if (result.status != IK_OK || result.solutionCount == 0 ||
+      !Finite_Number(currentJoints.theta1) ||
+      !Finite_Number(currentJoints.theta2) ||
+      !Finite_Number(currentJoints.theta3)) {
+    return false;
+  }
+
+  // Preferred elbow rule / 肘部构型优先规则：
+  // If exactly two solutions have different theta3 values, directly choose
+  // a negative-theta3 solution. No equivalent-angle conversion is performed.
+  // 当恰好有两组解且 theta3 不同时，直接选择 theta3 为负值的解；
+  // 不进行任何等价角转换。
+  if (result.solutionCount == 2U) {
+    const double theta3Difference =
+        fabs(result.solutions[0].theta3 - result.solutions[1].theta3);
+    if (theta3Difference &gt; kDefaultTolerance) {
+      const bool firstIsNegative = result.solutions[0].theta3 &lt; 0.0;
+      const bool secondIsNegative = result.solutions[1].theta3 &lt; 0.0;
+
+      if (firstIsNegative || secondIsNegative) {
+        // In the usual elbow pair only one value is negative. If both are
+        // negative because of a fixed alpha3 offset, choose theta3 closest to
+        // zero deterministically.
+        // 通常只有一组 theta3 为负；若受 alpha3 偏置影响两组都为负，
+        // 则确定性地选择 theta3 最接近零的一组。
+        uint8_t negativeIndex = firstIsNegative ? 0U : 1U;
+        if (firstIsNegative &amp;&amp; secondIsNegative &amp;&amp;
+            fabs(result.solutions[1].theta3) &lt;
+                fabs(result.solutions[0].theta3)) {
+          negativeIndex = 1U;
+        }
+
+        selectedSolution = result.solutions[negativeIndex];
+        if (selectedIndex != 0) {
+          *selectedIndex = negativeIndex;
+        }
+        return true;
+      }
+    }
+  }
+
+  // Fallback for one solution, equal theta3 values, more than two solutions,
+  // or no negative theta3: choose the nearest solution as before.
+  // 单解、theta3 相同、多于两解或没有负 theta3 时，沿用最近解规则。
+  uint8_t bestIndex = 0;
+  double bestDistance = HUGE_VAL;
+  for (uint8_t i = 0; i &lt; result.solutionCount; ++i) {
+    const double d1 = result.solutions[i].theta1 - currentJoints.theta1;
+    const double d2 = result.solutions[i].theta2 - currentJoints.theta2;
+    const double d3 = result.solutions[i].theta3 - currentJoints.theta3;
+    const double distance = d1 * d1 + d2 * d2 + d3 * d3;
+    if (distance &lt; bestDistance) {
+      bestDistance = distance;
+      bestIndex = i;
+    }
+  }
+
+  selectedSolution = result.solutions[bestIndex];
+  if (selectedIndex != 0) {
+    *selectedIndex = bestIndex;
+  }
+  return true;
+}
+
+bool Joint_Angle_To_Servo_Position(double angleRadians, uint16_t &amp;position) {
+  // Strict validation: do not clamp and do not convert equivalent angles.
+  // 严格检查：不进行限幅，也不转换任何等价角。
+  if (!Finite_Number(angleRadians) || angleRadians &lt; kServoMinimumAngle ||
+      angleRadians &gt; kServoMaximumAngle) {
+    return false;
+  }
+
+  // Linear mapping / 线性映射:
+  // position = (angle - minimumAngle) / (maximumAngle - minimumAngle) * 1000
+  const double mapped =
+      (angleRadians - kServoMinimumAngle) /
+      (kServoMaximumAngle - kServoMinimumAngle) * kServoPositionMaximum;
+  const long rounded = lround(mapped);
+
+  // This is a second defensive check before converting to uint16_t.
+  // 转换为 uint16_t 前再次进行防御性检查。
+  if (rounded &lt; 0L || rounded &gt; 1000L) {
+    return false;
+  }
+
+  position = static_cast&lt;uint16_t&gt;(rounded);
+  return true;
+}
+
+bool Joint_Angles_To_Servo_Positions(const JointAngles &amp;joints,
+                                     ServoPositions &amp;positions) {
+  // Use a temporary result so a failed angle cannot partially update output.
+  // 使用临时结果，防止某个角度失败时只更新一部分输出。
+  ServoPositions converted;
+  if (!Joint_Angle_To_Servo_Position(joints.theta1, converted.theta1) ||
+      !Joint_Angle_To_Servo_Position(joints.theta2, converted.theta2) ||
+      !Joint_Angle_To_Servo_Position(joints.theta3, converted.theta3)) {
+    return false;
+  }
+
+  positions = converted;
+  return true;
+}
+
+bool Servo_Position_To_Joint_Angle(uint16_t position, double &amp;angleRadians) {
+  // uint16_t cannot be negative; only the upper boundary requires checking.
+  // uint16_t 不可能小于 0，因此只需严格检查上边界。
+  if (position &gt; 1000U) {
+    return false;
+  }
+
+  // Reverse linear mapping / 反向线性映射:
+  // angle = minimumAngle + position/1000 * (maximumAngle-minimumAngle)
+  angleRadians =
+      kServoMinimumAngle +
+      (static_cast&lt;double&gt;(position) / kServoPositionMaximum) *
+          (kServoMaximumAngle - kServoMinimumAngle);
+  return true;
+}
+
+bool Servo_Positions_To_Joint_Angles(const ServoPositions &amp;positions,
+                                     JointAngles &amp;joints) {
+  // Temporary output prevents a partial update on failure.
+  // 使用临时输出，防止失败时只更新部分关节角。
+  JointAngles converted;
+  if (!Servo_Position_To_Joint_Angle(positions.theta1, converted.theta1) ||
+      !Servo_Position_To_Joint_Angle(positions.theta2, converted.theta2) ||
+      !Servo_Position_To_Joint_Angle(positions.theta3, converted.theta3)) {
+    return false;
+  }
+
+  joints = converted;
+  return true;
+}
+
+ArmController::ArmController(LobotServoController &amp;servoController,
+                             const Parameters &amp;parameters,
+                             const JointLimits &amp;limits,
+                             const ServoIds &amp;servoIds)
+    : servoController_(servoController),
+      parameters_(parameters),
+      limits_(limits),
+      servoIds_(servoIds) {
+  currentJoints_.theta1 = 0.0;
+  currentJoints_.theta2 = 0.0;
+  currentJoints_.theta3 = 0.0;
+}
+
+bool ArmController::Set_Current_Joint_Angles(const JointAngles &amp;joints) {
+  if (!Joint_Angles_Within_Limits(joints, limits_)) {
+    return false;
+  }
+  currentJoints_ = joints;
+  return true;
+}
+
+ControlStatus ArmController::Plan_Coordinate_Move(
+    const CartesianPosition &amp;target,
+    CoordinateMovePlan &amp;plan) const {
+  CoordinateMovePlan candidate = {};
+  const IKResult ik = Inverse_Kinematics_With_Limits(
+      parameters_, target, limits_);
+
+  if (ik.status == IK_UNREACHABLE) {
+    return CONTROL_TARGET_UNREACHABLE;
+  }
+  if (ik.status == IK_NO_SOLUTION_WITHIN_LIMITS) {
+    return CONTROL_NO_SOLUTION_WITHIN_LIMITS;
+  }
+  if (ik.status != IK_OK) {
+    return CONTROL_INVALID_KINEMATICS;
+  }
+
+  if (!Select_Preferred_Solution(ik,
+                             currentJoints_,
+                             candidate.selectedJoints,
+                             &amp;candidate.selectedSolutionIndex)) {
+    return CONTROL_SELECTION_FAILED;
+  }
+
+  if (!Joint_Angles_To_Servo_Positions(candidate.selectedJoints,
+                                   candidate.servoPositions)) {
+    return CONTROL_MAPPING_FAILED;
+  }
+
+  plan = candidate;
+  return CONTROL_OK;
+}
+
+bool ArmController::Valid_Servo_Configuration(uint16_t moveTimeMs) const {
+  if (moveTimeMs == 0U || servoIds_.theta1 &gt; 31U ||
+      servoIds_.theta2 &gt; 31U || servoIds_.theta3 &gt; 31U) {
+    return false;
+  }
+  return servoIds_.theta1 != servoIds_.theta2 &amp;&amp;
+         servoIds_.theta1 != servoIds_.theta3 &amp;&amp;
+         servoIds_.theta2 != servoIds_.theta3;
+}
+
+ControlStatus ArmController::Move_To_Coordinate(
+    const CartesianPosition &amp;target,
+    uint16_t moveTimeMs,
+    CoordinateMovePlan *executedPlan) {
+  if (!Valid_Servo_Configuration(moveTimeMs)) {
+    return CONTROL_INVALID_SERVO_CONFIGURATION;
+  }
+
+  CoordinateMovePlan plan;
+  const ControlStatus status = Plan_Coordinate_Move(target, plan);
+  if (status != CONTROL_OK) {
+    return status;
+  }
+
+  LobotServo commands[3];
+  commands[0].ID = servoIds_.theta1;
+  commands[0].Position = plan.servoPositions.theta1;
+  commands[1].ID = servoIds_.theta2;
+  commands[1].Position = plan.servoPositions.theta2;
+  commands[2].ID = servoIds_.theta3;
+  commands[2].Position = plan.servoPositions.theta3;
+
+  servoController_.moveServos(commands, 3, moveTimeMs);
+  currentJoints_ = plan.selectedJoints;
+  if (executedPlan != 0) {
+    *executedPlan = plan;
+  }
+  return CONTROL_OK;
+}
+
+ControlStatus ArmController::Servo_Positions_To_Coordinate(
+    const ServoPositions &amp;positions,
+    JointAngles &amp;joints,
+    CartesianPosition &amp;position) const {
+  JointAngles convertedJoints;
+  if (!Servo_Positions_To_Joint_Angles(positions, convertedJoints)) {
+    return CONTROL_INVALID_SERVO_POSITION;
+  }
+
+  CartesianPosition convertedPosition;
+  if (!Forward_Kinematics(parameters_, convertedJoints, convertedPosition)) {
+    return CONTROL_INVALID_KINEMATICS;
+  }
+
+  joints = convertedJoints;
+  position = convertedPosition;
+  return CONTROL_OK;
+}
+
+double Degrees_To_Radians(double degrees) {
+  return degrees * kPi / 180.0;
+}
+
+double Radians_To_Degrees(double radians) {
+  return radians * 180.0 / kPi;
+}
+
+}  // namespace ClimberKinematics
+</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">LobotServoController.cpp</span><span class="file__note">总线舵机帧封装</span><button class="file__copy" type="button">复制</button></summary><pre><code>/******************************************************
+ * FileName:      LobotServoController.cpp
+ ** Company:       乐幻索尔
+ * Date:           2016/07/02  16:53
+ * Description:    Lobot舵机控制板二次开发库，本文件包含
+                 了此库的具体实现
+ *****************************************************/
+
+#include &quot;LobotServoController.h&quot;
+
+#define GET_LOW_BYTE(A) (uint8_t)((A))
+//宏函数 获得A的低八位
+#define GET_HIGH_BYTE(A) (uint8_t)((A) &gt;&gt; 8)
+//宏函数 获得A的高八位
+#define BYTE_TO_HW(A, B) ((((uint16_t)(A)) &lt;&lt; 8) | (uint8_t)(B))
+//宏函数 以A为高八位 B为低八位 合并为16位整形
+
+LobotServoController::LobotServoController()
+{
+	//初始化运行中动作组号为0xFF，运行次数为0，运行中标识为假，电池电压为0
+	numOfActinGroupRunning = 0xFF;
+	actionGroupRunTimes = 0;
+	isRunning = false;
+	batteryVoltage = 0;
+#if defined(__AVR_ATmega32U4__)  //for Arduino Leonardo，Micro....
+	SerialX = &amp;Serial1;
+#else
+	SerialX = &amp;Serial;
+#endif
+}
+
+LobotServoController::LobotServoController(HardwareSerial &amp;A)
+{
+	LobotServoController();
+	SerialX = &amp;A;
+}
+LobotServoController::~LobotServoController()
+{
+}
+
+/*********************************************************************************
+ * Function:  moveServo
+ * Description： 控制单个舵机转动
+ * Parameters:   sevoID:舵机ID，Position:目标位置,Time:转动时间
+                    舵机ID取值:0&lt;=舵机ID&lt;=31,Time取值: Time &gt; 0
+ * Return:       无返回
+ * Others:
+ **********************************************************************************/
+void LobotServoController::moveServo(uint8_t servoID, uint16_t Position, uint16_t Time)
+{
+	uint8_t buf[11];
+	if (servoID &gt; 31 || !(Time &gt; 0)) { //舵机ID不能打于31,可根据对应控制板修改
+		return;
+	}
+	buf[0] = FRAME_HEADER;                   //填充帧头
+	buf[1] = FRAME_HEADER;
+	buf[2] = 8;                              //数据长度=要控制舵机数*3+5，此处=1*3+5
+	buf[3] = CMD_SERVO_MOVE;                 //填充舵机移动指令
+	buf[4] = 1;                              //要控制的舵机个数
+	buf[5] = GET_LOW_BYTE(Time);             //填充时间的低八位
+	buf[6] = GET_HIGH_BYTE(Time);            //填充时间的高八位
+	buf[7] = servoID;                        //舵机ID
+	buf[8] = GET_LOW_BYTE(Position);         //填充目标位置的低八位
+	buf[9] = GET_HIGH_BYTE(Position);        //填充目标位置的高八位
+
+	SerialX-&gt;write(buf, 10);
+}
+
+/*********************************************************************************
+ * Function:  moveServos
+ * Description： 控制多个舵机转动
+ * Parameters:   servos[]:舵机结体数组，Num:舵机个数,Time:转动时间
+                    0 &lt; Num &lt;= 32,Time &gt; 0
+ * Return:       无返回
+ * Others:
+ **********************************************************************************/
+void LobotServoController::moveServos(LobotServo servos[], uint8_t Num, uint16_t Time)
+{
+	uint8_t buf[103];    //建立缓存
+	if (Num &lt; 1 || Num &gt; 32 || !(Time &gt; 0)) {
+		return; //舵机数不能为零和大与32，时间不能为零
+	}
+	buf[0] = FRAME_HEADER;    //填充帧头
+	buf[1] = FRAME_HEADER;
+	buf[2] = Num * 3 + 5;     //数据长度 = 要控制舵机数*3+5
+	buf[3] = CMD_SERVO_MOVE;  //填充舵机移动指令
+	buf[4] = Num;             //要控制的舵机个数
+	buf[5] = GET_LOW_BYTE(Time); //取得时间的低八位
+	buf[6] = GET_HIGH_BYTE(Time); //取得时间的高八位
+	uint8_t index = 7;
+	for (uint8_t i = 0; i &lt; Num; i++) { //循环填充舵机ID和对应目标位置
+		buf[index++] = servos[i].ID; //填充舵机ID
+		buf[index++] = GET_LOW_BYTE(servos[i].Position); //填充目标位置低八位
+		buf[index++] = GET_HIGH_BYTE(servos[i].Position);//填充目标位置高八位
+	}
+	SerialX-&gt;write(buf, buf[2] + 2); //发送帧，长度为数据长度+两个字节的帧头
+}
+
+/*********************************************************************************
+ * Function:  moveServos
+ * Description： 控制多个舵机转动
+ * Parameters:   Num:舵机个数,Time:转动时间,...:舵机ID,转动角，舵机ID,转动角度 如此类推
+ * Return:       无返回
+ * Others:
+ **********************************************************************************/
+void LobotServoController::moveServos(uint8_t Num, uint16_t Time, ...)
+{
+	uint8_t buf[128];
+	va_list arg_ptr; // 去掉 = NULL
+	va_start(arg_ptr, Time);
+	if (Num &lt; 1 || Num &gt; 32 || !(Time &gt; 0)) { // 去掉 || arg_ptr == NULL
+			return;
+	}
+	buf[0] = FRAME_HEADER;     //填充帧头
+	buf[1] = FRAME_HEADER;
+	buf[2] = Num * 3 + 5;      //数据长度 = 要控制舵机数 * 3 + 5
+	buf[3] = CMD_SERVO_MOVE;   //舵机移动指令
+	buf[4] = Num;              //要控制舵机数
+	buf[5] = GET_LOW_BYTE(Time); //取得时间的低八位
+	buf[6] = GET_HIGH_BYTE(Time); //取得时间的高八位
+	uint8_t index = 7;
+	for (uint8_t i = 0; i &lt; Num; i++) { //从可变参数中取得并循环填充舵机ID和对应目标位置
+		uint16_t tmp = va_arg(arg_ptr, uint16_t); //可参数中取得舵机ID
+		buf[index++] = GET_LOW_BYTE(tmp); //貌似avrgcc中可变参数整形都是十六位
+		                                  //再取其低八位
+		uint16_t pos = va_arg(arg_ptr, uint16_t); //可变参数中取得对应目标位置
+		buf[index++] = GET_LOW_BYTE(pos); //填充目标位置低八位
+		buf[index++] = GET_HIGH_BYTE(pos); //填充目标位置高八位
+	}
+	va_end(arg_ptr);     //置空arg_ptr
+	SerialX-&gt;write(buf, buf[2] + 2); //发送帧
+}
+
+
+/*********************************************************************************
+ * Function:  runActionGroup
+ * Description： 运行指定动作组
+ * Parameters:   NumOfAction:动作组序号, Times:执行次数
+ * Return:       无返回
+ * Others:       Times = 0 时无限循环
+ **********************************************************************************/
+void LobotServoController::runActionGroup(uint8_t numOfAction, uint16_t Times)
+{
+	uint8_t buf[7];
+	buf[0] = FRAME_HEADER;   //填充帧头
+	buf[1] = FRAME_HEADER;
+	buf[2] = 5;      //数据长度，数据帧除帧头部分数据字节数，此命令固定为5
+	buf[3] = CMD_ACTION_GROUP_RUN; //填充运行动作组命令
+	buf[4] = numOfAction;      //填充要运行的动作组号
+	buf[5] = GET_LOW_BYTE(Times); //取得要运行次数的低八位
+	buf[6] = GET_HIGH_BYTE(Times); //取得要运行次数的高八位
+	SerialX-&gt;write(buf, 7);      //发送数据帧
+}
+
+/*********************************************************************************
+ * Function:  stopActiongGroup
+ * Description： 停止动作组运行
+ * Parameters:   Speed: 目标速度
+ * Return:       无返回
+ * Others:
+ **********************************************************************************/
+void LobotServoController::stopActionGroup(void)
+{
+	uint8_t buf[4];
+	buf[0] = FRAME_HEADER;     //填充帧头
+	buf[1] = FRAME_HEADER;
+	buf[2] = 2;                //数据长度，数据帧除帧头部分数据字节数，此命令固定为2
+	buf[3] = CMD_ACTION_GROUP_STOP; //填充停止运行动作组命令
+
+	SerialX-&gt;write(buf, 4);      //发送数据帧
+}
+
+/*********************************************************************************
+ * Function:  setActionGroupSpeed
+ * Description： 设定指定动作组的运行速度
+ * Parameters:   NumOfAction: 动作组序号 , Speed:目标速度
+ * Return:       无返回
+ * Others:
+ **********************************************************************************/
+void LobotServoController::setActionGroupSpeed(uint8_t numOfAction, uint16_t Speed)
+{
+	uint8_t buf[7];
+	buf[0] = FRAME_HEADER;     //填充帧头
+	buf[1] = FRAME_HEADER;
+	buf[2] = 5;                //数据长度，数据帧除帧头部分数据字节数，此命令固定为5
+	buf[3] = CMD_ACTION_GROUP_SPEED; //填充设置动作组速度命令
+	buf[4] = numOfAction;      //填充要设置的动作组号
+	buf[5] = GET_LOW_BYTE(Speed); //获得目标速度的低八位
+	buf[6] = GET_HIGH_BYTE(Speed); //获得目标熟读的高八位
+
+	SerialX-&gt;write(buf, 7);      //发送数据帧
+}
+
+
+/*********************************************************************************
+ * Function:  setAllActionGroupSpeed
+ * Description： 设置所有动作组的运行速度
+ * Parameters:   Speed: 目标速度
+ * Return:       无返回
+ * Others:
+ **********************************************************************************/
+void LobotServoController::setAllActionGroupSpeed(uint16_t Speed)
+{
+	setActionGroupSpeed(0xFF, Speed); //调用动作组速度设定，组号为0xFF时设置所有组的速度
+}
+
+/*********************************************************************************
+ * Function:  getBatteryVoltage
+ * Description： 发送获取电池电压命令
+ * Parameters:   无输入参数
+ * Return:       无返回
+ * Others:
+ **********************************************************************************/
+void LobotServoController::getBatteryVoltage()
+{
+	uint8_t buf[4];
+ uint8_t recvBuf[32];
+  uint8_t count = 10000; 
+  byte i = 0;
+  int ret = 1;
+  
+	buf[0] = FRAME_HEADER;         //填充帧头
+	buf[1] = FRAME_HEADER;
+	buf[2] = 2;                   //数据长度，数据帧除帧头部分数据字节数，此命令固定为2
+	buf[3] = CMD_GET_BATTERY_VOLTAGE; //填充后的电池电压命令
+
+	SerialX-&gt;write(buf, 4);        //发送数据帧
+}
+
+/*********************************************************************************
+ * Function:  setServoUnload
+ * Description： 设置舵机掉电
+ * Parameters:   numOfServos:要控制舵机的个数，ID:舵机的ID 
+ * Return:       无返回
+ * Others:
+ **********************************************************************************/
+void LobotServoController::setServoUnload(uint8_t numOfServos, ...)
+{
+  uint8_t buf[128];
+	va_list arg_ptr; // 去掉 = NULL
+	va_start(arg_ptr, numOfServos);
+	if (numOfServos &lt; 1 || numOfServos &gt; 32) { // 去掉 || arg_ptr == NULL
+			return;
+	}
+  buf[0] = FRAME_HEADER;     //填充帧头
+  buf[1] = FRAME_HEADER;
+  buf[2] = numOfServos + 3;      //数据长度 = 要控制舵机数 * 3 + 5
+  buf[3] = CMD_MULT_SERVO_UNLOAD;   //舵机移动指令
+  buf[4] = numOfServos;              //要控制舵机数
+
+  uint8_t index = 5;
+  for (uint8_t i = 0; i &lt; numOfServos; i++) { //从可变参数中取得并循环填充舵机ID和对应目标位置
+     uint16_t getId = va_arg(arg_ptr, uint16_t); //可参数中取得舵机
+     buf[index++] = GET_LOW_BYTE(getId);
+  }
+  va_end(arg_ptr);     //置空arg_ptr
+  SerialX-&gt;write(buf, buf[2] + 2); //发送帧
+}
+
+/*********************************************************************************
+ * Function:  getServosPos
+ * Description： 读取多个舵机指令
+ * Parameters:   numServos:舵机的个数，id:要读取舵机的ID
+ * Return:       
+ * Others:
+ **********************************************************************************/
+uint8_t LobotServoController::getServosPos(uint8_t numOfServos, ...)
+{
+  int count = 10000;
+  int ret;
+  int i = 0;
+  uint8_t buf[128];
+	// 修改后
+	va_list arg_ptr; // 去掉 = NULL
+	va_start(arg_ptr, numOfServos);
+	if (numOfServos &lt; 1 || numOfServos &gt; 32) { // 去掉 || arg_ptr == NULL
+			return 0; // 必须返回一个值，因为函数声明返回 uint8_t
+	}
+  buf[0] = FRAME_HEADER;     //填充帧头
+  buf[1] = FRAME_HEADER;
+  buf[2] = numOfServos  + 3;      //数据长度 = 要控制舵机数 * 3 + 3
+  buf[3] = CMD_MULT_SERVO_POS_READ;   //舵机移动指令
+  buf[4] = numOfServos;              //要控制舵机数
+
+  uint8_t index = 5;
+  for (uint8_t i = 0; i &lt; numOfServos; i++) { //从可变参数中取得并循环填充舵机ID和对应目标位置
+     uint16_t getId = va_arg(arg_ptr, uint16_t); //可参数中取得舵机
+     buf[index++] = GET_LOW_BYTE(getId);
+  }
+  va_end(arg_ptr);     //置空arg_ptr
+  SerialX-&gt;write(buf, buf[2] + 2); //发送帧
+}
+
+/*********************************************************************************
+ * Function:  receiveHandle
+ * Description： 处理串口接收数据
+ * Parameters:   无输入参数
+ * Return:       无返回
+ * Others:
+ **********************************************************************************/
+void LobotServoController::receiveHandle()
+{
+	uint8_t buf[16];
+	static uint8_t len = 0;
+	static uint8_t getHeader = 0;
+	if (!SerialX-&gt;available())
+		return;
+	//如果没有数据则返回
+	do {
+		switch (getHeader) {
+		case 0:
+			if (SerialX-&gt;read() == FRAME_HEADER)
+				getHeader = 1;
+			break;
+		case 1:
+			if (SerialX-&gt;read() == FRAME_HEADER)
+				getHeader = 2;
+			else
+				getHeader = 0;
+			break;
+		case 2:
+			len = SerialX-&gt;read();
+			getHeader = 3;
+			break;
+		case 3:
+			if (SerialX-&gt;readBytes(buf, len - 1) &gt; 0)
+				getHeader = 4;
+			else{
+				len = 0;
+				getHeader = 0;
+				break;
+			}
+		case 4:
+			switch (buf[0]) {
+			case BATTERY_VOLTAGE: //电池电压指令
+				batteryVoltage = BYTE_TO_HW(buf[2], buf[1]); //高低八位组合成电池电压
+				break;
+			case ACTION_GROUP_RUNNING:         //有动作组被运行
+				numOfActinGroupRunning = buf[1]; //获得运行中动作组号
+				actionGroupRunTimes = BYTE_TO_HW(buf[3], buf[2]); //高低八位组合成运行次数
+				isRunning = true; //设置运行中标识为真
+				break;
+			case ACTION_GROUP_STOPPED: //动作组停止
+			case  ACTION_GROUP_COMPLETE://动作组运行完成
+				isRunning = false; //设置运行中标识为假
+				numOfActinGroupRunning = 0xFF; //设置运行中动作组号为0xFF
+				actionGroupRunTimes = 0; //设置运行次数为0
+				break;
+      case CMD_MULT_SERVO_POS_READ:
+        for(int i=2,j=0;i&lt;buf[1]*3+2;i+=3)
+        {
+            servosPos[j++] = buf[i];
+            servosPos[j++] = BYTE_TO_HW(buf[i+2], buf[i+1]);
+        }
+			default:
+				break;
+			}
+		default:
+			len = 0;
+			getHeader = 0;
+			break;
+		}
+	} while (SerialX-&gt;available());
+}
+ </code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">ESP32ADC1Voltage.cpp</span><span class="file__note">八路压力采集与滤波</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &quot;ESP32ADC1Voltage.h&quot;
+
+bool ESP32ADC1VoltageSampler::Begin(
+    const uint8_t (&amp;adc_pins)[ESP32ADC1_CHANNEL_COUNT],
+    uint8_t sample_count)
+{
+    if (sample_count == 0)
+        return false;
+
+    for (uint8_t channel_index = 0; channel_index &lt; ESP32ADC1_CHANNEL_COUNT; ++channel_index)
+    {
+        adc_pins_[channel_index] = adc_pins[channel_index];
+        pinMode(adc_pins_[channel_index], INPUT);
+        analogSetPinAttenuation(adc_pins_[channel_index], ADC_11db);
+    }
+
+    analogReadResolution(12);
+    sample_count_ = sample_count;
+    is_initialized_ = true;
+    return SampleAll();
+}
+
+bool ESP32ADC1VoltageSampler::SampleAll()
+{
+    if (!is_initialized_)
+        return false;
+
+    for (uint8_t channel_index = 0; channel_index &lt; ESP32ADC1_CHANNEL_COUNT; ++channel_index)
+    {
+        uint32_t raw_adc_sum = 0;
+        uint32_t millivolt_sum = 0;
+
+        for (uint8_t sample_index = 0; sample_index &lt; sample_count_; ++sample_index)
+        {
+            raw_adc_sum += analogRead(adc_pins_[channel_index]);
+            millivolt_sum += analogReadMilliVolts(adc_pins_[channel_index]);
+        }
+
+        ESP32ADC1VoltageData &amp;data = channel_data_[channel_index];
+        data.raw_adc = raw_adc_sum / sample_count_;
+        data.adc_millivolts = millivolt_sum / sample_count_;
+        data.voltage_V = ConvertVoltage(channel_index, data.adc_millivolts);
+    }
+
+    return true;
+}
+
+const ESP32ADC1VoltageData &amp;ESP32ADC1VoltageSampler::GetChannelData(uint8_t channel_index) const
+{
+    static const ESP32ADC1VoltageData invalid_data{};
+
+    if (channel_index &gt;= ESP32ADC1_CHANNEL_COUNT)
+        return invalid_data;
+
+    return channel_data_[channel_index];
+}
+
+uint8_t ESP32ADC1VoltageSampler::GetChannelPin(uint8_t channel_index) const
+{
+    if (channel_index &gt;= ESP32ADC1_CHANNEL_COUNT)
+        return 0;
+
+    return adc_pins_[channel_index];
+}
+
+void ESP32ADC1VoltageSampler::SetVoltageConverter(
+    ESP32ADC1VoltageConverter converter,
+    void *context)
+{
+    voltage_converter_ = converter;
+    voltage_converter_context_ = context;
+}
+
+void ESP32ADC1VoltageSampler::ResetVoltageConverter()
+{
+    voltage_converter_ = nullptr;
+    voltage_converter_context_ = nullptr;
+}
+
+float ESP32ADC1VoltageSampler::ConvertVoltage(
+    uint8_t channel_index,
+    uint16_t adc_millivolts) const
+{
+    if (voltage_converter_ != nullptr)
+        return voltage_converter_(channel_index, adc_millivolts, voltage_converter_context_);
+
+    return adc_millivolts / 1000.0f;
+}
+</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">JY61P_Sensor.cpp</span><span class="file__note">姿态传感器读取</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &quot;freertos/FreeRTOS.h&quot;
+#include &quot;freertos/task.h&quot;
+
+#include &quot;JY61P_Sensor.h&quot;
+
+JY61PSensor *JY61PSensor::instance_ = nullptr;
+
+bool JY61PSensor::begin(
+    TwoWire &amp;wire,
+    int sda_pin,
+    int scl_pin,
+    uint32_t frequency_hz,
+    uint8_t address)
+{
+    instance_ = this;
+    wire_ = &amp;wire;
+    address_ = address;
+
+    wire_-&gt;begin(sda_pin, scl_pin);
+    wire_-&gt;setClock(frequency_hz);
+
+    if (WitInit(WIT_PROTOCOL_I2C, address_) != WIT_HAL_OK)
+        return false;
+    if (WitI2cFuncRegister(i2cWrite, i2cRead) != WIT_HAL_OK)
+        return false;
+    if (WitRegisterCallBack(onRegisterUpdate) != WIT_HAL_OK)
+        return false;
+    if (WitDelayMsRegister(delayMs) != WIT_HAL_OK)
+        return false;
+
+    JY61PData data{};
+    return read(data);
+}
+
+bool JY61PSensor::read(JY61PData &amp;data)
+{
+    updated_blocks_ = 0;
+
+    const int32_t acceleration_result = WitReadReg(AX, 6);
+    const uint8_t required_blocks = 0x03;
+
+    if (acceleration_result != WIT_HAL_OK)
+        return false;
+    if (WitReadReg(Roll, 3) != WIT_HAL_OK)
+        return false;
+    if ((updated_blocks_ &amp; required_blocks) != required_blocks)
+        return false;
+
+    for (int i = 0; i &lt; 3; ++i)
+    {
+        data.acceleration_g[i] = sReg[AX + i] / 32768.0f * 16.0f;
+        data.angular_velocity_dps[i] = sReg[GX + i] / 32768.0f * 2000.0f;
+        data.angle_deg[i] = sReg[Roll + i] / 32768.0f * 180.0f;
+    }
+
+    return true;
+}
+
+int32_t JY61PSensor::i2cRead(
+    uint8_t device,
+    uint8_t reg,
+    uint8_t *data,
+    uint32_t length)
+{
+    if (instance_ == nullptr || instance_-&gt;wire_ == nullptr)
+        return 0;
+
+    const uint8_t wire_address = device &gt;&gt; 1;
+    instance_-&gt;wire_-&gt;beginTransmission(wire_address);
+    instance_-&gt;wire_-&gt;write(reg);
+
+    if (instance_-&gt;wire_-&gt;endTransmission(false) != 0)
+        return 0;
+
+    const int received = instance_-&gt;wire_-&gt;requestFrom(
+        static_cast&lt;int&gt;(wire_address),
+        static_cast&lt;int&gt;(length));
+    if (received != static_cast&lt;int&gt;(length))
+        return 0;
+
+    for (uint32_t i = 0; i &lt; length; ++i)
+    {
+        if (!instance_-&gt;wire_-&gt;available())
+            return 0;
+        data[i] = instance_-&gt;wire_-&gt;read();
+    }
+
+    return 1;
+}
+
+int32_t JY61PSensor::i2cWrite(
+    uint8_t device,
+    uint8_t reg,
+    uint8_t *data,
+    uint32_t length)
+{
+    if (instance_ == nullptr || instance_-&gt;wire_ == nullptr)
+        return 0;
+
+    const uint8_t wire_address = device &gt;&gt; 1;
+    instance_-&gt;wire_-&gt;beginTransmission(wire_address);
+    instance_-&gt;wire_-&gt;write(reg);
+    instance_-&gt;wire_-&gt;write(data, length);
+
+    return instance_-&gt;wire_-&gt;endTransmission() == 0 ? 1 : 0;
+}
+
+void JY61PSensor::delayMs(uint16_t milliseconds)
+{
+    vTaskDelay(pdMS_TO_TICKS(milliseconds));
+}
+
+void JY61PSensor::onRegisterUpdate(uint32_t reg, uint32_t reg_count)
+{
+    if (instance_ == nullptr)
+        return;
+
+    for (uint32_t i = 0; i &lt; reg_count; ++i)
+    {
+        if (reg == AX)
+            instance_-&gt;updated_blocks_ |= 0x01;
+        else if (reg == Roll)
+            instance_-&gt;updated_blocks_ |= 0x02;
+        ++reg;
+    }
+}
+</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">RobotWebControlService.cpp</span><span class="file__note">Wi-Fi 网页控制</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &quot;RobotWebControlService.h&quot;
+
+namespace
+{
+const char ControlPage[] PROGMEM = R&quot;rawliteral(
+&lt;!doctype html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;title&gt;DavidGOGOGO Control&lt;/title&gt;&lt;style&gt;
+*{box-sizing:border-box}body{margin:0;background:#f2f5f7;color:#17212b;font-family:Arial,sans-serif;text-align:center}.panel{max-width:430px;margin:32px auto;padding:26px;background:#fff;border:1px solid #d7dee4;border-radius:8px}h1{margin:0 0 7px;font-size:25px}.status{color:#52616d;margin:0 0 23px}.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}button{height:64px;border:0;border-radius:7px;background:#1677c8;color:#fff;font-size:17px;font-weight:bold;cursor:pointer}button:active{background:#0d568f}.empty{visibility:hidden}.stop{background:#b53737}.switchRow{display:flex;justify-content:space-between;align-items:center;margin-top:23px;padding-top:18px;border-top:1px solid #e2e7eb;text-align:left;font-weight:bold}input{width:23px;height:23px}.hint{font-size:13px;color:#66747e;margin:18px 0 0}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;
+&lt;main class=&quot;panel&quot;&gt;&lt;h1&gt;DavidGOGOGO&lt;/h1&gt;&lt;p class=&quot;status&quot; id=&quot;status&quot;&gt;Ready&lt;/p&gt;&lt;section class=&quot;controls&quot;&gt;
+&lt;span class=&quot;empty&quot;&gt;&lt;/span&gt;&lt;button onpointerdown=&quot;sendCommand(&#x27;forward&#x27;)&quot;&gt;Forward&lt;/button&gt;&lt;span class=&quot;empty&quot;&gt;&lt;/span&gt;
+&lt;button onpointerdown=&quot;sendCommand(&#x27;left&#x27;)&quot;&gt;Left&lt;/button&gt;&lt;button class=&quot;stop&quot; onclick=&quot;sendCommand(&#x27;stop&#x27;)&quot;&gt;Stop&lt;/button&gt;&lt;button onpointerdown=&quot;sendCommand(&#x27;right&#x27;)&quot;&gt;Right&lt;/button&gt;
+&lt;span class=&quot;empty&quot;&gt;&lt;/span&gt;&lt;button onpointerdown=&quot;sendCommand(&#x27;backward&#x27;)&quot;&gt;Backward&lt;/button&gt;&lt;span class=&quot;empty&quot;&gt;&lt;/span&gt;
+&lt;/section&gt;&lt;label class=&quot;switchRow&quot;&gt;Automatic obstacle avoidance &lt;input id=&quot;auto&quot; type=&quot;checkbox&quot; onchange=&quot;sendCommand(this.checked?&#x27;autoOn&#x27;:&#x27;autoOff&#x27;)&quot;&gt;&lt;/label&gt;&lt;p class=&quot;hint&quot;&gt;ESP32-S3 onboard LED test mode&lt;/p&gt;&lt;/main&gt;
+&lt;script&gt;function sendCommand(command){fetch(&#x27;/api/control?command=&#x27;+command).then(r=&gt;r.json()).then(data=&gt;{document.getElementById(&#x27;status&#x27;).textContent=data.message;document.getElementById(&#x27;auto&#x27;).checked=data.autoAvoidance}).catch(()=&gt;document.getElementById(&#x27;status&#x27;).textContent=&#x27;Connection lost&#x27;)}&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;
+)rawliteral&quot;;
+}
+
+void RobotWebControlService::begin(
+    RobotRemoteControl &amp;remote_control,
+    const IPAddress &amp;access_point_ip)
+{
+    remote_control_ = &amp;remote_control;
+    control_page_url_ = &quot;http://&quot; + access_point_ip.toString() + &quot;/&quot;;
+
+    dns_server_.start(dns_port_, &quot;*&quot;, access_point_ip);
+    web_server_.on(&quot;/&quot;, HTTP_GET, [this]() { SendControlPage(); });
+    web_server_.on(&quot;/api/control&quot;, HTTP_GET, [this]() { HandleControlCommand(); });
+    web_server_.onNotFound([this]() { RedirectToControlPage(); });
+    web_server_.begin();
+}
+
+void RobotWebControlService::Update()
+{
+    dns_server_.processNextRequest();
+    web_server_.handleClient();
+}
+
+void RobotWebControlService::HandleControlCommand()
+{
+    if (!web_server_.hasArg(&quot;command&quot;))
+    {
+        web_server_.send(400, &quot;application/json&quot;, &quot;{\&quot;message\&quot;:\&quot;Missing command\&quot;}&quot;);
+        return;
+    }
+
+    const String command = web_server_.arg(&quot;command&quot;);
+    if (command == &quot;forward&quot;)
+        remote_control_-&gt;Robot_ForwardControl();
+    else if (command == &quot;backward&quot;)
+        remote_control_-&gt;Robot_BackwardControl();
+    else if (command == &quot;left&quot;)
+        remote_control_-&gt;Robot_LeftControl();
+    else if (command == &quot;right&quot;)
+        remote_control_-&gt;Robot_RightControl();
+    else if (command == &quot;stop&quot;)
+        remote_control_-&gt;Robot_Stop();
+    else if (command == &quot;autoOn&quot;)
+        remote_control_-&gt;SetAutoObstacleAvoidance(true);
+    else if (command == &quot;autoOff&quot;)
+        remote_control_-&gt;SetAutoObstacleAvoidance(false);
+    else
+    {
+        web_server_.send(400, &quot;application/json&quot;, &quot;{\&quot;message\&quot;:\&quot;Unknown command\&quot;}&quot;);
+        return;
+    }
+
+    const bool is_auto_avoidance_enabled = remote_control_-&gt;IsAutoObstacleAvoidanceEnabled();
+    const String response = &quot;{\&quot;message\&quot;:\&quot;&quot; + String(remote_control_-&gt;GetMotionName()) +
+                            &quot; | Auto avoidance: &quot; + (is_auto_avoidance_enabled ? &quot;ON&quot; : &quot;OFF&quot;) +
+                            &quot;\&quot;,\&quot;autoAvoidance\&quot;:&quot; + (is_auto_avoidance_enabled ? &quot;true&quot; : &quot;false&quot;) + &quot;}&quot;;
+    web_server_.send(200, &quot;application/json&quot;, response);
+}
+
+void RobotWebControlService::SendControlPage()
+{
+    web_server_.send_P(200, &quot;text/html&quot;, ControlPage);
+}
+
+void RobotWebControlService::RedirectToControlPage()
+{
+    web_server_.sendHeader(&quot;Location&quot;, control_page_url_, true);
+    web_server_.send(302, &quot;text/plain&quot;, &quot;&quot;);
+}
+</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">k230_uart.py</span><span class="file__note">K230 视觉端串口脚本</span><button class="file__copy" type="button">复制</button></summary><pre><code>&quot;&quot;&quot;K230 &lt;-&gt; ESP32 UART example for MaixPy.
+
+Frame format: AA 55 LEN TYPE PAYLOAD... CHECKSUM
+LEN is the number of bytes in TYPE + PAYLOAD.
+CHECKSUM is the 8-bit sum of LEN, TYPE, and PAYLOAD.
+&quot;&quot;&quot;
+
+from machine import UART
+import time
+
+
+# Change UART1 and the pin routing to match the K230 board.
+BAUDRATE = 115200
+
+try:
+    uart = UART(UART.UART1, baudrate=BAUDRATE, bits=8,
+                parity=None, stop=1)
+except TypeError:
+    # Compatibility with MaixPy builds using positional arguments.
+    uart = UART(UART.UART1, BAUDRATE, 8, 0, 1)
+
+
+def send_frame(message_type, payload=b&quot;&quot;):
+    length = 1 + len(payload)
+    body = bytes([length, message_type]) + payload
+    checksum = sum(body) &amp; 0xFF
+    uart.write(b&quot;\xAA\x55&quot; + body + bytes([checksum]))
+
+
+class FrameParser:
+    def __init__(self):
+        self.reset()
+
+    def reset(self):
+        self.state = 0
+        self.length = 0
+        self.body = bytearray()
+
+    def feed(self, value):
+        if self.state == 0:
+            self.state = 1 if value == 0xAA else 0
+        elif self.state == 1:
+            self.state = 2 if value == 0x55 else (1 if value == 0xAA else 0)
+        elif self.state == 2:
+            self.length = value
+            self.body = bytearray()
+            self.state = 3 if 1 &lt;= value &lt;= 64 else 0
+        elif self.state == 3:
+            self.body.append(value)
+            if len(self.body) &gt;= self.length:
+                self.state = 4
+        else:
+            checksum = (self.length + sum(self.body)) &amp; 0xFF
+            frame = (self.body[0], bytes(self.body[1:])) if value == checksum else None
+            self.reset()
+            return frame
+        return None
+
+
+def handle_frame(message_type, payload):
+    if message_type == 0x01:  # PING
+        send_status()
+    elif message_type == 0x10 and len(payload) == 4:  # SET_VELOCITY, int16 x/y
+        vx = int.from_bytes(payload[0:2], &quot;little&quot;, signed=True)
+        vy = int.from_bytes(payload[2:4], &quot;little&quot;, signed=True)
+        print(&quot;SET_VELOCITY vx={} vy={}&quot;.format(vx, vy))
+
+
+def poll_uart(parser):
+    while uart.any():
+        data = uart.read()
+        if not data:
+            return
+        for value in data:
+            frame = parser.feed(value)
+            if frame is not None:
+                handle_frame(frame[0], frame[1])
+
+
+def send_status():
+    # Example payload: uptime in milliseconds (uint32, little-endian).
+    uptime = time.ticks_ms() &amp; 0xFFFFFFFF
+    send_frame(0x81, uptime.to_bytes(4, &quot;little&quot;))
+
+
+parser = FrameParser()
+last_status = time.ticks_ms()
+print(&quot;K230 UART ready: {} baud&quot;.format(BAUDRATE))
+
+while True:
+    poll_uart(parser)
+    now = time.ticks_ms()
+    if time.ticks_diff(now, last_status) &gt;= 1000:
+        send_status()
+        last_status = now
+    time.sleep_ms(2)
+</code></pre></details></section>
+      <p class="note">交接包内另有整机测试视频与三维模型（SLDPRT / SLDASM），未入库。</p>
+      <div class="pager">
+  <a href="crab.html"><span>← 上一个</span><b>仿生螃蟹</b></a>
+  <a class="next" href="snake-ball.html"><span>下一个 →</span><b>全向球蛇形机器人</b></a>
+</div>
+    </div>
+    <aside>
+  <div class="panel"><h3>规格</h3><dl class="kv"><div><dt>腿 / 舵机</dt><dd>4 腿 × 3 自由度 = 12 个总线舵机</dd></div><div><dt>压力</dt><dd>8 路薄膜 · 50 ms 周期</dd></div><div><dt>姿态</dt><dd>JY61P（I2C）</dd></div><div><dt>遥控</dt><dd>ESP-NOW + Wi-Fi 网页</dd></div><div><dt>框架</dt><dd>FreeRTOS 多任务 + 队列</dd></div></dl></div>
+  <div class="panel"><h3>技术栈</h3><div class="chips" style="margin:0"><span>ESP32-S3</span><span>FreeRTOS</span><span>Lobot 总线舵机</span><span>ADC1</span><span>ESP-NOW</span><span>SolidWorks</span></div></div>
+  <div class="panel"><h3>文档</h3><ul class="docs"><li>集训阶段工程项目总结报告<span>机构、运动学、传感、通信与完成度边界</span></li><li>提交清单及说明<span>交接材料核对表</span></li><li>采购清单<span>物料与型号</span></li></ul></div>
+</aside>
+  </div>
+</main>
+<footer><div class="wrap foot">
+  <a href="../index.html">← 全部项目</a>
+  <a href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">源码与素材 ↗</a>
+</div></footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

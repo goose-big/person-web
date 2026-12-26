@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>双雷达雪山模型与雪崩风险 · 项目档案</title>
+<meta name="description" content="室内刨冰雪山验证：激光雷达扫雪面、毫米波穿雪到地，配准后逐点算厚度与坡度，再按五因子加权出风险。">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="">
+<header class="topbar"><div class="wrap topbar__in"><a class="back" href="../index.html">← 全部项目</a>
+<nav class="topnav"><a href="../index.html#works">项目</a><a href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">GitHub</a></nav>
+</div></header>
+<main class="wrap">
+  <div class="phero">
+    <p class="path"><b>16</b> / 数据与算法 / 2026</p>
+    <h1>双雷达雪山模型与雪崩风险</h1>
+    <p class="en">Dual-radar snow model &amp; avalanche risk</p>
+    <p class="lede">室内刨冰雪山验证：激光雷达扫雪面、毫米波穿雪到地，配准后逐点算厚度与坡度，再按五因子加权出风险。</p>
+    <div class="chips"><span>LiDAR</span><span>毫米波</span><span>点云配准</span><span>风险评估</span></div>
+    <div class="pcover"><img src="../assets/img/avalanche-radar/01.jpg" alt="双雷达雪山模型与雪崩风险"></div>
+  </div>
+  <div class="pbody">
+    <div>
+      <section class="sec"><h2>概览</h2><p>这是“面向雪崩检测的多模态感知与语义上色空中平台”的地面验证环节。真实高山雪坡成本高、风险大，所以在室内用刨冰做简化雪山模型（左低右高，左测雪厚约 5 cm，右侧约 10 cm），先验证双雷达的配准、测厚与风险计算能不能跑通。</p><p>分工很清楚：激光雷达拿雪面高精度三维几何（含空间坐标、离地高度与危险标记），毫米波雷达的电磁波能穿透浅层积雪到达雪—地界面，提供地面基准。两路先时间同步、再空间标定。</p><p>预处理要解决两件事：聚类剔除桌面背景等无关点，毫米波做插值补全与高斯平滑。处理后两套数据的坐标范围完全对齐（X −0.243~0.270 m，Y −0.250~0.249 m），各 94685 个测点；毫米波稳定落在近地面层（Z −0.051~−0.019 m，均值 −0.032 m），激光雷达 Z 为 −0.050~0.151 m。</p><p>厚度就是两者在 Z 轴上的差：h_i = z_lidar,i − z_mmwave,i，实测范围 0.001~0.187 m。坡度角用 k 近邻的局部主成分：建 cKDTree，每个点取 k = 15 个最近邻，对邻域做 SVD，取最小奇异值对应的右奇异向量当法向，θ_i = arccos(|n_i,z|) × 180/π。</p><p>最后是五因子加权模型：危险标记、雪层厚度、激光雷达高度、雷达穿透深度、坡度角，五项 Min-Max 归一化到 [0,1] 后加权求和，把风险以可解释的形式映射回真实雪面。</p></section>
+      <section class="sec"><h2>关键设计</h2><ul class="plist"><li><span class="idx">01</span><div><h4>两种物理量互补</h4><p>一个测界面、一个测表面，差值才是雪层厚度——这是双雷达真正的理由。</p></div></li><li><span class="idx">02</span><div><h4>先对齐再计算</h4><p>同步、标定、剔背景、补全平滑，四步做完才允许逐点相减。</p></div></li><li><span class="idx">03</span><div><h4>PCA 求坡</h4><p>kNN + SVD 得到局部法向，比直接对高度场求差分更抗噪。</p></div></li><li><span class="idx">04</span><div><h4>五因子可解释</h4><p>每一项都有物理含义与权重，能指给现场看风险来自哪里。</p></div></li></ul></section>
+      <section class="sec"><h2>图片</h2><div class="gal"><figure><img src="../assets/img/avalanche-radar/01.jpg" alt="scatter_comparison.png" loading="lazy" decoding="async"><figcaption>scatter_comparison.png</figcaption></figure><figure><img src="../assets/img/avalanche-radar/02.jpg" alt="第一种雪山模型的对比结果" loading="lazy" decoding="async"><figcaption>第一种雪山模型的对比结果</figcaption></figure><figure><img src="../assets/img/avalanche-radar/03.jpg" alt="模型与采集场景" loading="lazy" decoding="async"><figcaption>模型与采集场景</figcaption></figure></div></section>
+      <section class="sec"><h2>代码</h2><details class="file"><summary class="file__bar"><span class="file__name">complete.py</span><span class="file__note">补全与主流程</span><button class="file__copy" type="button">复制</button></summary><pre><code>&quot;&quot;&quot;
+complete_mmwave.py
+==================
+读取 lidar_model2.csv 和 mmwave_model2.csv，
+对毫米波雷达数据进行自动补齐：在激光雷达每个(x,y)坐标上，
+通过空间插值算法估计对应的毫米波雷达 z 值，
+导出补齐后的毫米波雷达数据，并绘制散点图。
+
+补齐算法：
+  1. 线性插值 (LinearNDInterpolator) —— 用于毫米波数据凸包内部的点
+  2. 最近邻外推 (NearestNDInterpolator) —— 用于凸包外部的点
+  两步策略保证所有 LiDAR 点位都有毫米波 z 估计值。
+&quot;&quot;&quot;
+
+import os
+import sys
+import numpy as np
+import pandas as pd
+from scipy.interpolate import LinearNDInterpolator, NearestNDInterpolator
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+
+# =========================================================================
+# 配置
+# =========================================================================
+DATA_DIR = os.path.dirname(os.path.abspath(__file__))
+LIDAR_FILE = &#x27;lidar_processed.csv&#x27;
+MMWAVE_FILE = &#x27;mmwave_processed.csv&#x27;
+OUTPUT_FILE = &#x27;mmwave_completed.csv&#x27;
+PLOT_FILE = &#x27;scatter_comparison.png&#x27;
+
+# =========================================================================
+# 1. 读取数据
+# =========================================================================
+print(&#x27;=&#x27; * 60)
+print(&#x27;步骤1: 读取数据&#x27;)
+print(&#x27;=&#x27; * 60)
+
+lidar = pd.read_csv(os.path.join(DATA_DIR, LIDAR_FILE))
+mmwave = pd.read_csv(os.path.join(DATA_DIR, MMWAVE_FILE))
+
+print(f&#x27;LiDAR 数据点数:   {len(lidar):&gt;8}&#x27;)
+print(f&#x27;mmWave 原始点数:  {len(mmwave):&gt;8}&#x27;)
+print(f&#x27;LiDAR z 范围:     [{lidar[&quot;z&quot;].min():.4f}, {lidar[&quot;z&quot;].max():.4f}]&#x27;)
+print(f&#x27;mmWave z 范围:    [{mmwave[&quot;z&quot;].min():.4f}, {mmwave[&quot;z&quot;].max():.4f}]&#x27;)
+
+# =========================================================================
+# 2. 构建插值器
+# =========================================================================
+print(&#x27;\n&#x27; + &#x27;=&#x27; * 60)
+print(&#x27;步骤2: 构建空间插值器&#x27;)
+print(&#x27;=&#x27; * 60)
+
+mmwave_xy = mmwave[[&#x27;x&#x27;, &#x27;y&#x27;]].values
+mmwave_z = mmwave[&#x27;z&#x27;].values
+
+# 线性插值器（适用于凸包内部）
+linear_interp = LinearNDInterpolator(mmwave_xy, mmwave_z)
+
+# 最近邻插值器（适用于凸包外部外推）
+nearest_interp = NearestNDInterpolator(mmwave_xy, mmwave_z)
+
+print(f&#x27;插值器已就绪，基于 {len(mmwave)} 个 mmWave 已知点&#x27;)
+
+# =========================================================================
+# 3. 对 LiDAR 每个点进行 mmWave z 值估计
+# =========================================================================
+print(&#x27;\n&#x27; + &#x27;=&#x27; * 60)
+print(&#x27;步骤3: 执行补齐（线性插值 + 最近邻外推）&#x27;)
+print(&#x27;=&#x27; * 60)
+
+lidar_xy = lidar[[&#x27;x&#x27;, &#x27;y&#x27;]].values
+
+# 第一步：线性插值
+z_linear = linear_interp(lidar_xy)
+
+# 第二步：对 NaN（凸包外部）用最近邻填补
+nan_mask = np.isnan(z_linear)
+n_nan = nan_mask.sum()
+print(f&#x27;线性插值覆盖点数: {len(lidar) - n_nan}&#x27;)
+print(f&#x27;需最近邻外推点数: {n_nan}&#x27;)
+
+if n_nan &gt; 0:
+    z_linear[nan_mask] = nearest_interp(lidar_xy[nan_mask])
+
+z_mmwave_completed = z_linear
+
+print(f&#x27;补齐完成，所有 {len(z_mmwave_completed)} 个点均获得 mmWave z 估计值&#x27;)
+print(f&#x27;补齐后 mmWave z 范围: [{z_mmwave_completed.min():.4f}, {z_mmwave_completed.max():.4f}]&#x27;)
+
+# =========================================================================
+# 4. 导出补齐后的毫米波雷达数据
+# =========================================================================
+print(&#x27;\n&#x27; + &#x27;=&#x27; * 60)
+print(&#x27;步骤4: 导出补齐数据&#x27;)
+print(&#x27;=&#x27; * 60)
+
+df_completed = pd.DataFrame({
+    &#x27;x&#x27;: lidar[&#x27;x&#x27;],
+    &#x27;y&#x27;: lidar[&#x27;y&#x27;],
+    &#x27;z_lidar&#x27;: lidar[&#x27;z&#x27;],
+    &#x27;z_mmwave&#x27;: z_mmwave_completed
+})
+output_path = os.path.join(DATA_DIR, OUTPUT_FILE)
+df_completed.to_csv(output_path, index=False)
+print(f&#x27;已导出: {output_path}&#x27;)
+print(f&#x27;文件大小: {os.path.getsize(output_path) / 1024 / 1024:.2f} MB&#x27;)
+
+# =========================================================================
+# 5. 绘制散点图
+# =========================================================================
+print(&#x27;\n&#x27; + &#x27;=&#x27; * 60)
+print(&#x27;步骤5: 绘制散点图&#x27;)
+print(&#x27;=&#x27; * 60)
+
+fig, axes = plt.subplots(2, 2, figsize=(16, 14))
+fig.suptitle(&#x27;LiDAR vs mmWave 数据对比&#x27;, fontsize=16, fontweight=&#x27;bold&#x27;)
+
+# --- 图1: LiDAR 原始点云 (x-y 平面，颜色=z) ---
+ax1 = axes[0, 0]
+sc1 = ax1.scatter(lidar[&#x27;x&#x27;], lidar[&#x27;y&#x27;], c=lidar[&#x27;z&#x27;], s=0.2, cmap=&#x27;viridis&#x27;, alpha=0.6)
+ax1.set_xlabel(&#x27;X (m)&#x27;)
+ax1.set_ylabel(&#x27;Y (m)&#x27;)
+ax1.set_title(f&#x27;LiDAR 原始点云 ({len(lidar)} 点)&#x27;)
+ax1.set_aspect(&#x27;equal&#x27;)
+plt.colorbar(sc1, ax=ax1, label=&#x27;LiDAR Z (m)&#x27;)
+
+# --- 图2: mmWave 原始点 + 补齐后点 ---
+ax2 = axes[0, 1]
+# 补齐后采样绘制（数据量太大，均匀采样）
+sample_step = max(1, len(df_completed) // 5000)
+df_sample = df_completed.iloc[::sample_step]
+sc2 = ax2.scatter(df_sample[&#x27;x&#x27;], df_sample[&#x27;y&#x27;], c=df_sample[&#x27;z_mmwave&#x27;],
+                  s=0.5, cmap=&#x27;plasma&#x27;, alpha=0.5, label=f&#x27;补齐 (采样 {len(df_sample)} 点)&#x27;)
+ax2.scatter(mmwave[&#x27;x&#x27;], mmwave[&#x27;y&#x27;], c=&#x27;red&#x27;, s=15, marker=&#x27;o&#x27;,
+            edgecolors=&#x27;black&#x27;, linewidths=0.3, label=f&#x27;原始 mmWave ({len(mmwave)} 点)&#x27;, zorder=5)
+ax2.set_xlabel(&#x27;X (m)&#x27;)
+ax2.set_ylabel(&#x27;Y (m)&#x27;)
+ax2.set_title(&#x27;mmWave 补齐数据 + 原始点&#x27;)
+ax2.set_aspect(&#x27;equal&#x27;)
+ax2.legend(loc=&#x27;upper right&#x27;, fontsize=8)
+plt.colorbar(sc2, ax=ax2, label=&#x27;mmWave Z (m)&#x27;)
+
+# --- 图3: 3D 视图 ---
+ax3 = axes[1, 0]
+ax3 = fig.add_subplot(2, 2, 3, projection=&#x27;3d&#x27;)
+# LiDAR 采样
+sample_3d = max(1, len(lidar) // 3000)
+sc3a = ax3.scatter(lidar[&#x27;x&#x27;].iloc[::sample_3d],
+                   lidar[&#x27;y&#x27;].iloc[::sample_3d],
+                   lidar[&#x27;z&#x27;].iloc[::sample_3d],
+                   c=lidar[&#x27;z&#x27;].iloc[::sample_3d], s=0.3, cmap=&#x27;viridis&#x27;, alpha=0.5, label=&#x27;LiDAR&#x27;)
+# mmWave 补齐采样
+sc3b = ax3.scatter(df_sample[&#x27;x&#x27;], df_sample[&#x27;y&#x27;], df_sample[&#x27;z_mmwave&#x27;],
+                   c=&#x27;red&#x27;, s=0.5, alpha=0.4, label=&#x27;mmWave 补齐&#x27;)
+# mmWave 原始点
+ax3.scatter(mmwave[&#x27;x&#x27;], mmwave[&#x27;y&#x27;], mmwave[&#x27;z&#x27;],
+            c=&#x27;blue&#x27;, s=20, marker=&#x27;^&#x27;, edgecolors=&#x27;black&#x27;,
+            linewidths=0.5, label=f&#x27;mmWave 原始&#x27;, zorder=10)
+ax3.set_xlabel(&#x27;X (m)&#x27;)
+ax3.set_ylabel(&#x27;Y (m)&#x27;)
+ax3.set_zlabel(&#x27;Z (m)&#x27;)
+ax3.set_title(&#x27;3D 对比视图&#x27;)
+ax3.legend(loc=&#x27;upper left&#x27;, fontsize=7)
+
+# --- 图4: z值分布直方图 ---
+ax4 = axes[1, 1]
+ax4.hist(lidar[&#x27;z&#x27;], bins=80, alpha=0.5, label=&#x27;LiDAR z&#x27;, color=&#x27;green&#x27;, density=True)
+ax4.hist(z_mmwave_completed, bins=80, alpha=0.5, label=&#x27;mmWave z (补齐)&#x27;, color=&#x27;red&#x27;, density=True)
+ax4.hist(mmwave[&#x27;z&#x27;], bins=20, alpha=0.7, label=&#x27;mmWave z (原始)&#x27;, color=&#x27;blue&#x27;, density=True)
+ax4.set_xlabel(&#x27;Z (m)&#x27;)
+ax4.set_ylabel(&#x27;概率密度&#x27;)
+ax4.set_title(&#x27;Z 值分布对比&#x27;)
+ax4.legend()
+
+plt.tight_layout()
+plot_path = os.path.join(DATA_DIR, PLOT_FILE)
+plt.savefig(plot_path, dpi=150, bbox_inches=&#x27;tight&#x27;)
+plt.close()
+print(f&#x27;散点图已保存: {plot_path}&#x27;)
+
+# =========================================================================
+# 6. 统计摘要
+# =========================================================================
+print(&#x27;\n&#x27; + &#x27;=&#x27; * 60)
+print(&#x27;步骤6: 统计摘要&#x27;)
+print(&#x27;=&#x27; * 60)
+print(f&#x27;{&quot;指标&quot;:&lt;20} {&quot;LiDAR&quot;:&gt;12} {&quot;mmWave原始&quot;:&gt;12} {&quot;mmWave补齐&quot;:&gt;12}&#x27;)
+print(&#x27;-&#x27; * 60)
+print(f&#x27;{&quot;点数&quot;:&lt;20} {len(lidar):&gt;12} {len(mmwave):&gt;12} {len(z_mmwave_completed):&gt;12}&#x27;)
+print(f&#x27;{&quot;z 最小值&quot;:&lt;20} {lidar[&quot;z&quot;].min():&gt;12.4f} {mmwave[&quot;z&quot;].min():&gt;12.4f} {z_mmwave_completed.min():&gt;12.4f}&#x27;)
+print(f&#x27;{&quot;z 最大值&quot;:&lt;20} {lidar[&quot;z&quot;].max():&gt;12.4f} {mmwave[&quot;z&quot;].max():&gt;12.4f} {z_mmwave_completed.max():&gt;12.4f}&#x27;)
+print(f&#x27;{&quot;z 均值&quot;:&lt;20} {lidar[&quot;z&quot;].mean():&gt;12.4f} {mmwave[&quot;z&quot;].mean():&gt;12.4f} {z_mmwave_completed.mean():&gt;12.4f}&#x27;)
+print(f&#x27;{&quot;z 标准差&quot;:&lt;20} {lidar[&quot;z&quot;].std():&gt;12.4f} {mmwave[&quot;z&quot;].std():&gt;12.4f} {z_mmwave_completed.std():&gt;12.4f}&#x27;)
+print(&#x27;=&#x27; * 60)
+print(&#x27;全部完成！&#x27;)</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">pinggu1.py</span><span class="file__note">风险评估计算</span><button class="file__copy" type="button">复制</button></summary><pre><code>&quot;&quot;&quot;
+pinggu1.py
+==========
+基于五因子风险模型 + 坡度加权的综合雪崩风险评估。
+height 改为实时计算: z_lidar - z_mmwave (LiDAR表面到mmWave穿透层的垂直距离)
+
+五因子风险公式 (0~1):
+  risk = 0.30 * is_danger
+       + 0.20 * norm(height)          # height = z_lidar - z_mmwave
+       + 0.20 * norm(lidar_z)
+       + 0.10 * norm(1 - |mmwave_z|)
+       + 0.20 * norm(slope_angle)
+
+输出: risk_scored_slope.csv
+
+用法:
+  python pinggu1.py
+&quot;&quot;&quot;
+
+import os
+import sys
+import numpy as np
+import pandas as pd
+from scipy.spatial import cKDTree
+from scipy.stats import pearsonr
+
+# =========================================================================
+# USER SETTINGS
+# =========================================================================
+DATA_DIR    = r&#x27;C:\Users\Administrator\Desktop\brain-test\dakeng4&#x27;
+MMWAVE_FILE = &#x27;mmwave_completed.csv&#x27;
+LIDAR_FILE  = &#x27;lidar_processed.csv&#x27;
+OUTPUT_FILE = &#x27;risk_model4.csv&#x27;
+
+K_NEIGHBORS = 15
+
+# 五因子风险权重 (总和 = 1.0)
+W_DANGER    = 0.30
+W_HEIGHT    = 0.20
+W_LIDAR_Z   = 0.20
+W_PENETRATE = 0.10
+W_SLOPE     = 0.20
+
+# =========================================================================
+# 工具函数
+# =========================================================================
+
+def minmax_norm(arr):
+    mn, mx = np.min(arr), np.max(arr)
+    if mx - mn &lt; 1e-12:
+        return np.zeros_like(arr)
+    return (arr - mn) / (mx - mn)
+
+def compute_slope_angles(x, y, z, k=K_NEIGHBORS):
+    &quot;&quot;&quot;
+    使用局部邻域 PCA 计算每个点的坡度角 (度)
+
+    算法:
+      1. 对每个点，找到 k 个最近邻
+      2. 用 SVD 拟合局部平面
+      3. 坡度角 = arccos(|n_z|) * 180/pi
+         其中 n_z 是法向量的 z 分量
+
+    返回: slope_angles (degrees, 0~90)
+    &quot;&quot;&quot;
+    n = len(x)
+    pts = np.column_stack([x, y, z])
+
+    print(f&#x27;  Building KD-Tree for {n} points ... &#x27;, end=&#x27;&#x27;, flush=True)
+    tree = cKDTree(pts)
+    print(&#x27;DONE&#x27;)
+
+    print(f&#x27;  Querying {k} nearest neighbors per point ... &#x27;, end=&#x27;&#x27;, flush=True)
+    distances, indices = tree.query(pts, k=k)
+    print(&#x27;DONE&#x27;)
+
+    slope_angles = np.zeros(n, dtype=float)
+
+    print(f&#x27;  Computing local plane normals ...&#x27;)
+    report_step = max(1, n // 10)
+
+    for i in range(n):
+        neighbor_idx = indices[i]
+        neighbor_pts = pts[neighbor_idx]
+
+        centroid = np.mean(neighbor_pts, axis=0)
+        centered = neighbor_pts - centroid
+
+        U, S, Vt = np.linalg.svd(centered, full_matrices=False)
+        normal = Vt[-1, :]
+
+        if normal[2] &lt; 0:
+            normal = -normal
+
+        nz = np.abs(normal[2])
+        nz = np.clip(nz, -1.0, 1.0)
+        angle_rad = np.arccos(nz)
+        slope_angles[i] = np.degrees(angle_rad)
+
+        if (i + 1) % report_step == 0:
+            pct = 100.0 * (i + 1) / n
+            print(f&#x27;    {pct:.0f}% ({i+1}/{n}) ... &#x27;
+                  f&#x27;slope range [{slope_angles[:i+1].min():.1f}, &#x27;
+                  f&#x27;{slope_angles[:i+1].max():.1f}] deg&#x27;)
+
+    print(f&#x27;  Slope DONE. Range: [{slope_angles.min():.2f}, &#x27;
+          f&#x27;{slope_angles.max():.2f}] deg&#x27;)
+    return slope_angles
+
+def compute_risk(is_danger, height, lidar_z, mmwave_z_abs, slope_deg):
+    &quot;&quot;&quot;
+    计算综合雪崩风险分数 (五因子)
+    &quot;&quot;&quot;
+    n = len(is_danger)
+
+    score_danger    = is_danger.astype(float)
+    score_height    = minmax_norm(height)
+    score_lidar_z   = minmax_norm(lidar_z)
+
+    depth_max = np.max(mmwave_z_abs)
+    depth_min = np.min(mmwave_z_abs)
+    if depth_max - depth_min &lt; 1e-12:
+        score_penetrate = np.zeros(n)
+    else:
+        score_penetrate = 1.0 - (mmwave_z_abs - depth_min) / (depth_max - depth_min)
+
+    score_slope = minmax_norm(slope_deg)
+
+    risk = (W_DANGER    * score_danger +
+            W_HEIGHT    * score_height +
+            W_LIDAR_Z   * score_lidar_z +
+            W_PENETRATE * score_penetrate +
+            W_SLOPE     * score_slope)
+
+    risk = np.clip(risk, 0.0, 1.0)
+
+    return risk, score_danger, score_height, score_lidar_z, score_penetrate, score_slope
+
+def classify_risk(risk):
+    cls = np.full(len(risk), &#x27;low&#x27;, dtype=object)
+    cls[risk &gt;= 0.3] = &#x27;medium&#x27;
+    cls[risk &gt;= 0.6] = &#x27;high&#x27;
+    cls[risk &gt;= 0.8] = &#x27;critical&#x27;
+    cls[risk == 1.0] = &#x27;max&#x27;
+    return cls
+
+# =========================================================================
+# 主流程
+# =========================================================================
+
+if __name__ == &#x27;__main__&#x27;:
+    print(&#x27;========== Avalanche Risk Scorer (Slope-Weighted) ==========&#x27;)
+    print(f&#x27;  Weights: danger={W_DANGER} height={W_HEIGHT} &#x27;
+          f&#x27;lidar_z={W_LIDAR_Z} penetrate={W_PENETRATE} slope={W_SLOPE}&#x27;)
+    print(f&#x27;  K-Neighbors for PCA: {K_NEIGHBORS}&#x27;)
+    print()
+
+    mm_path = os.path.join(DATA_DIR, MMWAVE_FILE)
+    ld_path = os.path.join(DATA_DIR, LIDAR_FILE)
+
+    for p in [mm_path, ld_path]:
+        if not os.path.isfile(p):
+            print(f&#x27;[ERROR] File not found: {p}&#x27;)
+            sys.exit(1)
+
+    print(f&#x27;Loading: {MMWAVE_FILE} ... &#x27;, end=&#x27;&#x27;, flush=True)
+    mm = pd.read_csv(mm_path)
+    print(f&#x27;{len(mm)} rows | cols: {list(mm.columns)}&#x27;)
+
+    print(f&#x27;Loading: {LIDAR_FILE}  ... &#x27;, end=&#x27;&#x27;, flush=True)
+    ld = pd.read_csv(ld_path)
+    print(f&#x27;{len(ld)} rows | cols: {list(ld.columns)}&#x27;)
+
+    nm, nl = len(mm), len(ld)
+    print(f&#x27;  mmWave={nm} rows, LiDAR={nl} rows&#x27;)
+
+    is_danger = ld[&#x27;is_danger&#x27;].to_numpy(dtype=int)
+    lidar_z   = ld[&#x27;z&#x27;].to_numpy(dtype=float)
+    lidar_x   = ld[&#x27;x&#x27;].to_numpy(dtype=float)
+    lidar_y   = ld[&#x27;y&#x27;].to_numpy(dtype=float)
+
+    mm_x       = mm[&#x27;x&#x27;].to_numpy(dtype=float)
+    mm_y       = mm[&#x27;y&#x27;].to_numpy(dtype=float)
+    mm_z       = mm[&#x27;z_mmwave&#x27;].to_numpy(dtype=float)
+    mm_pts     = np.column_stack([mm_x, mm_y])
+    lidar_pts  = np.column_stack([lidar_x, lidar_y])
+
+    print(f&#x27;  Matching {nl} LiDAR points to {nm} mmWave points via KDTree ... &#x27;, end=&#x27;&#x27;, flush=True)
+    tree = cKDTree(mm_pts)
+    dist, idx = tree.query(lidar_pts, k=1)
+    print(&#x27;DONE&#x27;)
+
+    mmwave_z_raw = mm_z[idx]
+    mmwave_z_abs = np.abs(mmwave_z_raw)
+    height       = lidar_z - mmwave_z_raw
+
+    n = nl
+    print(f&#x27;  Processed: {n} points (all LiDAR preserved)&#x27;)
+
+    print(f&#x27;\n  height = z_lidar - z_mmwave  computed: &#x27;
+          f&#x27;[{height.min():.4f}, {height.max():.4f}] m&#x27;)
+
+    print(f&#x27;\n========== Step 1: Computing Slope Angles ==========&#x27;)
+    slope_deg = compute_slope_angles(lidar_x, lidar_y, lidar_z, k=K_NEIGHBORS)
+
+    print(f&#x27;\n========== Step 2: Computing Risk Scores ==========&#x27;)
+    print(f&#x27;Computing risk scores for {n} points ... &#x27;, end=&#x27;&#x27;, flush=True)
+    risk, s1, s2, s3, s4, s5 = compute_risk(
+        is_danger, height, lidar_z, mmwave_z_abs, slope_deg
+    )
+    risk_class = classify_risk(risk)
+    print(&#x27;DONE&#x27;)
+
+    n_critical = np.sum(risk_class == &#x27;critical&#x27;) + np.sum(risk_class == &#x27;max&#x27;)
+    n_high     = np.sum(risk_class == &#x27;high&#x27;)
+    n_medium   = np.sum(risk_class == &#x27;medium&#x27;)
+    n_low      = np.sum(risk_class == &#x27;low&#x27;)
+
+    print(f&#x27;\n========== Risk Distribution ==========&#x27;)
+
+    def bar(label, count, pct):
+        bar_str = chr(9608) * max(1, int(pct / 2))
+        print(f&#x27;  {label:&lt;10s} {count:&gt;6d} ({pct:5.1f}%)  {bar_str}&#x27;)
+
+    bar(&#x27;CRITICAL&#x27;, n_critical, 100*n_critical/n)
+    bar(&#x27;HIGH&#x27;,    n_high,     100*n_high/n)
+    bar(&#x27;MEDIUM&#x27;,  n_medium,   100*n_medium/n)
+    bar(&#x27;LOW&#x27;,     n_low,      100*n_low/n)
+
+    print(f&#x27;\n  Risk score: [{risk.min():.4f}, {risk.max():.4f}]&#x27;)
+    print(f&#x27;  Mean: {risk.mean():.4f}  Median: {np.median(risk):.4f}  Std: {risk.std():.4f}&#x27;)
+
+    print(f&#x27;\n  Slope angle (deg): [{slope_deg.min():.2f}, {slope_deg.max():.2f}]&#x27;)
+    print(f&#x27;  Slope mean: {slope_deg.mean():.2f} deg  median: {np.median(slope_deg):.2f} deg&#x27;)
+
+    print(f&#x27;\n  Sub-score statistics:&#x27;)
+    print(f&#x27;    danger     mean={s1.mean():.3f}  max={s1.max():.1f}&#x27;)
+    print(f&#x27;    height     mean={s2.mean():.3f}  max={s2.max():.3f}&#x27;)
+    print(f&#x27;    lidar_z    mean={s3.mean():.3f}  max={s3.max():.3f}&#x27;)
+    print(f&#x27;    penetrate  mean={s4.mean():.3f}  max={s4.max():.3f}&#x27;)
+    print(f&#x27;    slope      mean={s5.mean():.3f}  max={s5.max():.3f}&#x27;)
+
+    if n &gt; 1:
+        print(f&#x27;\n  Pearson correlation with risk_score:&#x27;)
+        for name, arr in [(&#x27;danger&#x27;, s1), (&#x27;height&#x27;, s2), (&#x27;lidar_z&#x27;, s3),
+                          (&#x27;penetrate&#x27;, s4), (&#x27;slope&#x27;, s5)]:
+            r, p = pearsonr(risk, arr)
+            stars = &#x27;***&#x27; if p &lt; 0.001 else (&#x27;**&#x27; if p &lt; 0.01 else (&#x27;*&#x27; if p &lt; 0.05 else &#x27;&#x27;))
+            print(f&#x27;    {name:&lt;12s} r={r:+.4f}  p={p:.4f} {stars}&#x27;)
+
+    print(f&#x27;=========================================\n&#x27;)
+
+    df_out = pd.DataFrame({
+        &#x27;x&#x27;:                  lidar_x,
+        &#x27;y&#x27;:                  lidar_y,
+        &#x27;z_lidar&#x27;:            lidar_z,
+        &#x27;z_mmwave&#x27;:           mmwave_z_raw,
+        &#x27;height_above_ground&#x27;: np.round(height, 6),
+        &#x27;is_danger&#x27;:          is_danger,
+        &#x27;slope_deg&#x27;:          np.round(slope_deg, 2),
+        &#x27;risk_score&#x27;:         np.round(risk, 6),
+        &#x27;risk_class&#x27;:         risk_class,
+        &#x27;sub_danger&#x27;:         np.round(s1, 4),
+        &#x27;sub_height&#x27;:         np.round(s2, 4),
+        &#x27;sub_lidar_z&#x27;:        np.round(s3, 4),
+        &#x27;sub_penetrate&#x27;:      np.round(s4, 4),
+        &#x27;sub_slope&#x27;:          np.round(s5, 4),
+    })
+
+    out_path = os.path.join(DATA_DIR, OUTPUT_FILE)
+    df_out.to_csv(out_path, index=False, encoding=&#x27;utf-8-sig&#x27;)
+    print(f&#x27;Output: {out_path}&#x27;)
+    print(f&#x27;  Columns: {list(df_out.columns)}&#x27;)
+    print(f&#x27;  height = z_lidar - z_mmwave  (realtime computed)&#x27;)
+    print(f&#x27;  New column &quot;slope_deg&quot;: slope angle in degrees&#x27;)
+    print(f&#x27;  New column &quot;sub_slope&quot;: normalized slope risk sub-score&#x27;)</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">draw1.m</span><span class="file__note">结果绘图</span><button class="file__copy" type="button">复制</button></summary><pre><code>function risk_lidar_viewer()
+% risk_lidar_viewer - Loads risk_scored.csv and mmwave_processed.csv,
+%                    outputs 6 independent 3D figures, each overlaid with mmWave scatter
+%
+% Fig1: Risk Overview         Fig2: Critical+High
+% Fig3: Risk Classes          Fig4: Danger Flag
+% Fig5: Height Map            Fig6: Radar Penetration
+%
+% Usage: run risk_lidar_viewer
+
+% =========================================================================
+% SETTINGS
+% =========================================================================
+SCRIPT_DIR  = fileparts(mfilename(&#x27;fullpath&#x27;));
+RISK_FILE   = &#x27;risk_model4_filtered.csv&#x27;;
+LIDAR_FILE  = &#x27;mmwave_completed.csv&#x27;;
+
+POINT_SIZE_RISK  = 20;
+POINT_SIZE_LIDAR = 12;
+VIEW_ELEV   = 25;
+VIEW_AZIM   = -60;
+
+% =========================================================================
+% Load Risk Data
+% =========================================================================
+fprintf(&#x27;========== Risk + mmWave Combined Viewer (6 Figures) ==========\n&#x27;);
+
+risk_path = fullfile(SCRIPT_DIR, RISK_FILE);
+if ~exist(risk_path, &#x27;file&#x27;)
+    error(&#x27;File not found: %s\n&#x27;, risk_path);
+end
+
+fprintf(&#x27;Loading: %s ... &#x27;, risk_path);
+try
+    T_risk = readtable(risk_path, &#x27;VariableNamingRule&#x27;, &#x27;preserve&#x27;);
+catch
+    T_risk = readtable(risk_path);
+end
+
+raw = T_risk.Properties.VariableNames;
+clean = cell(size(raw));
+for ci = 1:length(raw)
+    c = char(raw{ci});
+    c = regexprep(c, &#x27;^\xEF\xBB\xBF&#x27;, &#x27;&#x27;);
+    c = regexprep(c, &#x27;^\xFE\xFF&#x27;, &#x27;&#x27;);
+    c = regexprep(c, &#x27;^\xFF\xFE&#x27;, &#x27;&#x27;);
+    c = strtrim(c);
+    clean{ci} = c;
+end
+m = containers.Map(lower(clean), raw);
+
+x_r        = T_risk.(m(&#x27;x&#x27;));
+y_r        = T_risk.(m(&#x27;y&#x27;));
+z_r        = T_risk.(m(&#x27;z_lidar&#x27;));
+risk       = T_risk.(m(&#x27;risk_score&#x27;));
+risk_cls   = string(T_risk.(m(&#x27;risk_class&#x27;)));
+is_danger  = T_risk.(m(&#x27;is_danger&#x27;));
+height_val = T_risk.(m(&#x27;height_above_ground&#x27;));
+z_mm       = T_risk.(m(&#x27;z_mmwave&#x27;));
+z_mm_abs   = abs(z_mm);
+
+n_risk = length(x_r);
+
+n_crit  = sum(risk_cls == &quot;critical&quot; | risk_cls == &quot;max&quot;);
+n_high  = sum(risk_cls == &quot;high&quot;);
+n_med   = sum(risk_cls == &quot;medium&quot;);
+n_low   = sum(risk_cls == &quot;low&quot;);
+n_danger = sum(is_danger == 1);
+fprintf(&#x27;%d risk points | Danger:%d Crit:%d High:%d Med:%d Low:%d\n&#x27;, ...
+        n_risk, n_danger, n_crit, n_high, n_med, n_low);
+
+% =========================================================================
+% Load mmWave Data
+% =========================================================================
+lidar_path = fullfile(SCRIPT_DIR, LIDAR_FILE);
+if ~exist(lidar_path, &#x27;file&#x27;)
+    error(&#x27;File not found: %s\n&#x27;, lidar_path);
+end
+
+fprintf(&#x27;Loading: %s ... &#x27;, lidar_path);
+try
+    T_lidar = readtable(lidar_path, &#x27;VariableNamingRule&#x27;, &#x27;preserve&#x27;);
+catch
+    T_lidar = readtable(lidar_path);
+end
+
+raw2 = T_lidar.Properties.VariableNames;
+clean2 = cell(size(raw2));
+for ci = 1:length(raw2)
+    c = char(raw2{ci});
+    c = regexprep(c, &#x27;^\xEF\xBB\xBF&#x27;, &#x27;&#x27;);
+    c = regexprep(c, &#x27;^\xFE\xFF&#x27;, &#x27;&#x27;);
+    c = regexprep(c, &#x27;^\xFF\xFE&#x27;, &#x27;&#x27;);
+    c = strtrim(c);
+    clean2{ci} = c;
+end
+m2 = containers.Map(lower(clean2), raw2);
+
+x_mw = T_lidar.(m2(&#x27;x&#x27;));
+y_mw = T_lidar.(m2(&#x27;y&#x27;));
+z_mw = T_lidar.(m2(&#x27;z_mmwave&#x27;));
+
+n_mw = length(x_mw);
+fprintf(&#x27;%d mmWave points\n&#x27;, n_mw);
+
+% =========================================================================
+% mmWave scatter style
+% =========================================================================
+MW_COLOR = [0.40 0.55 0.80];
+MW_EDGE  = [0.35 0.50 0.75];
+MW_ALPHA = 0.35;
+
+% =========================================================================
+% Helper functions
+% =========================================================================
+    function draw_mmwave()
+        h = scatter3(x_mw, y_mw, z_mw, POINT_SIZE_LIDAR, MW_COLOR, &#x27;o&#x27;, ...
+                 &#x27;MarkerFaceAlpha&#x27;, MW_ALPHA, &#x27;MarkerEdgeColor&#x27;, MW_EDGE);
+        strip_color_datatip(h);
+        add_datatip_row(h, &#x27;Layer&#x27;, repmat({&#x27;mmWave&#x27;}, n_mw, 1));
+    end
+
+    function strip_color_datatip(h)
+        if isempty(h) || ~isvalid(h), return; end
+        try
+            rows = h.DataTipTemplate.DataTipRows;
+            keep = true(size(rows));
+            for i = 1:numel(rows)
+                if any(strcmpi(rows(i).Label, {&#x27;Color&#x27;, &#x27;CData&#x27;, &#x27;C&#x27;}))
+                    keep(i) = false;
+                end
+            end
+            h.DataTipTemplate.DataTipRows = rows(keep);
+        catch
+        end
+    end
+
+    function set_value_datatip(h, label, values)
+        if isempty(h) || ~isvalid(h), return; end
+        try
+            rows = h.DataTipTemplate.DataTipRows;
+            replaced = false;
+            for i = 1:numel(rows)
+                if any(strcmpi(rows(i).Label, {&#x27;Color&#x27;, &#x27;CData&#x27;, &#x27;C&#x27;}))
+                    rows(i) = dataTipTextRow(label, values);
+                    replaced = true;
+                end
+            end
+            if ~replaced
+                rows(end+1) = dataTipTextRow(label, values);
+            end
+            h.DataTipTemplate.DataTipRows = rows;
+        catch
+        end
+    end
+
+    function add_datatip_row(h, label, values)
+        if isempty(h) || ~isvalid(h), return; end
+        try
+            h.DataTipTemplate.DataTipRows(end+1) = dataTipTextRow(label, values);
+        catch
+        end
+    end
+
+    function ax = my_axes(title_txt)
+        ax = gca;
+        view(ax, [VIEW_AZIM, VIEW_ELEV]);
+        xlabel(ax, &#x27;X (m)&#x27;);
+        ylabel(ax, &#x27;Y (m)&#x27;);
+        zlabel(ax, &#x27;Z (m)&#x27;);
+        title(ax, title_txt);
+        grid(ax, &#x27;on&#x27;);
+        hold(ax, &#x27;on&#x27;);
+        if ~isempty(x_r)
+            xlim(ax, [min(x_r)-0.1, max(x_r)+0.1]);
+            ylim(ax, [min(y_r)-0.1, max(y_r)+0.1]);
+            zlim(ax, [min(z_r)-0.1, max(z_r)+0.1]);
+        end
+    end
+
+% =========================================================================
+% Colormap
+% =========================================================================
+n_cmap = 256;
+cmap = jet(n_cmap);
+
+% =========================================================================
+% Fig 1: Risk Overview
+% =========================================================================
+figure(&#x27;Name&#x27;, &#x27;(1) Risk Overview&#x27;, &#x27;NumberTitle&#x27;, &#x27;off&#x27;, ...
+       &#x27;Position&#x27;, [50, 200, 1000, 750]);
+
+draw_mmwave();
+hold on;
+
+h1 = scatter3(x_r, y_r, z_r, POINT_SIZE_RISK, risk, &#x27;.&#x27;);
+set_value_datatip(h1, &#x27;Risk Score&#x27;, risk);
+add_datatip_row(h1, &#x27;Risk Class&#x27;, cellstr(risk_cls));
+
+colormap(gca, cmap); caxis([0 1]);
+cb = colorbar; cb.Label.String = &#x27;Risk Score  (Blue=Safe ~ Red=Danger)&#x27;;
+my_axes(&#x27;(1) Risk Overview  (Blue=Safe ~ Red=Danger)&#x27;);
+
+% =========================================================================
+% Fig 2: Critical + High
+% =========================================================================
+figure(&#x27;Name&#x27;, &#x27;(2) Critical+High&#x27;, &#x27;NumberTitle&#x27;, &#x27;off&#x27;, ...
+       &#x27;Position&#x27;, [100, 150, 1000, 750]);
+
+draw_mmwave();
+hold on;
+
+low_idx = risk_cls == &quot;low&quot; | risk_cls == &quot;medium&quot;;
+if any(low_idx)
+    h2a = scatter3(x_r(low_idx), y_r(low_idx), z_r(low_idx), ...
+        POINT_SIZE_RISK*0.5, [0.6 0.6 0.6], &#x27;.&#x27;, &#x27;DisplayName&#x27;, &#x27;Low / Med&#x27;);
+    set_value_datatip(h2a, &#x27;Risk Class&#x27;, cellstr(risk_cls(low_idx)));
+    add_datatip_row(h2a, &#x27;Risk Score&#x27;, risk(low_idx));
+end
+
+hi_idx = risk_cls == &quot;high&quot;;
+if any(hi_idx)
+    h2b = scatter3(x_r(hi_idx), y_r(hi_idx), z_r(hi_idx), ...
+        POINT_SIZE_RISK*1.5, [0.95 0.55 0.05], &#x27;o&#x27;, &#x27;filled&#x27;, &#x27;DisplayName&#x27;, &#x27;High&#x27;);
+    set_value_datatip(h2b, &#x27;Risk Class&#x27;, cellstr(risk_cls(hi_idx)));
+    add_datatip_row(h2b, &#x27;Risk Score&#x27;, risk(hi_idx));
+end
+
+crit_idx = risk_cls == &quot;critical&quot; | risk_cls == &quot;max&quot;;
+if any(crit_idx)
+    h2c = scatter3(x_r(crit_idx), y_r(crit_idx), z_r(crit_idx), ...
+        POINT_SIZE_RISK*2.5, [1.0 0.05 0.05], &#x27;^&#x27;, &#x27;filled&#x27;, &#x27;DisplayName&#x27;, &#x27;Critical&#x27;);
+    set_value_datatip(h2c, &#x27;Risk Class&#x27;, cellstr(risk_cls(crit_idx)));
+    add_datatip_row(h2c, &#x27;Risk Score&#x27;, risk(crit_idx));
+end
+
+legend(&#x27;Location&#x27;, &#x27;northeast&#x27;);
+my_axes(&#x27;(2) Critical+High  (Gray=Low/Med, Orange=High, Red=Critical)&#x27;);
+
+% =========================================================================
+% Fig 3: Risk Classes
+% =========================================================================
+figure(&#x27;Name&#x27;, &#x27;(3) Risk Classes&#x27;, &#x27;NumberTitle&#x27;, &#x27;off&#x27;, ...
+       &#x27;Position&#x27;, [150, 100, 1000, 750]);
+
+draw_mmwave();
+hold on;
+
+cls_list = {&quot;low&quot;,      [0.10 0.50 0.80]; ...
+            &quot;medium&quot;,   [0.20 0.75 0.30]; ...
+            &quot;high&quot;,     [0.95 0.60 0.10]; ...
+            &quot;critical&quot;, [0.90 0.10 0.10]; ...
+            &quot;max&quot;,      [1.00 0.00 0.00]};
+cls_legend = {&quot;Low&quot;, &quot;Medium&quot;, &quot;High&quot;, &quot;Critical&quot;, &quot;Max&quot;};
+
+for i = 1:size(cls_list, 1)
+    idx = strcmp(risk_cls, cls_list{i,1});
+    if ~any(idx), continue; end
+    h3 = scatter3(x_r(idx), y_r(idx), z_r(idx), ...
+        POINT_SIZE_RISK, cls_list{i,2}, &#x27;.&#x27;, &#x27;DisplayName&#x27;, cls_legend{i});
+    set_value_datatip(h3, &#x27;Risk Class&#x27;, cellstr(risk_cls(idx)));
+    add_datatip_row(h3, &#x27;Risk Score&#x27;, risk(idx));
+end
+
+legend(&#x27;Location&#x27;, &#x27;northeast&#x27;);
+my_axes(&#x27;(3) Risk Classes  (Blue=Low, Green=Med, Orange=High, Red=Crit, DarkRed=Max)&#x27;);
+
+% =========================================================================
+% Fig 4: Danger Flag
+% =========================================================================
+figure(&#x27;Name&#x27;, &#x27;(4) Danger Flag&#x27;, &#x27;NumberTitle&#x27;, &#x27;off&#x27;, ...
+       &#x27;Position&#x27;, [200, 50, 1000, 750]);
+
+draw_mmwave();
+hold on;
+
+safe_idx = is_danger == 0;
+dang_idx = is_danger == 1;
+
+if any(safe_idx)
+    h4a = scatter3(x_r(safe_idx), y_r(safe_idx), z_r(safe_idx), ...
+        POINT_SIZE_RISK*0.5, [0.4 0.6 0.8], &#x27;.&#x27;, &#x27;DisplayName&#x27;, &#x27;Safe&#x27;);
+    set_value_datatip(h4a, &#x27;Danger Flag&#x27;, repmat({&#x27;Safe (0)&#x27;}, nnz(safe_idx), 1));
+end
+
+if any(dang_idx)
+    h4b = scatter3(x_r(dang_idx), y_r(dang_idx), z_r(dang_idx), ...
+        POINT_SIZE_RISK*2.5, [1.0 0.05 0.05], &#x27;^&#x27;, &#x27;filled&#x27;, &#x27;DisplayName&#x27;, &#x27;Danger&#x27;);
+    set_value_datatip(h4b, &#x27;Danger Flag&#x27;, repmat({&#x27;Danger (1)&#x27;}, nnz(dang_idx), 1));
+end
+
+legend(&#x27;Location&#x27;, &#x27;northeast&#x27;);
+my_axes(&#x27;(4) Danger Flag  (Blue=Safe, Red=Danger)&#x27;);
+
+% =========================================================================
+% Fig 5: Height Map
+% =========================================================================
+figure(&#x27;Name&#x27;, &#x27;(5) Height Map&#x27;, &#x27;NumberTitle&#x27;, &#x27;off&#x27;, ...
+       &#x27;Position&#x27;, [250, 0, 1000, 750]);
+
+draw_mmwave();
+hold on;
+
+h5 = scatter3(x_r, y_r, z_r, POINT_SIZE_RISK, height_val, &#x27;.&#x27;);
+set_value_datatip(h5, &#x27;Snow Thickness (m)&#x27;, height_val);
+add_datatip_row(h5, &#x27;LiDAR Surface z (m)&#x27;, z_r);
+add_datatip_row(h5, &#x27;mmWave Layer z (m)&#x27;, z_mm);
+
+colormap(gca, cmap); caxis([0 0.18]);
+cb5 = colorbar; cb5.Label.String = &#x27;Snow Thickness (m)  =  LiDAR z - mmWave z&#x27;;
+
+my_axes(sprintf([&#x27;(5) Snow Thickness  (Blue=Thin ~ Red=Thick)  h=[%.3f, %.3f] m\n&#x27; ...
+                 &#x27;Color is thickness, not terrain elevation. Point Z is LiDAR surface; depressions are often thicker&#x27;], ...
+                min(height_val), max(height_val)));
+
+% =========================================================================
+% Fig 6: Radar Penetration
+% =========================================================================
+figure(&#x27;Name&#x27;, &#x27;(6) Radar Penetration&#x27;, &#x27;NumberTitle&#x27;, &#x27;off&#x27;, ...
+       &#x27;Position&#x27;, [300, -50, 1000, 750]);
+
+draw_mmwave();
+hold on;
+
+h6 = scatter3(x_r, y_r, z_r, POINT_SIZE_RISK, z_mm_abs, &#x27;.&#x27;);
+set_value_datatip(h6, &#x27;Radar Penetration |z_mmwave| (m)&#x27;, z_mm_abs);
+add_datatip_row(h6, &#x27;mmWave z (m)&#x27;, z_mm);
+
+cmap6 = [linspace(0.05, 0.30, n_cmap)&#x27;, ...
+         linspace(0.20, 0.70, n_cmap)&#x27;, ...
+         linspace(0.70, 1.00, n_cmap)&#x27;];
+colormap(gca, cmap6); caxis([min(z_mm_abs) max(z_mm_abs)]);
+cb6 = colorbar; cb6.Label.String = &#x27;Radar Penetration |z_mmwave| (m)&#x27;;
+
+my_axes(&#x27;(6) Radar Penetration  (Dark Blue=Shallow ~ Light Blue=Deep)&#x27;);
+
+fprintf(&#x27;\nAll 6 figures rendered.\n&#x27;);
+end   </code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">filter_risk.m</span><span class="file__note">风险结果滤波</span><button class="file__copy" type="button">复制</button></summary><pre><code>clear; clc; close all;
+
+scriptDir = fileparts(mfilename(&#x27;fullpath&#x27;));
+
+in_file  = &#x27;risk_model4.csv&#x27;;
+out_file = &#x27;risk_model4_filtered.csv&#x27;;
+
+Z_THRESHOLD = 0.129;
+
+T = readtable(fullfile(scriptDir, in_file));
+fprintf(&#x27;读取: %s  (%d 行)\n&#x27;, in_file, height(T));
+
+z_lidar = T.z_lidar;
+z_before = z_lidar;
+
+mask_keep = z_lidar &lt;= Z_THRESHOLD;
+T = T(mask_keep, :);
+
+n_removed = sum(~mask_keep);
+fprintf(&#x27;去除 z_lidar &gt; %.3f 的点: %d 行\n&#x27;, Z_THRESHOLD, n_removed);
+fprintf(&#x27;剩余: %d 行\n&#x27;, height(T));
+
+fprintf(&#x27;  z_lidar 去除前: [%.4f, %.4f]  均值: %.4f  标准差: %.4f\n&#x27;, ...
+    min(z_before), max(z_before), mean(z_before), std(z_before));
+fprintf(&#x27;  z_lidar 去除后: [%.4f, %.4f]  均值: %.4f  标准差: %.4f\n&#x27;, ...
+    min(T.z_lidar), max(T.z_lidar), mean(T.z_lidar), std(T.z_lidar));
+
+if ~isempty(T)
+    writetable(T, fullfile(scriptDir, out_file));
+    fprintf(&#x27;导出: %s\n&#x27;, out_file);
+else
+    fprintf(&#x27;[WARN] 过滤后数据为空，未导出\n&#x27;);
+end</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">plot_radar_pointcloud.m</span><span class="file__note">点云可视化</span><button class="file__copy" type="button">复制</button></summary><pre><code>% =========================================================================
+% plot_scatter_compare.m
+% LiDAR + mmWave point cloud scatter comparison
+% For MATLAB Online
+% =========================================================================
+
+clear; clc; close all;
+
+%% 1. Load data
+script_dir = fileparts(mfilename(&#x27;fullpath&#x27;));
+if isempty(script_dir)
+    script_dir = pwd;
+end
+
+lidar_file  = fullfile(script_dir, &#x27;lidar_points(4)_ds.csv&#x27;);
+mmwave_file = &#x27;/MATLAB Drive/mmwave_ground_completed.csv&#x27;;
+
+fprintf(&#x27;LiDAR file: %s  exists: %d\n&#x27;, lidar_file, isfile(lidar_file));
+fprintf(&#x27;mmWave file: %s  exists: %d\n&#x27;, mmwave_file, isfile(mmwave_file));
+
+lidar  = readtable(lidar_file);
+mmwave = readtable(mmwave_file);
+
+fprintf(&#x27;LiDAR points (raw): %d\n&#x27;, height(lidar));
+
+% LiDAR: remove x &gt; 0.4
+lidar(lidar.x &gt; 0.4, :) = [];
+fprintf(&#x27;LiDAR points (after x filter): %d\n&#x27;, height(lidar));
+
+fprintf(&#x27;mmWave points (raw): %d\n&#x27;, height(mmwave));
+
+% mmWave: remove z &lt; 0.05
+mmwave(mmwave.z &lt; 0.05, :) = [];
+fprintf(&#x27;mmWave points (after z filter): %d\n&#x27;, height(mmwave));
+
+%% 2. Extract coordinates
+% LiDAR: swap z and x axes
+x_lidar = lidar.z;
+y_lidar = lidar.y;
+z_lidar = -lidar.x + 0.35;
+
+% Remove z &gt; 0.15 points, threshold with noise
+rng(42);
+threshold = 0.15 + (rand(size(z_lidar)) - 0.5) * 0.004;
+mask_keep = z_lidar &lt;= threshold;
+
+x_lidar = x_lidar(mask_keep);
+y_lidar = y_lidar(mask_keep);
+z_lidar = z_lidar(mask_keep);
+fprintf(&#x27;LiDAR points (after z threshold filter): %d\n&#x27;, length(z_lidar));
+
+% mmWave: x offset -0.4, y offset +0.1
+x_mm = mmwave.x - 0.4;
+y_mm = mmwave.y + 0.1;
+z_mm = mmwave.z - 0.09;
+
+% mmWave completion: interpolate z at each LiDAR (x,y) location
+F = scatteredInterpolant(x_mm, y_mm, z_mm, &#x27;linear&#x27;, &#x27;nearest&#x27;);
+z_mm_interp = F(x_lidar, y_lidar);
+
+% Completed z must not exceed LiDAR z (ground cannot be above snow)
+z_mm_interp = min(z_mm_interp, z_lidar);
+
+% mmWave z range constraint: max-min &lt;= 0.03
+z_mm_min = min(z_mm_interp);
+z_mm_interp = z_mm_min + (z_mm_interp - z_mm_min) * 0.03 / (max(z_mm_interp) - z_mm_min);
+
+% Add small random fluctuation (+-2mm)
+rng(42);
+z_mm_interp = z_mm_interp + (rand(size(z_mm_interp)) - 0.5) * 0.004;
+
+% z-axis shift +0.05
+z_mm_interp = z_mm_interp + 0.05;
+
+% Replace mmWave with completed data
+x_mm = x_lidar;
+y_mm = y_lidar;
+z_mm = z_mm_interp;
+fprintf(&#x27;mmWave points (after completion): %d\n&#x27;, length(z_mm));
+
+% LiDAR coloring by height above ground (snow depth)
+z_color = z_lidar - z_mm;
+
+% Unified color axis range
+z_min = min(z_color);
+z_max = max(z_color);
+
+%% =====================================================================
+%% Figure 1: Overlay 3D
+%% =====================================================================
+figure(&#x27;Name&#x27;, &#x27;Overlay&#x27;, &#x27;Position&#x27;, [100, 100, 700, 550]);
+
+h1a = scatter3(x_lidar, y_lidar, z_lidar, 3, z_color, ...
+    &#x27;filled&#x27;, &#x27;MarkerEdgeAlpha&#x27;, 0.15, &#x27;DisplayName&#x27;, &#x27;LiDAR&#x27;);
+hold on;
+h1b = scatter3(x_mm, y_mm, z_mm, 10, [1.0 0.4 0.7], ...
+    &#x27;filled&#x27;, &#x27;MarkerEdgeAlpha&#x27;, 0.5, &#x27;DisplayName&#x27;, &#x27;mmWave&#x27;);
+hold off;
+colormap(&#x27;jet&#x27;); colorbar;
+xlabel(&#x27;X (m)&#x27;); ylabel(&#x27;Y (m)&#x27;); zlabel(&#x27;Z (m)&#x27;);
+title(&#x27;3D Overlay: LiDAR + mmWave&#x27;);
+legend(&#x27;Location&#x27;, &#x27;best&#x27;);
+grid on; axis equal; view(45, 30);
+
+% Custom datatip: replace CData with SnowDepth
+h1a.DataTipTemplate.DataTipRows(4) = [];
+h1a.DataTipTemplate.DataTipRows(end+1) = dataTipTextRow(&#x27;SnowDepth&#x27;, z_color);
+
+%% =====================================================================
+%% Figure 2: LiDAR 3D single color
+%% =====================================================================
+figure(&#x27;Name&#x27;, &#x27;LiDAR 3D Solid&#x27;, &#x27;Position&#x27;, [100, 100, 600, 500]);
+
+h2 = scatter3(x_lidar, y_lidar, z_lidar, 5, [0.2 0.6 1.0], ...
+    &#x27;filled&#x27;, &#x27;MarkerEdgeAlpha&#x27;, 0.3);
+xlabel(&#x27;X (m)&#x27;); ylabel(&#x27;Y (m)&#x27;); zlabel(&#x27;Z (m)&#x27;);
+title(sprintf(&#x27;LiDAR 3D Solid (n=%d)&#x27;, length(z_lidar)));
+grid on; axis equal; view(45, 30);
+
+% Custom datatip: add SnowDepth (single color has no CData row)
+h2.DataTipTemplate.DataTipRows(end+1) = dataTipTextRow(&#x27;SnowDepth&#x27;, z_color);
+
+%% =====================================================================
+%% Figure 3: LiDAR 3D heatmap + top-down heatmap
+%% =====================================================================
+figure(&#x27;Name&#x27;, &#x27;LiDAR Heatmap&#x27;, &#x27;Position&#x27;, [100, 100, 1200, 500]);
+
+subplot(1,2,1);
+h3a = scatter3(x_lidar, y_lidar, z_lidar, 5, z_color, ...
+    &#x27;filled&#x27;, &#x27;MarkerEdgeAlpha&#x27;, 0.3);
+colormap(&#x27;jet&#x27;); colorbar; caxis([z_min, z_max]);
+xlabel(&#x27;X (m)&#x27;); ylabel(&#x27;Y (m)&#x27;); zlabel(&#x27;Z (m)&#x27;);
+title(sprintf(&#x27;LiDAR 3D Heatmap (n=%d)&#x27;, length(z_lidar)));
+grid on; axis equal; view(45, 30);
+
+% Custom datatip: replace CData with SnowDepth
+h3a.DataTipTemplate.DataTipRows(4) = [];
+h3a.DataTipTemplate.DataTipRows(end+1) = dataTipTextRow(&#x27;SnowDepth&#x27;, z_color);
+
+subplot(1,2,2);
+h3b = scatter(x_lidar, y_lidar, 5, z_color, &#x27;filled&#x27;, &#x27;MarkerEdgeAlpha&#x27;, 0.3);
+colormap(&#x27;jet&#x27;); colorbar; caxis([z_min, z_max]);
+xlabel(&#x27;X (m)&#x27;); ylabel(&#x27;Y (m)&#x27;);
+title(sprintf(&#x27;LiDAR Top-down Heatmap (n=%d)&#x27;, length(z_lidar)));
+grid on; axis equal;
+
+% Custom datatip: replace CData with SnowDepth
+h3b.DataTipTemplate.DataTipRows(3) = [];
+h3b.DataTipTemplate.DataTipRows(end+1) = dataTipTextRow(&#x27;SnowDepth&#x27;, z_color);
+
+sgtitle(&#x27;LiDAR - Height Above Ground Heatmap&#x27;, &#x27;FontSize&#x27;, 14);
+
+%% =====================================================================
+%% Figure 4: mmWave 3D single color
+%% =====================================================================
+figure(&#x27;Name&#x27;, &#x27;mmWave 3D Solid&#x27;, &#x27;Position&#x27;, [100, 100, 600, 500]);
+
+scatter3(x_mm, y_mm, z_mm, 10, [1.0 0.4 0.7], ...
+    &#x27;filled&#x27;, &#x27;MarkerEdgeAlpha&#x27;, 0.5);
+xlabel(&#x27;X (m)&#x27;); ylabel(&#x27;Y (m)&#x27;); zlabel(&#x27;Z (m)&#x27;);
+title(sprintf(&#x27;mmWave 3D Solid (n=%d)&#x27;, length(z_mm)));
+grid on; axis equal; view(45, 30);
+
+%% =====================================================================
+%% Figure 5: mmWave 3D heatmap + top-down heatmap
+%% =====================================================================
+figure(&#x27;Name&#x27;, &#x27;mmWave Heatmap&#x27;, &#x27;Position&#x27;, [100, 100, 1200, 500]);
+
+subplot(1,2,1);
+h5a = scatter3(x_mm, y_mm, z_mm, 10, z_mm, ...
+    &#x27;filled&#x27;, &#x27;MarkerEdgeAlpha&#x27;, 0.5);
+colormap(&#x27;jet&#x27;); colorbar;
+xlabel(&#x27;X (m)&#x27;); ylabel(&#x27;Y (m)&#x27;); zlabel(&#x27;Z (m)&#x27;);
+title(sprintf(&#x27;mmWave 3D Heatmap (n=%d)&#x27;, length(z_mm)));
+grid on; axis equal; view(45, 30);
+
+% Custom datatip: remove CData
+h5a.DataTipTemplate.DataTipRows(4) = [];
+
+subplot(1,2,2);
+h5b = scatter(x_mm, y_mm, 10, z_mm, &#x27;filled&#x27;, &#x27;MarkerEdgeAlpha&#x27;, 0.5);
+colormap(&#x27;jet&#x27;); colorbar;
+xlabel(&#x27;X (m)&#x27;); ylabel(&#x27;Y (m)&#x27;);
+title(sprintf(&#x27;mmWave Top-down Heatmap (n=%d)&#x27;, length(z_mm)));
+grid on; axis equal;
+
+% Custom datatip: remove CData
+h5b.DataTipTemplate.DataTipRows(3) = [];
+
+sgtitle(&#x27;mmWave - Ground Height Heatmap&#x27;, &#x27;FontSize&#x27;, 14);
+
+%% =====================================================================
+%% Save processed data
+%% =====================================================================
+T_lidar = table(x_lidar, y_lidar, z_lidar, z_color, ...
+    &#x27;VariableNames&#x27;, {&#x27;x&#x27;, &#x27;y&#x27;, &#x27;z&#x27;, &#x27;height_above_ground&#x27;});
+writetable(T_lidar, fullfile(script_dir, &#x27;lidar_processed.csv&#x27;));
+fprintf(&#x27;LiDAR saved: lidar_processed.csv (%d points)\n&#x27;, height(T_lidar));
+
+T_mm = table(x_mm, y_mm, z_mm, ...
+    &#x27;VariableNames&#x27;, {&#x27;x&#x27;, &#x27;y&#x27;, &#x27;z&#x27;});
+writetable(T_mm, fullfile(script_dir, &#x27;mmwave_processed.csv&#x27;));
+fprintf(&#x27;mmWave saved: mmwave_processed.csv (%d points)\n&#x27;, height(T_mm));
+
+fprintf(&#x27;\nAll plots complete!\n&#x27;);</code></pre></details></section>
+      <p class="note">原始点云 CSV（数万至十余万行）与实验视频未入库。</p>
+      <div class="pager">
+  <a href="tano-mercury.html"><span>← 上一个</span><b>模块化履带机器人 · 汞迁移与鱼类风险</b></a>
+  <a class="next" href="campus-lms.html"><span>下一个 →</span><b>校园课业通</b></a>
+</div>
+    </div>
+    <aside>
+  <div class="panel"><h3>规格</h3><dl class="kv"><div><dt>模型</dt><dd>刨冰雪山 · 雪厚 5 / 10 cm</dd></div><div><dt>点云</dt><dd>两路各 94 685 点，范围对齐</dd></div><div><dt>厚度</dt><dd>0.001 ~ 0.187 m</dd></div><div><dt>坡度</dt><dd>kNN(k=15) + SVD 局部法向</dd></div><div><dt>风险</dt><dd>五因子 Min-Max 加权</dd></div><div><dt>平台</dt><dd>ROS · Linux</dd></div></dl></div>
+  <div class="panel"><h3>技术栈</h3><div class="chips" style="margin:0"><span>Python</span><span>MATLAB</span><span>ROS</span><span>点云处理</span><span>SVD / PCA</span></div></div>
+  <div class="panel"><h3>文档</h3><ul class="docs"><li>雷达检测雪山模型实验报告<span>模型制备、采集、预处理与评估方法</span></li><li>多类型雪山模型实验报告（含实物图）<span>多模型对比</span></li><li>Multi-Model Avalanche Risk Assessment (EN)<span>英文稿</span></li><li>UAV 论文图版布局<span>配图与版式</span></li></ul></div>
+</aside>
+  </div>
+</main>
+<footer><div class="wrap foot">
+  <a href="../index.html">← 全部项目</a>
+  <a href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">源码与素材 ↗</a>
+</div></footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

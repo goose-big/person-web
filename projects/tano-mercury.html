@@ -1,0 +1,2296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模块化履带机器人 · 汞迁移与鱼类风险 · 项目档案</title>
+<meta name="description" content="三块 ESP32-S3 分工的履带车：把水质与土壤探头送到人不好走的岸边，同时用公开数据训练鱼体汞风险模型。">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="">
+<header class="topbar"><div class="wrap topbar__in"><a class="back" href="../index.html">← 全部项目</a>
+<nav class="topnav"><a href="../index.html#works">项目</a><a href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">GitHub</a></nav>
+</div></header>
+<main class="wrap">
+  <div class="phero">
+    <p class="path"><b>15</b> / 数据与算法 / 2026</p>
+    <h1>模块化履带机器人 · 汞迁移与鱼类风险</h1>
+    <p class="en">Modular tracked robot for Hg monitoring</p>
+    <p class="lede">三块 ESP32-S3 分工的履带车：把水质与土壤探头送到人不好走的岸边，同时用公开数据训练鱼体汞风险模型。</p>
+    <div class="chips"><span>履带底盘</span><span>HC-12</span><span>多探头</span><span>XGBoost</span></div>
+    <div class="pcover"><img src="../assets/img/tano-mercury/01.jpg" alt="模块化履带机器人 · 汞迁移与鱼类风险"></div>
+  </div>
+  <div class="pbody">
+    <div>
+      <section class="sec"><h2>概览</h2><p>起点是个很具体的问题：湖边软泥加倒木，穿雨靴下去会陷进去。人不好走的地方，能不能让一台便宜的小车替人把探头送到位。</p><p>汞的路径是清楚的——大气沉降落到树和土上，雨水冲进湖里，微生物把无机汞变成甲基汞，再沿食物链累积，活得久、位置高的鱼体内最多。难的是监测密度：人工采点太稀，软泥坡和涨水岸边不安全，实验室测汞又贵又慢；而便宜探头根本测不了汞，只能测 pH、电导率、溶解氧、浊度。</p><p>所以题目往能做的地方收：做一台能遥控的履带车，把探头送到湖边，记下水与土的数据无线发回；风险评估用 EPA 国家湖泊调查 2022 的公开鱼体汞数据当答案，在电脑上训练随机森林、XGBoost、SVM、MLP 四个模型。车自己采的数据不参与训练，只用来检验模型在现场能不能跑通、差在哪。</p><p>硬件分三块板子，坏一块不影响其它：车体 ESP32-S3 管行走、多路探头与 SD 卡 CSV；遥控器 ESP32 管 HC-12、PS2 摇杆与 TFT 实时显示；机械臂单独一块 ESP32，串口独立控制，坏了能拆。</p><p>主循环的调度是有意的：优先处理舵机指令，探头一步一步读，一次只做一步；哪个探头坏了只记一笔，不让整车停下来——遥控的手感比采样完整更要紧。</p></section>
+      <section class="sec"><h2>关键设计</h2><ul class="plist"><li><span class="idx">01</span><div><h4>三块板子</h4><p>车体 / 遥控 / 机械臂各自独立，故障隔离。</p></div></li><li><span class="idx">02</span><div><h4>四种模型对比</h4><p>RF、XGBoost、SVM、MLP 在同一批公开数据上比准确率，预期树模型更稳但不神。</p></div></li><li><span class="idx">03</span><div><h4>域偏移自评</h4><p>现场数据只做部署验证，明确承认“标准数据训出来的模型搬到现场会差”。</p></div></li><li><span class="idx">04</span><div><h4>不用汞</h4><p>不买标样、不接触鱼，风险与成本都在可控范围。</p></div></li></ul></section>
+      
+      <section class="sec"><h2>代码</h2><details class="file" open><summary class="file__bar"><span class="file__name">TanoRobot_S3_Final.ino</span><span class="file__note">车体：行走 + 多路探头 + SD</span><button class="file__copy" type="button">复制</button></summary><pre><code>/*
+  TanoRobot_S3_Final.ino
+
+  车载端 ESP32-S3 最终整合版：
+  - 使用 LEDC 原生 PWM 控制 4 个 360 舵机和 4 个 270 越障舵机
+  - USB 串口和 HC-12 都可以控制车体
+  - 小写机械臂命令通过串口转发给独立 ESP32 机械臂板
+  - 越障舵机改为步进控制：每次收到 U/J/I/K 只移动一点，松开后保持当前位置
+  - 轮流读取水质、溶解氧、土壤和浊度传感器
+  - 每完成一轮采样，通过 HC-12 回传一行 $DATA 遥测数据
+  - 每完成一轮采样，将同一组数据追加保存到 SPI SD 卡
+
+  机械臂串口接线：
+  - ESP32-S3 IO21(TX) -&gt; 机械臂 ESP32 GPIO16(RX2)
+  - 两块板 GND 必须共地
+  - 可选回传：机械臂 ESP32 GPIO17(TX2) -&gt; ESP32-S3 IO47(RX)
+
+  RS485 自动收发模块接线：
+  - RS485 模块 TXD -&gt; ESP32-S3 IO17(RX)
+  - RS485 模块 RXD -&gt; ESP32-S3 IO18(TX)
+  - RS485 模块 A/D+ -&gt; 三个传感器 A
+  - RS485 模块 B/D- -&gt; 三个传感器 B
+  - 所有模块、电源和 ESP32-S3 必须共地
+
+  重要：
+  RS485 使用 HardwareSerial(0)。Arduino IDE 必须设置：
+  Tools -&gt; USB CDC On Boot -&gt; Enabled
+  USB 调试使用 ESP32-S3 原生 USB CDC Serial，避免占用 UART0。
+
+  SPI SD 卡接线：
+  - SD MOSI -&gt; ESP32-S3 IO35
+  - SD SCK  -&gt; ESP32-S3 IO36
+  - SD MISO -&gt; ESP32-S3 IO37
+  - SD CS   -&gt; ESP32-S3 IO38
+  - SD VCC/GND 按模块规格连接，并和 ESP32-S3 共地
+*/
+
+#include &lt;Arduino.h&gt;
+#include &lt;SPI.h&gt;
+#include &lt;SD.h&gt;
+#include &lt;ctype.h&gt;
+#include &lt;string.h&gt;
+
+#if !ARDUINO_USB_CDC_ON_BOOT
+#warning &quot;TanoRobot_S3_Final: 请在 Arduino IDE 开启 USB CDC On Boot，否则 UART0 RS485 会和 Serial 调试冲突。&quot;
+#endif
+
+// ===================== 引脚和通道 =====================
+
+const uint8_t DRIVE_PIN[4] = {4, 5, 6, 7};      // 左前、右前、左后、右后
+const uint8_t CLIMB_PIN[4] = {8, 9, 11, 10};    // 左前、右前、左后、右后
+const uint8_t DRIVE_CH[4] = {0, 1, 2, 3};
+const uint8_t CLIMB_CH[4] = {4, 5, 6, 7};
+
+const int HC12_RX = 15;
+const int HC12_TX = 16;
+
+const int ARM_UART_RX = 47;  // 可选回传，不接也不影响发送
+const int ARM_UART_TX = 21;  // 发给机械臂 ESP32 的 RX2(GPIO16)
+
+#define RS485_RX 17
+#define RS485_TX 18
+
+#define TURBIDITY_ADC_PIN 1
+
+#define SD_MOSI 35
+#define SD_SCK  36
+#define SD_MISO 37
+#define SD_CS   38
+
+// ===================== 舵机参数 =====================
+
+const int SERVO_HZ = 50;
+const int SERVO_PERIOD_US = 1000000 / SERVO_HZ;
+const int SERVO_MIN_US = 500;
+const int SERVO_MAX_US = 2500;
+const int SERVO_STOP_US = 1500;
+const int LEDC_BITS = 14;
+
+const int DRIVE_SPEED_US = 500;
+
+const int CLIMB_MAX_DEG = 270;
+const int CLIMB_LEVEL = 135;
+const int CLIMB_STEP = 3;
+const int CLIMB_MIN = 40;
+const int CLIMB_MAX = 230;
+const int CLIMB_DIR[4] = {1, -1, 1, -1};
+
+// 当前越障角度：0=左前，1=右前，2=左后，3=右后
+int climbAngle[4] = {
+  CLIMB_LEVEL,
+  CLIMB_LEVEL,
+  CLIMB_LEVEL,
+  CLIMB_LEVEL
+};
+
+// ===================== 全局状态 =====================
+
+HardwareSerial HC12(1);
+
+// UART2 专门用于车载 S3 -&gt; 机械臂 ESP32 的串口链路。
+// 后面如果 S3 再接 RS485，不要和这里复用同一个 UART2。
+HardwareSerial ArmSerial(2);
+
+// UART0 专门连接自动收发 TTL-RS485 模块。
+// 必须在 Arduino IDE 中开启 USB CDC On Boot，Serial 才走原生 USB。
+HardwareSerial RS485Serial(0);
+
+// SD 卡使用独立 SPI 引脚，不占用 HC-12、机械臂或 RS485 串口。
+SPIClass sdSPI;
+
+char lastHandledCmd = 0;
+unsigned long lastHeartbeatMs = 0;
+const unsigned long CONTROL_TIMEOUT_MS = 500;
+unsigned long lastValidControlMs = 0;
+bool driveCommandActive = false;
+
+const size_t HC12_LINE_BUFFER_SIZE = 32;
+char hc12LineBuffer[HC12_LINE_BUFFER_SIZE];
+size_t hc12LineLength = 0;
+
+bool sdReady = false;
+uint32_t dataSequence = 0;
+const char *SD_DATA_FILE = &quot;/robot_data_v2.csv&quot;;
+
+// ===================== 传感器配置和状态 =====================
+
+const uint32_t RS485_BAUD = 9600;
+const unsigned long RESPONSE_TIMEOUT_MS = 500;
+const unsigned long SENSOR_STEP_GAP_MS = 500;
+const unsigned long SENSOR_CYCLE_PAUSE_MS = 6000;
+
+const uint8_t WATER_ADDR = 0x01;
+const uint8_t SOIL_ADDR = 0x02;
+const uint8_t DO_ADDR = 0x09;
+
+const uint16_t WATER_START_REG = 0x0001;
+const uint16_t WATER_REG_COUNT = 0x000C;
+const uint16_t DO_REG = 0x0014;
+const uint16_t DO_REG_COUNT = 0x0001;
+
+const float ADC_REF_VOLTAGE = 3.3;
+const int ADC_MAX_RAW = 4095;
+// AO 经 4.5k/4.5k 等值分压后接 IO1，因此还原 AO 电压时乘以 2。
+const float TURB_R_TOP = 4500.0;
+const float TURB_R_BOTTOM = 4500.0;
+// 校准方法：万用表测得的 IO1 电压 / 串口显示的 ADC(IO1) 电压。
+const float TURB_ADC_CAL_FACTOR = 1.0;
+const int TURBIDITY_SAMPLE_COUNT = 30;
+
+// NTU 仅为电压估算值，后续仍需用清水和标准浊度液重新标定。
+const bool TURB_ENABLE_NTU = true;
+const float TURB_SLOPE = -865.68;
+const float TURB_ZERO_NTU_VOLTAGE_25C = 4.90;
+
+struct SensorData {
+  bool waterOk;
+  bool doOk;
+  bool soilOk;
+  bool turbOk;
+
+  float waterTemp;
+  float waterPH;
+  uint32_t waterEC;
+
+  float dissolvedOxygen;
+
+  float soilTemp;
+  float soilHumi;
+  uint16_t soilEC;
+  float soilPH;
+
+  int turbRaw;
+  float turbAdcVoltage;
+  float turbVoltage;
+  float turbNTU;
+  int turbLevel;
+
+  unsigned long updateMs;
+};
+
+SensorData sensorData = {};
+
+enum SensorStep {
+  STEP_WATER,
+  STEP_DO,
+  STEP_SOIL,
+  STEP_TURBIDITY,
+  STEP_SEND_TELEMETRY
+};
+
+SensorStep sensorStep = STEP_WATER;
+unsigned long nextSensorStepMs = 0;
+
+enum ModbusError {
+  MODBUS_OK,
+  MODBUS_TIMEOUT,
+  MODBUS_PARTIAL,
+  MODBUS_CRC_ERROR,
+  MODBUS_ADDR_ERROR,
+  MODBUS_FUNC_ERROR,
+  MODBUS_BYTE_COUNT_ERROR
+};
+
+ModbusError lastModbusError = MODBUS_OK;
+
+// ===================== PWM 基础函数 =====================
+
+uint32_t pulseUsToDuty(int pulseUs) {
+  pulseUs = constrain(pulseUs, SERVO_MIN_US, SERVO_MAX_US);
+  const uint32_t maxDuty = (1UL &lt;&lt; LEDC_BITS) - 1;
+  return (uint32_t)((uint64_t)pulseUs * maxDuty / SERVO_PERIOD_US);
+}
+
+void writeServoUs(uint8_t channel, int pulseUs) {
+  ledcWrite(channel, pulseUsToDuty(pulseUs));
+}
+
+int drivePulse(int command) {
+  if (command &gt; 0) return SERVO_STOP_US + DRIVE_SPEED_US;
+  if (command &lt; 0) return SERVO_STOP_US - DRIVE_SPEED_US;
+  return SERVO_STOP_US;
+}
+
+int angleToUs(int angle) {
+  angle = constrain(angle, 0, CLIMB_MAX_DEG);
+  return map(angle, 0, CLIMB_MAX_DEG, SERVO_MIN_US, SERVO_MAX_US);
+}
+
+int applyClimbDir(int angle, int dir) {
+  angle = constrain(angle, 0, CLIMB_MAX_DEG);
+  return dir &lt; 0 ? CLIMB_MAX_DEG - angle : angle;
+}
+
+void setupPwmGroup(const uint8_t pins[], const uint8_t channels[], int count) {
+  for (int i = 0; i &lt; count; i++) {
+    ledcSetup(channels[i], SERVO_HZ, LEDC_BITS);
+    ledcAttachPin(pins[i], channels[i]);
+    writeServoUs(channels[i], SERVO_STOP_US);
+  }
+}
+
+void setupAllPwm() {
+  setupPwmGroup(DRIVE_PIN, DRIVE_CH, 4);
+  setupPwmGroup(CLIMB_PIN, CLIMB_CH, 4);
+}
+
+// ===================== 动作函数 =====================
+
+void writeDrive(int fl, int fr, int rl, int rr) {
+  const int cmd[4] = {fl, fr, rl, rr};
+  for (int i = 0; i &lt; 4; i++) {
+    writeServoUs(DRIVE_CH[i], drivePulse(cmd[i]));
+  }
+}
+
+void driveStop() {
+  writeDrive(0, 0, 0, 0);
+}
+
+void writeClimbOne(int index, int angle) {
+  angle = constrain(angle, CLIMB_MIN, CLIMB_MAX);
+  int realAngle = applyClimbDir(angle, CLIMB_DIR[index]);
+  writeServoUs(CLIMB_CH[index], angleToUs(realAngle));
+}
+
+void setClimbAngle(int index, int angle) {
+  climbAngle[index] = constrain(angle, CLIMB_MIN, CLIMB_MAX);
+  writeClimbOne(index, climbAngle[index]);
+}
+
+void stepClimbPair(int first, int second, int delta) {
+  driveStop();
+  setClimbAngle(first, climbAngle[first] + delta);
+  setClimbAngle(second, climbAngle[second] + delta);
+
+  Serial.print(&quot;越障步进: &quot;);
+  Serial.print(first);
+  Serial.print(&quot;/&quot;);
+  Serial.print(second);
+  Serial.print(&quot; delta=&quot;);
+  Serial.print(delta);
+  Serial.print(&quot; angle=&quot;);
+  Serial.print(climbAngle[first]);
+  Serial.print(&quot;/&quot;);
+  Serial.println(climbAngle[second]);
+}
+
+void climbAllLevelNoPrint() {
+  for (int i = 0; i &lt; 4; i++) {
+    setClimbAngle(i, CLIMB_LEVEL);
+  }
+}
+
+void driveForward() {
+  Serial.println(&quot;F: 前进&quot;);
+  writeDrive(1, -1, 1, -1);
+}
+
+void driveBackward() {
+  Serial.println(&quot;B: 后退&quot;);
+  writeDrive(-1, 1, -1, 1);
+}
+
+void turnLeft() {
+  Serial.println(&quot;L: 左转&quot;);
+  writeDrive(-1, -1, -1, -1);
+}
+
+void turnRight() {
+  Serial.println(&quot;R: 右转&quot;);
+  writeDrive(1, 1, 1, 1);
+}
+
+void frontClimbUp() {
+  stepClimbPair(0, 1, -CLIMB_STEP);
+  Serial.println(&quot;U: 前越障上抬一点&quot;);
+}
+
+void frontClimbDown() {
+  stepClimbPair(0, 1, CLIMB_STEP);
+  Serial.println(&quot;J: 前越障下放一点&quot;);
+}
+
+void frontClimbLevel() {
+  driveStop();
+  setClimbAngle(0, CLIMB_LEVEL);
+  setClimbAngle(1, CLIMB_LEVEL);
+  Serial.println(&quot;H: 前越障回水平&quot;);
+}
+
+void rearClimbUp() {
+  stepClimbPair(2, 3, CLIMB_STEP);
+  Serial.println(&quot;I: 后越障上抬一点&quot;);
+}
+
+void rearClimbDown() {
+  stepClimbPair(2, 3, -CLIMB_STEP);
+  Serial.println(&quot;K: 后越障下放一点&quot;);
+}
+
+void rearClimbLevel() {
+  driveStop();
+  setClimbAngle(2, CLIMB_LEVEL);
+  setClimbAngle(3, CLIMB_LEVEL);
+  Serial.println(&quot;N: 后越障回水平&quot;);
+}
+
+void climbAllLevel() {
+  driveStop();
+  climbAllLevelNoPrint();
+  Serial.println(&quot;C: 四个越障舵机回水平&quot;);
+}
+
+void resetAll() {
+  driveStop();
+  climbAllLevelNoPrint();
+  lastHandledCmd = 0;
+  Serial.println(&quot;X: 全部复位完成&quot;);
+}
+
+// ===================== 命令处理 =====================
+
+void printHelp() {
+  Serial.println();
+  Serial.println(&quot;可用命令:&quot;);
+  Serial.println(&quot;F 前进, B 后退, L 左转, R 右转, S 停止&quot;);
+  Serial.println(&quot;U 前越障上抬一点, J 前越障下放一点, H 前越障回水平&quot;);
+  Serial.println(&quot;I 后越障上抬一点, K 后越障下放一点, N 后越障回水平&quot;);
+  Serial.println(&quot;C 四个越障舵机回水平, X 全部复位, ? 查看帮助&quot;);
+  Serial.println(&quot;机械臂小写转发: a 左转, d 右转, w 上抬, s 下放, z 复位, p 打印角度&quot;);
+  Serial.println(&quot;注意: 大写 S 是车体停止，小写 s 是机械臂大臂下放&quot;);
+  Serial.println();
+}
+
+bool isValidCommand(char cmd) {
+  return strchr(&quot;FBLRSUJHIKNCX?&quot;, cmd) != nullptr;
+}
+
+bool isArmCommand(char cmd) {
+  return strchr(&quot;adwszp&quot;, cmd) != nullptr;
+}
+
+bool isDrivingCommand(char cmd) {
+  return cmd == &#x27;F&#x27; || cmd == &#x27;B&#x27; || cmd == &#x27;L&#x27; || cmd == &#x27;R&#x27;;
+}
+
+bool commandStopsDrive(char cmd) {
+  return strchr(&quot;SUJHIKNCX&quot;, cmd) != nullptr;
+}
+
+bool commandCanRepeat(char cmd) {
+  return cmd == &#x27;S&#x27; || cmd == &#x27;X&#x27; || cmd == &#x27;?&#x27; ||
+         cmd == &#x27;U&#x27; || cmd == &#x27;J&#x27; || cmd == &#x27;I&#x27; || cmd == &#x27;K&#x27;;
+}
+
+void forwardArmCommand(char cmd) {
+  char armCmd = (char)toupper((unsigned char)cmd);
+  ArmSerial.write(armCmd);
+
+  Serial.print(&quot;[ARM] 转发机械臂命令: &quot;);
+  Serial.print(cmd);
+  Serial.print(&quot; -&gt; &quot;);
+  Serial.println(armCmd);
+}
+
+void handleCommand(char cmd) {
+  switch (cmd) {
+    case &#x27;F&#x27;: driveForward(); break;
+    case &#x27;B&#x27;: driveBackward(); break;
+    case &#x27;L&#x27;: turnLeft(); break;
+    case &#x27;R&#x27;: turnRight(); break;
+    case &#x27;S&#x27;: driveStop(); Serial.println(&quot;S: 停止&quot;); break;
+    case &#x27;U&#x27;: frontClimbUp(); break;
+    case &#x27;J&#x27;: frontClimbDown(); break;
+    case &#x27;H&#x27;: frontClimbLevel(); break;
+    case &#x27;I&#x27;: rearClimbUp(); break;
+    case &#x27;K&#x27;: rearClimbDown(); break;
+    case &#x27;N&#x27;: rearClimbLevel(); break;
+    case &#x27;C&#x27;: climbAllLevel(); break;
+    case &#x27;X&#x27;: resetAll(); break;
+    case &#x27;?&#x27;: printHelp(); break;
+  }
+}
+
+void processCommandChar(char rawCmd, const char *source, bool stopOnInvalid) {
+  if (rawCmd == &#x27;\n&#x27; || rawCmd == &#x27;\r&#x27; || rawCmd == &#x27; &#x27;) return;
+
+  if (isArmCommand(rawCmd)) {
+    Serial.print(&quot;[&quot;);
+    Serial.print(source);
+    Serial.print(&quot;] 收到机械臂小写命令: &quot;);
+    Serial.println(rawCmd);
+    forwardArmCommand(rawCmd);
+    return;
+  }
+
+  char cmd = (char)toupper((unsigned char)rawCmd);
+  if (!isValidCommand(cmd)) {
+    Serial.print(&quot;[&quot;);
+    Serial.print(source);
+    Serial.print(&quot;] 无效字符: &quot;);
+    Serial.println(rawCmd);
+
+    if (stopOnInvalid) {
+      driveStop();
+      driveCommandActive = false;
+      lastHandledCmd = 0;
+      Serial.println(&quot;[SAFE] HC-12 收到无效命令，已安全停止&quot;);
+    }
+
+    return;
+  }
+
+  Serial.print(&quot;[&quot;);
+  Serial.print(source);
+  Serial.print(&quot;] 收到: &quot;);
+  Serial.println(cmd);
+
+  if (isDrivingCommand(cmd)) {
+    lastValidControlMs = millis();
+    driveCommandActive = true;
+  }
+
+  if (!commandCanRepeat(cmd) &amp;&amp; cmd == lastHandledCmd) return;
+  lastHandledCmd = cmd;
+
+  if (commandStopsDrive(cmd)) {
+    driveCommandActive = false;
+  }
+
+  handleCommand(cmd);
+}
+
+void readOneCommand(Stream &amp;port, const char *source) {
+  if (port.available() &lt;= 0) return;
+
+  char rawCmd = port.read();
+  processCommandChar(rawCmd, source, false);
+}
+
+void processHC12Line() {
+  if (strncmp(hc12LineBuffer, &quot;$CMD,&quot;, 5) != 0) {
+    Serial.print(&quot;[HC12] 忽略非命令行: &quot;);
+    Serial.println(hc12LineBuffer);
+    return;
+  }
+
+  char rawCmd = hc12LineBuffer[5];
+  if (rawCmd == &#x27;\0&#x27;) {
+    Serial.println(&quot;[HC12] $CMD 行缺少命令字符&quot;);
+    driveStop();
+    driveCommandActive = false;
+    lastHandledCmd = 0;
+    Serial.println(&quot;[SAFE] HC-12 命令为空，已安全停止&quot;);
+    return;
+  }
+
+  processCommandChar(rawCmd, &quot;HC12&quot;, true);
+}
+
+void readHC12CommandLine() {
+  while (HC12.available() &gt; 0) {
+    char c = HC12.read();
+
+    if (c == &#x27;\r&#x27;) {
+      continue;
+    }
+
+    if (c == &#x27;\n&#x27;) {
+      if (hc12LineLength &gt; 0) {
+        hc12LineBuffer[hc12LineLength] = &#x27;\0&#x27;;
+        processHC12Line();
+        hc12LineLength = 0;
+      }
+
+      continue;
+    }
+
+    if (c == &#x27;$&#x27;) {
+      hc12LineLength = 0;
+      hc12LineBuffer[hc12LineLength++] = c;
+      continue;
+    }
+
+    if (hc12LineLength &lt; HC12_LINE_BUFFER_SIZE - 1) {
+      hc12LineBuffer[hc12LineLength++] = c;
+    } else {
+      hc12LineLength = 0;
+      Serial.println(&quot;[HC12] 命令行过长，已丢弃&quot;);
+    }
+  }
+}
+
+void serviceControlTimeout() {
+  if (!driveCommandActive) return;
+
+  if (millis() - lastValidControlMs &gt; CONTROL_TIMEOUT_MS) {
+    driveStop();
+    driveCommandActive = false;
+    lastHandledCmd = 0;
+    Serial.println(&quot;[SAFE] 超过 500ms 未收到新的 F/B/L/R 行驶命令，自动停止&quot;);
+  }
+}
+
+void serviceControlCommands() {
+  readOneCommand(Serial, &quot;USB&quot;);
+  readHC12CommandLine();
+  serviceControlTimeout();
+}
+
+// ===================== SPI SD 卡保存 =====================
+
+void setupSDCard() {
+  Serial.println();
+  Serial.println(&quot;[SD] 准备初始化 SPI SD 卡&quot;);
+  Serial.println(&quot;[SD] MOSI=35, SCK=36, MISO=37, CS=38&quot;);
+  Serial.print(&quot;[SD] 数据文件: &quot;);
+  Serial.println(SD_DATA_FILE);
+
+  delay(1500);
+
+  pinMode(SD_CS, OUTPUT);
+  digitalWrite(SD_CS, HIGH);
+  sdSPI.begin(SD_SCK, SD_MISO, SD_MOSI, SD_CS);
+
+  bool initOk = false;
+
+  for (int attempt = 1; attempt &lt;= 3; attempt++) {
+    Serial.print(&quot;[SD] 初始化尝试 &quot;);
+    Serial.print(attempt);
+    Serial.println(&quot;/3，SPI 频率=1000000Hz&quot;);
+
+    if (SD.begin(SD_CS, sdSPI, 1000000)) {
+      initOk = true;
+      break;
+    }
+
+    Serial.println(&quot;[SD] 本次初始化失败，500ms 后重试&quot;);
+    delay(500);
+  }
+
+  if (!initOk) {
+    sdReady = false;
+    Serial.print(&quot;[SD] 初始化失败，文件不可用: &quot;);
+    Serial.println(SD_DATA_FILE);
+    Serial.println(&quot;[SD] 小车控制、传感器读取和 HC-12 仍会继续运行&quot;);
+    return;
+  }
+
+  File dataFile = SD.open(SD_DATA_FILE, FILE_APPEND);
+
+  if (!dataFile) {
+    sdReady = false;
+    Serial.print(&quot;[SD] 无法创建或打开 &quot;);
+    Serial.println(SD_DATA_FILE);
+    Serial.println(&quot;[SD] 小车其他功能不受影响&quot;);
+    return;
+  }
+
+  bool headerWriteFailed = false;
+
+  if (dataFile.size() == 0) {
+    dataFile.println(
+      &quot;seq,millis,waterTemp,waterPH,waterEC,do,&quot;
+      &quot;soilTemp,soilHumi,soilEC,soilPH,&quot;
+      &quot;turbRaw,turbVoltage,turbAdcVoltage,turbNTU,turbLevel,&quot;
+      &quot;waterOk,doOk,soilOk,turbOk&quot;
+    );
+
+    if (dataFile.getWriteError()) {
+      headerWriteFailed = true;
+      Serial.println(&quot;[SD] CSV 表头写入失败&quot;);
+    } else {
+      Serial.println(&quot;[SD] 已创建 CSV 表头&quot;);
+    }
+  }
+
+  dataFile.close();
+
+  if (headerWriteFailed) {
+    sdReady = false;
+    Serial.println(&quot;[SD] 已停用本次 SD 保存，小车其他功能继续运行&quot;);
+    return;
+  }
+
+  sdReady = true;
+  Serial.print(&quot;[SD] 初始化成功，文件: &quot;);
+  Serial.println(SD_DATA_FILE);
+}
+
+void appendSensorDataToSD() {
+  // 每完成一轮采样就增加序号，即使 SD 暂时不可用也不阻塞主流程。
+  dataSequence++;
+
+  if (!sdReady) {
+    return;
+  }
+
+  // SD 写入前后都处理一次控制命令，保持遥控优先。
+  serviceControlCommands();
+
+  File dataFile = SD.open(SD_DATA_FILE, FILE_APPEND);
+
+  if (!dataFile) {
+    Serial.println(&quot;[SD] 本轮打开 CSV 失败，跳过保存&quot;);
+    serviceControlCommands();
+    return;
+  }
+
+  char csvLine[280];
+  snprintf(
+    csvLine,
+    sizeof(csvLine),
+    &quot;%lu,%lu,%.1f,%.2f,%lu,%.2f,&quot;
+    &quot;%.1f,%.1f,%u,%.1f,%d,%.3f,%.3f,%.1f,%d,%d,%d,%d,%d&quot;,
+    (unsigned long)dataSequence,
+    millis(),
+    sensorData.waterTemp,
+    sensorData.waterPH,
+    (unsigned long)sensorData.waterEC,
+    sensorData.dissolvedOxygen,
+    sensorData.soilTemp,
+    sensorData.soilHumi,
+    sensorData.soilEC,
+    sensorData.soilPH,
+    sensorData.turbRaw,
+    sensorData.turbVoltage,
+    sensorData.turbAdcVoltage,
+    sensorData.turbNTU,
+    sensorData.turbLevel,
+    sensorData.waterOk ? 1 : 0,
+    sensorData.doOk ? 1 : 0,
+    sensorData.soilOk ? 1 : 0,
+    sensorData.turbOk ? 1 : 0
+  );
+
+  size_t written = dataFile.println(csvLine);
+  bool writeFailed = written == 0 || dataFile.getWriteError();
+  dataFile.close();
+
+  if (writeFailed) {
+    Serial.println(&quot;[SD] 本轮 CSV 写入失败，程序继续运行&quot;);
+  } else {
+    Serial.print(&quot;[SD] 已保存第 &quot;);
+    Serial.print(dataSequence);
+    Serial.println(&quot; 组传感器数据&quot;);
+  }
+
+  serviceControlCommands();
+}
+
+// ===================== Modbus RTU 工具函数 =====================
+
+uint16_t modbusCRC16(const uint8_t *data, uint8_t len) {
+  uint16_t crc = 0xFFFF;
+
+  for (uint8_t i = 0; i &lt; len; i++) {
+    crc ^= data[i];
+
+    for (uint8_t bit = 0; bit &lt; 8; bit++) {
+      if (crc &amp; 0x0001) {
+        crc = (crc &gt;&gt; 1) ^ 0xA001;
+      } else {
+        crc &gt;&gt;= 1;
+      }
+    }
+  }
+
+  return crc;
+}
+
+void printHexFrame(const uint8_t *data, int len) {
+  for (int i = 0; i &lt; len; i++) {
+    if (data[i] &lt; 0x10) Serial.print(&quot;0&quot;);
+    Serial.print(data[i], HEX);
+    Serial.print(&quot; &quot;);
+  }
+  Serial.println();
+}
+
+bool readRegisters(
+  uint8_t slaveAddr,
+  uint16_t startReg,
+  uint16_t regCount,
+  uint16_t *outRegs
+) {
+  lastModbusError = MODBUS_OK;
+
+  uint8_t request[8];
+  request[0] = slaveAddr;
+  request[1] = 0x03;
+  request[2] = highByte(startReg);
+  request[3] = lowByte(startReg);
+  request[4] = highByte(regCount);
+  request[5] = lowByte(regCount);
+
+  uint16_t requestCRC = modbusCRC16(request, 6);
+  request[6] = lowByte(requestCRC);
+  request[7] = highByte(requestCRC);
+
+  while (RS485Serial.available() &gt; 0) {
+    RS485Serial.read();
+  }
+
+  Serial.print(&quot;[RS485] TX 0x&quot;);
+  if (slaveAddr &lt; 0x10) Serial.print(&quot;0&quot;);
+  Serial.print(slaveAddr, HEX);
+  Serial.print(&quot;: &quot;);
+  printHexFrame(request, 8);
+
+  RS485Serial.write(request, sizeof(request));
+  RS485Serial.flush();
+
+  const int expectedLen = 5 + regCount * 2;
+  uint8_t response[64];
+  int responseLen = 0;
+  unsigned long startMs = millis();
+
+  while (millis() - startMs &lt; RESPONSE_TIMEOUT_MS) {
+    // Modbus 等待期间仍优先处理遥控和 USB 命令。
+    serviceControlCommands();
+
+    while (RS485Serial.available() &gt; 0 &amp;&amp;
+           responseLen &lt; (int)sizeof(response)) {
+      response[responseLen++] = RS485Serial.read();
+
+      if (responseLen &gt;= expectedLen) break;
+      if (responseLen &gt;= 5 &amp;&amp; (response[1] &amp; 0x80)) break;
+    }
+
+    if (responseLen &gt;= expectedLen) break;
+    if (responseLen &gt;= 5 &amp;&amp; (response[1] &amp; 0x80)) break;
+    yield();
+  }
+
+  if (responseLen == 0) {
+    lastModbusError = MODBUS_TIMEOUT;
+    Serial.print(&quot;[RS485] 地址 0x&quot;);
+    if (slaveAddr &lt; 0x10) Serial.print(&quot;0&quot;);
+    Serial.println(slaveAddr, HEX);
+    Serial.println(&quot;[RS485] 读取超时，继续下一个传感器&quot;);
+    return false;
+  }
+
+  Serial.print(&quot;[RS485] RX: &quot;);
+  printHexFrame(response, responseLen);
+
+  if (responseLen &gt;= 5 &amp;&amp; (response[1] &amp; 0x80)) {
+    lastModbusError = MODBUS_FUNC_ERROR;
+    Serial.print(&quot;[RS485] Modbus 异常码: 0x&quot;);
+    Serial.println(response[2], HEX);
+    return false;
+  }
+
+  if (responseLen &lt; expectedLen) {
+    lastModbusError = MODBUS_PARTIAL;
+    Serial.print(&quot;[RS485] 响应不完整，收到字节数: &quot;);
+    Serial.println(responseLen);
+    return false;
+  }
+
+  uint16_t calculatedCRC = modbusCRC16(response, expectedLen - 2);
+  uint16_t receivedCRC =
+    response[expectedLen - 2] |
+    ((uint16_t)response[expectedLen - 1] &lt;&lt; 8);
+
+  if (calculatedCRC != receivedCRC) {
+    lastModbusError = MODBUS_CRC_ERROR;
+    Serial.println(&quot;[RS485] CRC 错误&quot;);
+    return false;
+  }
+
+  if (response[0] != slaveAddr) {
+    lastModbusError = MODBUS_ADDR_ERROR;
+    Serial.println(&quot;[RS485] 返回地址错误&quot;);
+    return false;
+  }
+
+  if (response[1] != 0x03) {
+    lastModbusError = MODBUS_FUNC_ERROR;
+    Serial.println(&quot;[RS485] 返回功能码错误&quot;);
+    return false;
+  }
+
+  if (response[2] != regCount * 2) {
+    lastModbusError = MODBUS_BYTE_COUNT_ERROR;
+    Serial.println(&quot;[RS485] 返回数据字节数错误&quot;);
+    return false;
+  }
+
+  for (uint16_t i = 0; i &lt; regCount; i++) {
+    int dataIndex = 3 + i * 2;
+    outRegs[i] =
+      ((uint16_t)response[dataIndex] &lt;&lt; 8) |
+      response[dataIndex + 1];
+  }
+
+  return true;
+}
+
+// ===================== 传感器读取函数 =====================
+
+float parseSignedTemp10(uint16_t raw) {
+  return ((int16_t)raw) / 10.0;
+}
+
+bool readWaterSensor() {
+  uint16_t regs[WATER_REG_COUNT];
+
+  Serial.println();
+  Serial.println(&quot;[传感器] 读取水质 0x01&quot;);
+
+  sensorData.waterOk =
+    readRegisters(WATER_ADDR, WATER_START_REG, WATER_REG_COUNT, regs);
+
+  if (!sensorData.waterOk) {
+    Serial.println(&quot;[传感器] 水质读取失败&quot;);
+    return false;
+  }
+
+  sensorData.waterTemp = regs[0] / 10.0;
+  sensorData.waterPH = regs[2] / 100.0;
+  sensorData.waterEC = ((uint32_t)regs[9] &lt;&lt; 16) | regs[10];
+  sensorData.updateMs = millis();
+
+  Serial.print(&quot;水温: &quot;);
+  Serial.print(sensorData.waterTemp, 1);
+  Serial.print(&quot; C, pH: &quot;);
+  Serial.print(sensorData.waterPH, 2);
+  Serial.print(&quot;, EC: &quot;);
+  Serial.print(sensorData.waterEC);
+  Serial.println(&quot; uS/cm&quot;);
+  return true;
+}
+
+bool readDOSensor() {
+  uint16_t regs[DO_REG_COUNT];
+
+  Serial.println();
+  Serial.println(&quot;[传感器] 读取溶解氧 0x09&quot;);
+
+  sensorData.doOk = readRegisters(DO_ADDR, DO_REG, DO_REG_COUNT, regs);
+
+  if (!sensorData.doOk) {
+    Serial.println(&quot;[传感器] DO 读取失败，继续下一项&quot;);
+    return false;
+  }
+
+  sensorData.dissolvedOxygen = regs[0] / 100.0;
+  sensorData.updateMs = millis();
+
+  Serial.print(&quot;DO: &quot;);
+  Serial.print(sensorData.dissolvedOxygen, 2);
+  Serial.println(&quot; mg/L&quot;);
+  return true;
+}
+
+bool readSoilSensor() {
+  uint16_t regs[8];
+
+  Serial.println();
+  Serial.println(&quot;[传感器] 读取土壤 0x02&quot;);
+
+  sensorData.soilOk =
+    readRegisters(SOIL_ADDR, 0x0000, 0x0008, regs);
+
+  if (!sensorData.soilOk) {
+    Serial.println(&quot;[传感器] 土壤读取失败，继续下一项&quot;);
+    return false;
+  }
+
+  sensorData.soilTemp = parseSignedTemp10(regs[0]);
+  sensorData.soilHumi = regs[1] / 10.0;
+  sensorData.soilEC = regs[2];
+  sensorData.soilPH = regs[7] / 10.0;
+  sensorData.updateMs = millis();
+
+  Serial.print(&quot;土壤温度: &quot;);
+  Serial.print(sensorData.soilTemp, 1);
+  Serial.print(&quot; C, 湿度: &quot;);
+  Serial.print(sensorData.soilHumi, 1);
+  Serial.print(&quot; %, EC: &quot;);
+  Serial.print(sensorData.soilEC);
+  Serial.print(&quot;, pH: &quot;);
+  Serial.println(sensorData.soilPH, 1);
+
+  Serial.print(&quot;扩展数据 Salt/N/P/K: &quot;);
+  Serial.print(regs[3]);
+  Serial.print(&quot;/&quot;);
+  Serial.print(regs[4]);
+  Serial.print(&quot;/&quot;);
+  Serial.print(regs[5]);
+  Serial.print(&quot;/&quot;);
+  Serial.println(regs[6]);
+  return true;
+}
+
+int getTurbidityLevel(float aoVoltage) {
+  if (aoVoltage &gt;= 2.96) return 1;
+  if (aoVoltage &gt;= 2.64) return 2;
+  if (aoVoltage &gt;= 1.84) return 3;
+  return 4;
+}
+
+float estimateTurbidityNTU(float aoVoltage) {
+  float k = 865.68 * TURB_ZERO_NTU_VOLTAGE_25C;
+  float ntu = TURB_SLOPE * aoVoltage + k;
+
+  if (ntu &lt; 0) ntu = 0;
+  if (ntu &gt; 1000) ntu = 1000;
+
+  return ntu;
+}
+
+bool readTurbiditySensor() {
+  uint32_t rawSum = 0;
+
+  Serial.println();
+  Serial.println(&quot;[传感器] 读取浊度 ADC IO1&quot;);
+
+  // 丢弃通道切换后的第一次读数，让 ADC 输入先稳定下来。
+  analogRead(TURBIDITY_ADC_PIN);
+  delay(5);
+
+  for (int i = 0; i &lt; TURBIDITY_SAMPLE_COUNT; i++) {
+    rawSum += analogRead(TURBIDITY_ADC_PIN);
+    serviceControlCommands();
+    delay(2);
+  }
+
+  sensorData.turbRaw =
+    (rawSum + TURBIDITY_SAMPLE_COUNT / 2) /
+    TURBIDITY_SAMPLE_COUNT;
+  sensorData.turbAdcVoltage =
+    sensorData.turbRaw * ADC_REF_VOLTAGE /
+    ADC_MAX_RAW * TURB_ADC_CAL_FACTOR;
+  sensorData.turbVoltage =
+    sensorData.turbAdcVoltage *
+    (TURB_R_TOP + TURB_R_BOTTOM) /
+    TURB_R_BOTTOM;
+  sensorData.turbLevel = getTurbidityLevel(sensorData.turbVoltage);
+
+  if (TURB_ENABLE_NTU) {
+    sensorData.turbNTU = estimateTurbidityNTU(sensorData.turbVoltage);
+  } else {
+    sensorData.turbNTU = 0;
+  }
+
+  sensorData.turbOk = true;
+  sensorData.updateMs = millis();
+
+  Serial.print(&quot;Raw: &quot;);
+  Serial.print(sensorData.turbRaw);
+  Serial.print(&quot;, ADC(IO1): &quot;);
+  Serial.print(sensorData.turbAdcVoltage, 3);
+  Serial.print(&quot; V, AO: &quot;);
+  Serial.print(sensorData.turbVoltage, 3);
+  Serial.print(&quot; V, Level: &quot;);
+  Serial.print(sensorData.turbLevel);
+  Serial.print(&quot;, NTU_est: &quot;);
+  Serial.println(sensorData.turbNTU, 1);
+  return true;
+}
+
+// ===================== HC-12 遥测回传 =====================
+
+void sendTelemetry() {
+  char line[280];
+
+  snprintf(
+    line,
+    sizeof(line),
+    &quot;$DATA,WT=%.1f,WPH=%.2f,WEC=%lu,DO=%.2f,&quot;
+    &quot;ST=%.1f,SH=%.1f,SEC=%u,SPH=%.1f,&quot;
+    &quot;TURB=%.2f,TNTU=%.1f,TLV=%d,&quot;
+    &quot;OKW=%d,OKD=%d,OKS=%d,OKT=%d&quot;,
+    sensorData.waterTemp,
+    sensorData.waterPH,
+    (unsigned long)sensorData.waterEC,
+    sensorData.dissolvedOxygen,
+    sensorData.soilTemp,
+    sensorData.soilHumi,
+    sensorData.soilEC,
+    sensorData.soilPH,
+    sensorData.turbVoltage,
+    sensorData.turbNTU,
+    sensorData.turbLevel,
+    sensorData.waterOk ? 1 : 0,
+    sensorData.doOk ? 1 : 0,
+    sensorData.soilOk ? 1 : 0,
+    sensorData.turbOk ? 1 : 0
+  );
+
+  HC12.println(line);
+  Serial.println();
+  Serial.println(&quot;[HC12] 回传遥测:&quot;);
+  Serial.println(line);
+}
+
+// ===================== 分步传感器状态机 =====================
+
+void runSensorStateMachine() {
+  unsigned long now = millis();
+  if ((long)(now - nextSensorStepMs) &lt; 0) return;
+
+  switch (sensorStep) {
+    case STEP_WATER:
+      readWaterSensor();
+      sensorStep = STEP_DO;
+      nextSensorStepMs = millis() + SENSOR_STEP_GAP_MS;
+      break;
+
+    case STEP_DO:
+      readDOSensor();
+      sensorStep = STEP_SOIL;
+      nextSensorStepMs = millis() + SENSOR_STEP_GAP_MS;
+      break;
+
+    case STEP_SOIL:
+      readSoilSensor();
+      sensorStep = STEP_TURBIDITY;
+      nextSensorStepMs = millis() + SENSOR_STEP_GAP_MS;
+      break;
+
+    case STEP_TURBIDITY:
+      readTurbiditySensor();
+      sensorStep = STEP_SEND_TELEMETRY;
+      nextSensorStepMs = millis() + SENSOR_STEP_GAP_MS;
+      break;
+
+    case STEP_SEND_TELEMETRY:
+      sendTelemetry();
+      appendSensorDataToSD();
+      sensorStep = STEP_WATER;
+      nextSensorStepMs = millis() + SENSOR_CYCLE_PAUSE_MS;
+      break;
+  }
+}
+
+// ===================== Arduino 入口 =====================
+
+void setup() {
+  Serial.begin(115200);
+  delay(3000);
+
+  Serial.println();
+  Serial.println(&quot;========== TanoRobot_S3_Final start ==========&quot;);
+
+  setupSDCard();
+
+  setupAllPwm();
+  driveStop();
+  climbAllLevelNoPrint();
+
+  HC12.begin(9600, SERIAL_8N1, HC12_RX, HC12_TX);
+  ArmSerial.begin(115200, SERIAL_8N1, ARM_UART_RX, ARM_UART_TX);
+  RS485Serial.begin(RS485_BAUD, SERIAL_8N1, RS485_RX, RS485_TX);
+
+  pinMode(TURBIDITY_ADC_PIN, INPUT);
+  analogReadResolution(12);
+  analogSetPinAttenuation(TURBIDITY_ADC_PIN, ADC_11db);
+
+  Serial.println(&quot;LEDC PWM 初始化完成&quot;);
+  Serial.println(&quot;HC-12: RX=GPIO15, TX=GPIO16, 波特率=9600&quot;);
+  Serial.println(&quot;机械臂串口: TX=GPIO21, RX=GPIO47, 波特率=115200&quot;);
+  Serial.println(&quot;RS485 UART0: RX=GPIO17, TX=GPIO18, 波特率=9600&quot;);
+  Serial.println(&quot;浊度 ADC: GPIO1&quot;);
+  Serial.println(&quot;SD SPI: MOSI=35, SCK=36, MISO=37, CS=38&quot;);
+  Serial.println(&quot;重要: Arduino IDE 的 USB CDC On Boot 必须设为 Enabled&quot;);
+
+  nextSensorStepMs = millis() + 1000;
+
+  Serial.println(&quot;========== setup 完成，进入 loop ==========&quot;);
+  printHelp();
+}
+
+void loop() {
+  // 每轮最先处理控制命令，传感器状态机随后只执行当前一步。
+  serviceControlCommands();
+  runSensorStateMachine();
+  serviceControlCommands();
+
+  if (millis() - lastHeartbeatMs &gt;= 3000) {
+    lastHeartbeatMs = millis();
+    Serial.println(&quot;主程序运行中: 控制优先，传感器分步轮询...&quot;);
+  }
+}
+</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">Robot_Remote_ESP32_HC12_PS2_TFT_Final.ino</span><span class="file__note">遥控器：HC-12 + PS2 + TFT</span><button class="file__copy" type="button">复制</button></summary><pre><code>/*
+  Robot_Remote_ESP32_HC12_PS2_TFT_Final.ino
+
+  遥控器端 ESP32 程序：
+  - 读取 PS2 摇杆、摇杆按键和 4 个模式按键
+  - 通过 HC-12 向车载 ESP32-S3 发送单字符命令
+  - 接收车载端回传的 $DATA 遥测数据
+  - 使用 ST7735S TFT 显示模式、命令和传感器数据
+
+  本版显示优化：
+  - 开机或模式切换时绘制一次静态界面
+  - 运行时只刷新发生变化的小区域
+  - 命令发送和遥测解析不直接刷新屏幕
+  - loop() 不使用 delay()，避免拖慢遥控响应
+*/
+
+#include &lt;Arduino.h&gt;
+#include &lt;Adafruit_GFX.h&gt;
+#include &lt;Adafruit_ST7735.h&gt;
+#include &lt;SPI.h&gt;
+#include &lt;ctype.h&gt;
+#include &lt;string.h&gt;
+
+// ===================== HC-12 引脚 =====================
+
+const int HC12_RX = 16;  // HC-12 TXD -&gt; ESP32 GPIO16
+const int HC12_TX = 17;  // HC-12 RXD -&gt; ESP32 GPIO17
+
+HardwareSerial HC12(2);
+
+// ===================== ST7735S TFT 引脚 =====================
+
+#define TFT_CS    5
+#define TFT_DC    19
+#define TFT_RST   4
+#define TFT_SCLK  18
+#define TFT_MOSI  23
+#define TFT_BL    -1
+
+Adafruit_ST7735 tft = Adafruit_ST7735(
+  TFT_CS,
+  TFT_DC,
+  TFT_MOSI,
+  TFT_SCLK,
+  TFT_RST
+);
+
+bool tftReady = false;
+
+// ===================== 摇杆和按键引脚 =====================
+
+const int JOY_X_PIN = 34;
+const int JOY_Y_PIN = 35;
+const int JOY_SW_PIN = 32;
+
+const int BTN_DRIVE_PIN = 25;  // 按键1：行驶模式
+const int BTN_CLIMB_PIN = 26;  // 按键2：越障模式
+const int BTN_ARM_PIN = 27;    // 按键3：机械臂模式
+const int BTN_RESET_PIN = 14;  // 按键4：全部复位
+
+const int LOW_THRESHOLD = 1200;
+const int HIGH_THRESHOLD = 2800;
+const bool JOY_X_INVERT = true;
+
+bool joyLeft(int joyX) {
+  if (JOY_X_INVERT) {
+    return joyX &gt; HIGH_THRESHOLD;
+  }
+
+  return joyX &lt; LOW_THRESHOLD;
+}
+
+bool joyRight(int joyX) {
+  if (JOY_X_INVERT) {
+    return joyX &lt; LOW_THRESHOLD;
+  }
+
+  return joyX &gt; HIGH_THRESHOLD;
+}
+
+// ===================== 模式、发送和显示状态 =====================
+
+const int MODE_DRIVE = 1;
+const int MODE_CLIMB = 2;
+const int MODE_ARM = 3;
+
+int mode = MODE_DRIVE;
+int currentClimbGroup = 0;  // 0=未选择，1=前越障，2=后越障
+
+const unsigned long SEND_INTERVAL_MS = 120;
+const unsigned long CLIMB_REPEAT_MS = 120;
+const unsigned long DISPLAY_INTERVAL_MS = 250;
+const unsigned long BUTTON_DEBOUNCE_MS = 30;
+
+char lastCmd = 0;
+unsigned long lastSendMs = 0;
+unsigned long lastClimbSendMs = 0;
+unsigned long lastDisplayMs = 0;
+
+struct ButtonState {
+  int pin;
+  bool stablePressed;
+  bool lastReading;
+  unsigned long lastChangeMs;
+};
+
+ButtonState btnDrive = {BTN_DRIVE_PIN, false, false, 0};
+ButtonState btnClimb = {BTN_CLIMB_PIN, false, false, 0};
+ButtonState btnArm = {BTN_ARM_PIN, false, false, 0};
+ButtonState btnReset = {BTN_RESET_PIN, false, false, 0};
+ButtonState btnJoy = {JOY_SW_PIN, false, false, 0};
+
+bool buttonPressed(ButtonState &amp;btn);
+
+// ===================== 遥测接收状态 =====================
+
+struct RemoteSensorData {
+  bool received;
+  bool waterOk;
+  bool doOk;
+  bool soilOk;
+  bool turbOk;
+
+  float waterTemp;
+  float waterPH;
+  uint32_t waterEC;
+  float dissolvedOxygen;
+
+  float soilTemp;
+  float soilHumi;
+  uint16_t soilEC;
+  float soilPH;
+
+  float turbVoltage;
+  unsigned long receivedMs;
+};
+
+RemoteSensorData telemetry = {};
+RemoteSensorData prevTelemetry = {};
+
+bool displayDirty = true;
+bool telemetryDirty = true;
+bool modeDirty = true;
+bool cmdDirty = true;
+
+char prevCmd = 0;
+int prevMode = -1;
+int prevClimbGroup = -1;
+unsigned long prevAgeSeconds = 0xFFFFFFFFUL;
+bool prevTelemetryRecent = false;
+
+const size_t TELEMETRY_BUFFER_SIZE = 400;
+char telemetryBuffer[TELEMETRY_BUFFER_SIZE];
+size_t telemetryLength = 0;
+bool telemetryReceiving = false;
+bool telemetryOverflow = false;
+
+
+// ===================== TFT 显示函数 =====================
+
+const char *modeText() {
+  if (mode == MODE_DRIVE) return &quot;DRIVE&quot;;
+  if (mode == MODE_CLIMB) return &quot;CLIMB&quot;;
+  return &quot;ARM&quot;;
+}
+
+const char *climbGroupText() {
+  if (currentClimbGroup == 1) return &quot;FRONT&quot;;
+  if (currentClimbGroup == 2) return &quot;REAR&quot;;
+  return &quot;NONE&quot;;
+}
+
+void printFloatData(bool received, bool ok, float value, int decimals) {
+  if (!received) {
+    tft.print(&quot;--&quot;);
+  } else if (!ok) {
+    tft.print(&quot;ERR&quot;);
+  } else {
+    tft.print(value, decimals);
+  }
+}
+
+void printUnsignedData(bool received, bool ok, unsigned long value) {
+  if (!received) {
+    tft.print(&quot;--&quot;);
+  } else if (!ok) {
+    tft.print(&quot;ERR&quot;);
+  } else {
+    tft.print(value);
+  }
+}
+
+void drawStaticLayout() {
+  if (!tftReady) return;
+
+  tft.fillScreen(ST77XX_BLACK);
+  tft.setTextWrap(false);
+  tft.setTextSize(1);
+
+  tft.fillRect(0, 0, 160, 20, ST77XX_BLUE);
+  tft.drawFastHLine(0, 20, 160, ST77XX_CYAN);
+  tft.drawFastHLine(0, 111, 160, ST77XX_BLUE);
+
+  tft.setTextColor(ST77XX_WHITE);
+  tft.setCursor(2, 6);
+  tft.print(&quot;MODE:&quot;);
+  tft.setCursor(66, 6);
+  tft.print(&quot;CMD:&quot;);
+
+  tft.setCursor(2, 26);
+  tft.print(&quot;WT:&quot;);
+  tft.setCursor(82, 26);
+  tft.print(&quot;PH:&quot;);
+
+  tft.setCursor(2, 44);
+  tft.print(&quot;WEC:&quot;);
+  tft.setCursor(91, 44);
+  tft.print(&quot;DO:&quot;);
+
+  tft.setCursor(2, 62);
+  tft.print(&quot;ST:&quot;);
+  tft.setCursor(82, 62);
+  tft.print(&quot;SH:&quot;);
+
+  tft.setCursor(2, 80);
+  tft.print(&quot;SEC:&quot;);
+  tft.setCursor(82, 80);
+  tft.print(&quot;SPH:&quot;);
+
+  tft.setCursor(2, 98);
+  tft.print(&quot;TURB:&quot;);
+
+  tft.setCursor(2, 117);
+  tft.print(&quot;CL:&quot;);
+  tft.setCursor(88, 117);
+  tft.print(&quot;AGE:&quot;);
+}
+
+void updateTopBar() {
+  bool telemetryRecent =
+    telemetry.received &amp;&amp;
+    millis() - telemetry.receivedMs &lt; 15000;
+
+  if (modeDirty || prevMode != mode) {
+    tft.fillRect(32, 4, 32, 12, ST77XX_BLUE);
+    tft.setTextColor(ST77XX_CYAN);
+    tft.setCursor(32, 6);
+    tft.print(modeText());
+    prevMode = mode;
+  }
+
+  if (cmdDirty || prevCmd != lastCmd) {
+    tft.fillRect(91, 4, 24, 12, ST77XX_BLUE);
+    tft.setTextColor(ST77XX_YELLOW);
+    tft.setCursor(91, 6);
+    tft.print(lastCmd == 0 ? &#x27;-&#x27; : lastCmd);
+    prevCmd = lastCmd;
+  }
+
+  if (telemetryDirty || telemetryRecent != prevTelemetryRecent) {
+    tft.fillRect(124, 4, 34, 12, ST77XX_BLUE);
+    tft.setTextColor(
+      telemetryRecent ? ST77XX_GREEN : ST77XX_YELLOW
+    );
+    tft.setCursor(124, 6);
+    tft.print(&quot;HC12&quot;);
+    prevTelemetryRecent = telemetryRecent;
+  }
+}
+
+void updateTelemetryArea() {
+  if (!telemetryDirty) return;
+
+  tft.setTextSize(1);
+  tft.setTextColor(ST77XX_WHITE);
+
+  tft.fillRect(20, 24, 56, 12, ST77XX_BLACK);
+  tft.setCursor(20, 26);
+  printFloatData(
+    telemetry.received,
+    telemetry.waterOk,
+    telemetry.waterTemp,
+    1
+  );
+
+  tft.fillRect(103, 24, 55, 12, ST77XX_BLACK);
+  tft.setCursor(103, 26);
+  printFloatData(
+    telemetry.received,
+    telemetry.waterOk,
+    telemetry.waterPH,
+    2
+  );
+
+  tft.fillRect(26, 42, 62, 12, ST77XX_BLACK);
+  tft.setCursor(26, 44);
+  printUnsignedData(
+    telemetry.received,
+    telemetry.waterOk,
+    telemetry.waterEC
+  );
+
+  tft.fillRect(110, 42, 48, 12, ST77XX_BLACK);
+  tft.setCursor(110, 44);
+  printFloatData(
+    telemetry.received,
+    telemetry.doOk,
+    telemetry.dissolvedOxygen,
+    2
+  );
+
+  tft.fillRect(20, 60, 56, 12, ST77XX_BLACK);
+  tft.setCursor(20, 62);
+  printFloatData(
+    telemetry.received,
+    telemetry.soilOk,
+    telemetry.soilTemp,
+    1
+  );
+
+  tft.fillRect(103, 60, 55, 12, ST77XX_BLACK);
+  tft.setCursor(103, 62);
+  printFloatData(
+    telemetry.received,
+    telemetry.soilOk,
+    telemetry.soilHumi,
+    1
+  );
+
+  tft.fillRect(26, 78, 50, 12, ST77XX_BLACK);
+  tft.setCursor(26, 80);
+  printUnsignedData(
+    telemetry.received,
+    telemetry.soilOk,
+    telemetry.soilEC
+  );
+
+  tft.fillRect(108, 78, 50, 12, ST77XX_BLACK);
+  tft.setCursor(108, 80);
+  printFloatData(
+    telemetry.received,
+    telemetry.soilOk,
+    telemetry.soilPH,
+    1
+  );
+
+  tft.fillRect(32, 96, 126, 12, ST77XX_BLACK);
+  tft.setCursor(32, 98);
+  printFloatData(
+    telemetry.received,
+    telemetry.turbOk,
+    telemetry.turbVoltage,
+    2
+  );
+  tft.print(&quot;V&quot;);
+
+  prevTelemetry = telemetry;
+}
+
+void updateBottomBar() {
+  unsigned long ageSeconds = telemetry.received
+    ? (millis() - telemetry.receivedMs) / 1000
+    : 0xFFFFFFFFUL;
+
+  if (
+    modeDirty ||
+    prevClimbGroup != currentClimbGroup
+  ) {
+    tft.fillRect(20, 114, 62, 13, ST77XX_BLACK);
+    tft.setTextColor(
+      mode == MODE_CLIMB ? ST77XX_GREEN : ST77XX_WHITE
+    );
+    tft.setCursor(20, 117);
+    tft.print(climbGroupText());
+    prevClimbGroup = currentClimbGroup;
+  }
+
+  if (telemetryDirty || ageSeconds != prevAgeSeconds) {
+    tft.fillRect(112, 114, 46, 13, ST77XX_BLACK);
+    tft.setTextColor(ST77XX_WHITE);
+    tft.setCursor(112, 117);
+
+    if (!telemetry.received) {
+      tft.print(&quot;--&quot;);
+    } else {
+      tft.print(ageSeconds);
+      tft.print(&quot;s&quot;);
+    }
+
+    prevAgeSeconds = ageSeconds;
+  }
+}
+
+void updateDisplayFast(bool force = false) {
+  if (!tftReady) return;
+
+  unsigned long now = millis();
+  unsigned long ageSeconds = telemetry.received
+    ? (now - telemetry.receivedMs) / 1000
+    : 0xFFFFFFFFUL;
+  bool telemetryRecent =
+    telemetry.received &amp;&amp;
+    now - telemetry.receivedMs &lt; 15000;
+
+  if (
+    ageSeconds != prevAgeSeconds ||
+    telemetryRecent != prevTelemetryRecent
+  ) {
+    displayDirty = true;
+  }
+
+  if (!force &amp;&amp; !displayDirty) return;
+  if (!force &amp;&amp; now - lastDisplayMs &lt; DISPLAY_INTERVAL_MS) return;
+
+  lastDisplayMs = now;
+
+  if (force) {
+    drawStaticLayout();
+    prevMode = -1;
+    prevCmd = 0;
+    prevClimbGroup = -1;
+    prevAgeSeconds = 0xFFFFFFFFUL;
+    prevTelemetryRecent = !telemetryRecent;
+    prevTelemetry = {};
+    telemetryDirty = true;
+    modeDirty = true;
+    cmdDirty = true;
+  }
+
+  updateTopBar();
+  updateTelemetryArea();
+  updateBottomBar();
+
+  displayDirty = false;
+  telemetryDirty = false;
+  modeDirty = false;
+  cmdDirty = false;
+}
+
+void showBootScreen() {
+  if (!tftReady) return;
+
+  tft.fillScreen(ST77XX_BLACK);
+  tft.setTextWrap(false);
+
+  tft.setTextColor(ST77XX_CYAN);
+  tft.setTextSize(2);
+  tft.setCursor(8, 12);
+  tft.println(&quot;TANO REMOTE&quot;);
+
+  tft.setTextColor(ST77XX_WHITE);
+  tft.setTextSize(1);
+  tft.setCursor(38, 44);
+  tft.println(&quot;HC-12 + TFT&quot;);
+
+  tft.setTextColor(ST77XX_GREEN);
+  tft.setCursor(32, 66);
+  tft.println(&quot;WAITING DATA&quot;);
+
+  tft.setTextColor(ST77XX_YELLOW);
+  tft.setTextSize(2);
+  tft.setCursor(12, 92);
+  tft.println(&quot;MODE: DRIVE&quot;);
+}
+
+// ===================== HC-12 遥测接收和解析 =====================
+
+void parseTelemetryLine(char *line) {
+  if (strncmp(line, &quot;$DATA,&quot;, 6) != 0) {
+    return;
+  }
+
+  bool parsedWaterTemp = false;
+  bool parsedWaterPH = false;
+  bool parsedWaterEC = false;
+  bool parsedDO = false;
+  bool parsedSoilTemp = false;
+  bool parsedSoilHumi = false;
+  bool parsedSoilEC = false;
+  bool parsedSoilPH = false;
+  bool parsedTurb = false;
+  bool parsedOKW = false;
+  bool parsedOKD = false;
+  bool parsedOKS = false;
+  bool parsedOKT = false;
+
+  char *savePtr = nullptr;
+  char *token = strtok_r(line, &quot;,&quot;, &amp;savePtr);
+
+  while (token != nullptr) {
+    char *equals = strchr(token, &#x27;=&#x27;);
+
+    if (equals != nullptr) {
+      *equals = &#x27;\0&#x27;;
+      const char *key = token;
+      const char *value = equals + 1;
+
+      if (strcmp(key, &quot;WT&quot;) == 0) {
+        telemetry.waterTemp = atof(value);
+        parsedWaterTemp = true;
+      } else if (strcmp(key, &quot;WPH&quot;) == 0) {
+        telemetry.waterPH = atof(value);
+        parsedWaterPH = true;
+      } else if (strcmp(key, &quot;WEC&quot;) == 0) {
+        telemetry.waterEC = strtoul(value, nullptr, 10);
+        parsedWaterEC = true;
+      } else if (strcmp(key, &quot;DO&quot;) == 0) {
+        telemetry.dissolvedOxygen = atof(value);
+        parsedDO = true;
+      } else if (strcmp(key, &quot;ST&quot;) == 0) {
+        telemetry.soilTemp = atof(value);
+        parsedSoilTemp = true;
+      } else if (strcmp(key, &quot;SH&quot;) == 0) {
+        telemetry.soilHumi = atof(value);
+        parsedSoilHumi = true;
+      } else if (strcmp(key, &quot;SEC&quot;) == 0) {
+        telemetry.soilEC = strtoul(value, nullptr, 10);
+        parsedSoilEC = true;
+      } else if (strcmp(key, &quot;SPH&quot;) == 0) {
+        telemetry.soilPH = atof(value);
+        parsedSoilPH = true;
+      } else if (strcmp(key, &quot;TURB&quot;) == 0) {
+        telemetry.turbVoltage = atof(value);
+        parsedTurb = true;
+      } else if (strcmp(key, &quot;OKW&quot;) == 0) {
+        telemetry.waterOk = atoi(value) == 1;
+        parsedOKW = true;
+      } else if (strcmp(key, &quot;OKD&quot;) == 0) {
+        telemetry.doOk = atoi(value) == 1;
+        parsedOKD = true;
+      } else if (strcmp(key, &quot;OKS&quot;) == 0) {
+        telemetry.soilOk = atoi(value) == 1;
+        parsedOKS = true;
+      } else if (strcmp(key, &quot;OKT&quot;) == 0) {
+        telemetry.turbOk = atoi(value) == 1;
+        parsedOKT = true;
+      }
+    }
+
+    token = strtok_r(nullptr, &quot;,&quot;, &amp;savePtr);
+  }
+
+  bool complete =
+    parsedWaterTemp &amp;&amp;
+    parsedWaterPH &amp;&amp;
+    parsedWaterEC &amp;&amp;
+    parsedDO &amp;&amp;
+    parsedSoilTemp &amp;&amp;
+    parsedSoilHumi &amp;&amp;
+    parsedSoilEC &amp;&amp;
+    parsedSoilPH &amp;&amp;
+    parsedTurb &amp;&amp;
+    parsedOKW &amp;&amp;
+    parsedOKD &amp;&amp;
+    parsedOKS &amp;&amp;
+    parsedOKT;
+
+  if (!complete) {
+    Serial.println(&quot;[HC12] 收到不完整的 $DATA 行，已忽略&quot;);
+    return;
+  }
+
+  telemetry.received = true;
+  telemetry.receivedMs = millis();
+
+  Serial.println(&quot;[HC12] 遥测数据已更新&quot;);
+  telemetryDirty = true;
+  displayDirty = true;
+}
+
+void readHC12Telemetry() {
+  while (HC12.available() &gt; 0) {
+    char c = HC12.read();
+
+    
+
+    if (c == &#x27;\r&#x27;) {
+      continue;
+    }
+
+    // 收到 $，认为一条新的数据开始
+    if (c == &#x27;$&#x27;) {
+      telemetryLength = 0;
+      telemetryReceiving = true;
+      telemetryOverflow = false;
+
+      telemetryBuffer[telemetryLength++] = c;
+      continue;
+    }
+
+    // 没收到 $ 之前，所有乱码都忽略
+    if (!telemetryReceiving) {
+      continue;
+    }
+
+    // 收到换行，说明一整行结束
+    if (c == &#x27;\n&#x27;) {
+      if (!telemetryOverflow &amp;&amp; telemetryLength &gt; 0) {
+        telemetryBuffer[telemetryLength] = &#x27;\0&#x27;;
+
+        Serial.print(&quot;\n[HC12] 完整遥测行: &quot;);
+        Serial.println(telemetryBuffer);
+
+        parseTelemetryLine(telemetryBuffer);
+      }
+
+      telemetryLength = 0;
+      telemetryReceiving = false;
+      telemetryOverflow = false;
+      continue;
+    }
+
+    // 正常保存字符
+    if (telemetryLength &lt; TELEMETRY_BUFFER_SIZE - 1) {
+      telemetryBuffer[telemetryLength++] = c;
+    } else {
+      telemetryLength = 0;
+      telemetryReceiving = false;
+      telemetryOverflow = true;
+      Serial.println(&quot;\n[HC12] 遥测行过长，已丢弃，等待下一条 $DATA&quot;);
+    }
+  }
+}
+
+// ===================== 命令和按键函数 =====================
+
+bool buttonPressed(ButtonState &amp;btn) {
+  bool readingPressed = digitalRead(btn.pin) == LOW;
+  unsigned long now = millis();
+
+  if (readingPressed != btn.lastReading) {
+    btn.lastChangeMs = now;
+    btn.lastReading = readingPressed;
+  }
+
+  if (now - btn.lastChangeMs &gt;= BUTTON_DEBOUNCE_MS) {
+    if (readingPressed != btn.stablePressed) {
+      btn.stablePressed = readingPressed;
+
+      if (btn.stablePressed) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
+bool isArmCommand(char cmd) {
+  return strchr(&quot;adwszp&quot;, cmd) != nullptr;
+}
+
+bool isVehicleCommand(char cmd) {
+  return strchr(&quot;FBLRSUJHIKNCX?&quot;, cmd) != nullptr;
+}
+
+bool isValidRemoteCommand(char cmd) {
+  return isVehicleCommand(cmd) || isArmCommand(cmd);
+}
+
+bool commandCanRepeatWhileHeld(char cmd) {
+   return isArmCommand(cmd) || cmd == &#x27;F&#x27; || cmd == &#x27;B&#x27; || cmd == &#x27;L&#x27; || cmd == &#x27;R&#x27;;
+}
+
+char normalizeInputCommand(char rawCmd) {
+  if (isArmCommand(rawCmd)) {
+    return rawCmd;
+  }
+
+  char upperCmd = (char)toupper((unsigned char)rawCmd);
+  if (isVehicleCommand(upperCmd)) {
+    return upperCmd;
+  }
+
+  return 0;
+}
+
+void sendCommand(char cmd, bool forceSend = false) {
+  if (!isValidRemoteCommand(cmd)) {
+    Serial.print(&quot;无效指令，未发送: &quot;);
+    Serial.println(cmd);
+    return;
+  }
+
+  unsigned long now = millis();
+
+  if (!forceSend &amp;&amp; now - lastSendMs &lt; SEND_INTERVAL_MS) {
+    return;
+  }
+
+  if (
+    !forceSend &amp;&amp;
+    cmd == lastCmd &amp;&amp;
+    !commandCanRepeatWhileHeld(cmd)
+  ) {
+    return;
+  }
+
+  HC12.print(&quot;$CMD,&quot;);
+  HC12.println(cmd);
+  Serial.print(&quot;发送指令: $CMD,&quot;);
+  Serial.println(cmd);
+
+  lastCmd = cmd;
+  lastSendMs = now;
+  cmdDirty = true;
+  displayDirty = true;
+}
+
+void sendClimbCommand(char cmd) {
+  unsigned long now = millis();
+
+  if (now - lastClimbSendMs &lt; CLIMB_REPEAT_MS) {
+    return;
+  }
+
+  HC12.print(&quot;$CMD,&quot;);
+  HC12.println(cmd);
+  Serial.print(&quot;发送越障步进指令: $CMD,&quot;);
+  Serial.println(cmd);
+
+  lastCmd = cmd;
+  lastClimbSendMs = now;
+  cmdDirty = true;
+  displayDirty = true;
+}
+
+void setMode(int newMode) {
+  if (mode == newMode) return;
+
+  mode = newMode;
+  lastCmd = 0;
+  modeDirty = true;
+  cmdDirty = true;
+  displayDirty = true;
+
+  if (mode == MODE_DRIVE) {
+    Serial.println(&quot;当前模式: 行驶模式&quot;);
+    sendCommand(&#x27;S&#x27;, true);
+  } else if (mode == MODE_CLIMB) {
+    Serial.println(&quot;当前模式: 越障模式&quot;);
+  } else if (mode == MODE_ARM) {
+    Serial.println(&quot;当前模式: 机械臂模式&quot;);
+    Serial.println(&quot;ARM: 左右=a/d，上下=w/s，摇杆按下=p，复位键=X+z&quot;);
+    sendCommand(&#x27;S&#x27;, true);
+  }
+
+  updateDisplayFast(true);
+}
+
+void readModeButtons() {
+  if (buttonPressed(btnDrive)) {
+    setMode(MODE_DRIVE);
+  }
+
+  if (buttonPressed(btnClimb)) {
+    setMode(MODE_CLIMB);
+  }
+
+  if (buttonPressed(btnArm)) {
+    setMode(MODE_ARM);
+  }
+
+  if (buttonPressed(btnReset)) {
+    sendCommand(&#x27;X&#x27;, true);
+
+    if (mode == MODE_ARM) {
+      sendCommand(&#x27;z&#x27;, true);
+    }
+
+    currentClimbGroup = 0;
+    displayDirty = true;
+  }
+}
+
+// ===================== 摇杆控制逻辑 =====================
+
+void handleDriveMode(int joyX, int joyY) {
+  if (joyY &gt; HIGH_THRESHOLD) {
+    sendCommand(&#x27;F&#x27;);
+  } else if (joyY &lt; LOW_THRESHOLD) {
+    sendCommand(&#x27;B&#x27;);
+  } else if (joyLeft(joyX)) {
+    sendCommand(&#x27;L&#x27;);
+  } else if (joyRight(joyX)) {
+    sendCommand(&#x27;R&#x27;);
+  } else {
+    sendCommand(&#x27;S&#x27;);
+  }
+}
+
+void handleClimbMode(int joyX, int joyY) {
+  if (buttonPressed(btnJoy)) {
+    if (currentClimbGroup == 1) {
+      sendCommand(&#x27;H&#x27;, true);
+    } else if (currentClimbGroup == 2) {
+      sendCommand(&#x27;N&#x27;, true);
+    } else {
+      Serial.println(&quot;还没有选择前/后越障组，摇杆按下暂不发送&quot;);
+    }
+
+    return;
+  }
+
+  if (joyY &gt; HIGH_THRESHOLD) {
+    sendClimbCommand(&#x27;U&#x27;);
+    currentClimbGroup = 1;
+  } else if (joyY &lt; LOW_THRESHOLD) {
+    sendClimbCommand(&#x27;J&#x27;);
+    currentClimbGroup = 1;
+  } else if (joyLeft(joyX)) {
+    sendClimbCommand(&#x27;K&#x27;);
+    currentClimbGroup = 2;
+  } else if (joyRight(joyX)) {
+    sendClimbCommand(&#x27;I&#x27;);
+    currentClimbGroup = 2;
+  }
+}
+
+void handleArmMode(int joyX, int joyY) {
+  if (buttonPressed(btnJoy)) {
+    sendCommand(&#x27;p&#x27;, true);
+    return;
+  }
+
+  if (joyY &gt; HIGH_THRESHOLD) {
+    sendCommand(&#x27;w&#x27;);
+  } else if (joyY &lt; LOW_THRESHOLD) {
+    sendCommand(&#x27;s&#x27;);
+  } else if (joyLeft(joyX)) {
+    sendCommand(&#x27;a&#x27;);
+  } else if (joyRight(joyX)) {
+    sendCommand(&#x27;d&#x27;);
+  }
+}
+
+bool readUsbTestCommands() {
+  bool sent = false;
+
+  while (Serial.available() &gt; 0) {
+    char rawCmd = Serial.read();
+
+    if (rawCmd == &#x27;\n&#x27; || rawCmd == &#x27;\r&#x27; || rawCmd == &#x27; &#x27;) {
+      continue;
+    }
+
+    char cmd = normalizeInputCommand(rawCmd);
+    if (cmd == 0) {
+      Serial.print(&quot;无效指令，未发送: &quot;);
+      Serial.println(rawCmd);
+      continue;
+    }
+
+    sendCommand(cmd, true);
+    sent = true;
+  }
+
+  return sent;
+}
+
+// ===================== Arduino 入口 =====================
+
+void setup() {
+  Serial.begin(115200);
+  HC12.begin(9600, SERIAL_8N1, HC12_RX, HC12_TX);
+
+  pinMode(JOY_X_PIN, INPUT);
+  pinMode(JOY_Y_PIN, INPUT);
+  pinMode(JOY_SW_PIN, INPUT_PULLUP);
+
+  pinMode(BTN_DRIVE_PIN, INPUT_PULLUP);
+  pinMode(BTN_CLIMB_PIN, INPUT_PULLUP);
+  pinMode(BTN_ARM_PIN, INPUT_PULLUP);
+  pinMode(BTN_RESET_PIN, INPUT_PULLUP);
+
+  tft.initR(INITR_BLACKTAB);
+  tft.setRotation(1);
+  tftReady = true;
+
+  showBootScreen();
+  delay(1000);
+  updateDisplayFast(true);
+
+  Serial.println(&quot;ESP32 遥控器端启动&quot;);
+  Serial.println(&quot;默认模式: 行驶模式&quot;);
+  Serial.println(&quot;按键1=DRIVE，按键2=CLIMB，按键3=ARM，按键4=复位&quot;);
+  Serial.println(&quot;等待车载 S3 回传 $DATA 遥测行&quot;);
+}
+
+void loop() {
+  readHC12Telemetry();
+
+  bool usbCommandSent = readUsbTestCommands();
+
+  readModeButtons();
+
+  int joyX = analogRead(JOY_X_PIN);
+  int joyY = analogRead(JOY_Y_PIN);
+
+  if (!usbCommandSent) {
+    if (mode == MODE_DRIVE) {
+      handleDriveMode(joyX, joyY);
+    } else if (mode == MODE_CLIMB) {
+      handleClimbMode(joyX, joyY);
+    } else if (mode == MODE_ARM) {
+      handleArmMode(joyX, joyY);
+    }
+  }
+
+  updateDisplayFast(false);
+}
+</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">Robot_Arm_ESP32_01_Serial_Control.ino</span><span class="file__note">机械臂：串口指令控制</span><button class="file__copy" type="button">复制</button></summary><pre><code>/*
+  Robot_Arm_ESP32_01_Serial_Control.ino
+
+  普通 ESP32 机械臂控制程序：
+  - 底座舵机负责左右旋转
+  - 大臂舵机负责上下运动
+  - 夹爪用于固定传感器，本程序暂时不动态控制夹爪
+  - 支持 USB 串口输入，也支持接收 ESP32-S3 转发来的串口命令
+
+  S3 到机械臂 ESP32 接线：
+  - ESP32-S3 IO21(TX) -&gt; 机械臂 ESP32 GPIO16(RX2)
+  - 两块板 GND 必须共地
+  - 可选回传：机械臂 ESP32 GPIO17(TX2) -&gt; ESP32-S3 IO47(RX)
+*/
+
+#include &lt;Arduino.h&gt;
+#include &lt;ESP32Servo.h&gt;
+#include &lt;ctype.h&gt;
+
+// ===================== 舵机引脚 =====================
+
+#define ARM_BASE_PIN 25   // 底座左右旋转舵机
+#define ARM_LIFT_PIN 26   // 大臂上下升降舵机
+
+// ===================== S3 串口链路 =====================
+
+#define ARM_LINK_RX 16    // 接 ESP32-S3 IO21(TX)
+#define ARM_LINK_TX 17    // 可选回传到 ESP32-S3 IO47(RX)
+
+HardwareSerial S3Link(2);
+
+// ===================== 可调参数 =====================
+
+int baseAngle = 90;       // 底座当前角度
+int liftAngle = 90;       // 大臂当前角度
+
+const int BASE_DEFAULT = 90;
+const int LIFT_DEFAULT = 90;
+
+const int BASE_MIN = 20;
+const int BASE_MAX = 160;
+
+const int LIFT_MIN = 30;
+const int LIFT_MAX = 150;
+
+const int ANGLE_STEP = 5;
+
+const int SERVO_HZ = 50;
+const int SERVO_MIN_US = 500;
+const int SERVO_MAX_US = 2500;
+
+// ===================== 舵机对象 =====================
+
+Servo baseServo;
+Servo liftServo;
+
+// ===================== 角度设置函数 =====================
+
+void setBaseAngle(int angle) {
+  baseAngle = constrain(angle, BASE_MIN, BASE_MAX);
+  baseServo.write(baseAngle);
+}
+
+void setLiftAngle(int angle) {
+  liftAngle = constrain(angle, LIFT_MIN, LIFT_MAX);
+  liftServo.write(liftAngle);
+}
+
+// ===================== 单步动作函数 =====================
+
+void baseLeft() {
+  setBaseAngle(baseAngle - ANGLE_STEP);
+  Serial.println(&quot;底座向左转一点&quot;);
+}
+
+void baseRight() {
+  setBaseAngle(baseAngle + ANGLE_STEP);
+  Serial.println(&quot;底座向右转一点&quot;);
+}
+
+void liftUp() {
+  setLiftAngle(liftAngle + ANGLE_STEP);
+  Serial.println(&quot;大臂向上抬一点&quot;);
+}
+
+void liftDown() {
+  setLiftAngle(liftAngle - ANGLE_STEP);
+  Serial.println(&quot;大臂向下放一点&quot;);
+}
+
+// ===================== 辅助函数 =====================
+
+void printAngles() {
+  Serial.print(&quot;当前角度: 底座=&quot;);
+  Serial.print(baseAngle);
+  Serial.print(&quot;, 大臂=&quot;);
+  Serial.println(liftAngle);
+}
+
+void resetArm() {
+  setBaseAngle(BASE_DEFAULT);
+  setLiftAngle(LIFT_DEFAULT);
+  Serial.println(&quot;机械臂已回默认位置&quot;);
+  printAngles();
+}
+
+void printHelp() {
+  Serial.println();
+  Serial.println(&quot;========== ESP32 机械臂控制 ==========&quot;);
+  Serial.println(&quot;USB 串口波特率: 115200&quot;);
+  Serial.println(&quot;S3 串口链路: RX=GPIO16, TX=GPIO17, 波特率=115200&quot;);
+  Serial.println();
+  Serial.println(&quot;A = 底座向左转一点&quot;);
+  Serial.println(&quot;D = 底座向右转一点&quot;);
+  Serial.println(&quot;W = 大臂向上抬一点&quot;);
+  Serial.println(&quot;S = 大臂向下放一点&quot;);
+  Serial.println(&quot;Z = 机械臂回默认位置&quot;);
+  Serial.println(&quot;P = 打印当前角度&quot;);
+  Serial.println(&quot;? = 打印帮助信息&quot;);
+  Serial.println();
+  Serial.println(&quot;提示: 车载 S3 输入小写 s，会转发成这里的大写 S。&quot;);
+  Serial.println(&quot;======================================&quot;);
+  Serial.println();
+}
+
+void handleCommand(char cmd) {
+  switch (cmd) {
+    case &#x27;A&#x27;:
+      baseLeft();
+      printAngles();
+      break;
+
+    case &#x27;D&#x27;:
+      baseRight();
+      printAngles();
+      break;
+
+    case &#x27;W&#x27;:
+      liftUp();
+      printAngles();
+      break;
+
+    case &#x27;S&#x27;:
+      liftDown();
+      printAngles();
+      break;
+
+    case &#x27;Z&#x27;:
+      resetArm();
+      break;
+
+    case &#x27;P&#x27;:
+      printAngles();
+      break;
+
+    case &#x27;?&#x27;:
+      printHelp();
+      break;
+
+    default:
+      Serial.print(&quot;未知命令: &quot;);
+      Serial.println(cmd);
+      Serial.println(&quot;输入 ? 查看帮助信息。&quot;);
+      break;
+  }
+}
+
+void readOneArmCommand(Stream &amp;port, const char *source) {
+  if (port.available() &lt;= 0) return;
+
+  char rawCmd = port.read();
+  if (rawCmd == &#x27;\n&#x27; || rawCmd == &#x27;\r&#x27; || rawCmd == &#x27; &#x27;) return;
+
+  char cmd = (char)toupper((unsigned char)rawCmd);
+
+  Serial.print(&quot;[&quot;);
+  Serial.print(source);
+  Serial.print(&quot;] 收到: &quot;);
+  Serial.println(cmd);
+
+  handleCommand(cmd);
+}
+
+// ===================== Arduino 入口 =====================
+
+void setup() {
+  Serial.begin(115200);
+  delay(1000);
+
+  Serial.println();
+  Serial.println(&quot;ESP32 机械臂程序启动&quot;);
+
+  S3Link.begin(115200, SERIAL_8N1, ARM_LINK_RX, ARM_LINK_TX);
+  Serial.println(&quot;S3 串口链路启动完成&quot;);
+
+  baseServo.setPeriodHertz(SERVO_HZ);
+  liftServo.setPeriodHertz(SERVO_HZ);
+
+  baseServo.attach(ARM_BASE_PIN, SERVO_MIN_US, SERVO_MAX_US);
+  liftServo.attach(ARM_LIFT_PIN, SERVO_MIN_US, SERVO_MAX_US);
+
+  resetArm();
+  printHelp();
+}
+
+void loop() {
+  readOneArmCommand(Serial, &quot;USB&quot;);
+  readOneArmCommand(S3Link, &quot;S3&quot;);
+}
+</code></pre></details></section>
+      <p class="note">三维模型含三代履带设计（SLDPRT / STEP），未作为代码入库。</p>
+      <div class="pager">
+  <a href="odor-e-nose.html"><span>← 上一个</span><b>气味指纹电子鼻</b></a>
+  <a class="next" href="avalanche-radar.html"><span>下一个 →</span><b>双雷达雪山模型与雪崩风险</b></a>
+</div>
+    </div>
+    <aside>
+  <div class="panel"><h3>规格</h3><dl class="kv"><div><dt>底盘</dt><dd>模块化履带</dd></div><div><dt>主控</dt><dd>3 × ESP32-S3</dd></div><div><dt>链路</dt><dd>HC-12 + PS2 摇杆 + TFT</dd></div><div><dt>探头</dt><dd>水温 · pH · 电导 · 溶解氧 · 浊度 + 土壤</dd></div><div><dt>数据</dt><dd>SD 卡 CSV</dd></div><div><dt>模型</dt><dd>RF · XGBoost · SVM · MLP</dd></div></dl></div>
+  <div class="panel"><h3>技术栈</h3><div class="chips" style="margin:0"><span>ESP32-S3</span><span>HC-12</span><span>PS2</span><span>TFT</span><span>Python</span><span>scikit-learn</span></div></div>
+  <div class="panel"><h3>文档</h3><ul class="docs"><li>中文研究计划<span>研究依据、问题、猜想与计划安排</span></li><li>基于 ESP32-S3 的模块化履带式环境感知机器人<span>系统设计与实现</span></li><li>森林—水体汞迁移感知与鱼类风险预测系统<span>完整论文稿</span></li></ul></div>
+</aside>
+  </div>
+</main>
+<footer><div class="wrap foot">
+  <a href="../index.html">← 全部项目</a>
+  <a href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">源码与素材 ↗</a>
+</div></footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

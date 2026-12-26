@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PPT 生成工具 · 离线版</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brandwrap">
+    <div class="logo">P</div>
+    <div class="brandtext">
+      <h1>PPT 生成工具</h1>
+      <p class="sub">完全离线 · 不用联网 · 按下面三步填写，点右上角即可生成 .pptx 文件</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="ghost" id="btnSample" type="button">载入示例</button>
+    <button class="ghost" id="btnClear" type="button">清空</button>
+    <button class="primary" id="btnGenerate" type="button">生成 PPT</button>
+  </div>
+</header>
+
+<main class="layout">
+
+  <section class="left">
+    <ol class="steps">
+
+      <li class="card">
+        <div class="step-head"><span class="num">1</span><h2>填写封面信息</h2></div>
+        <p class="hint">这些文字会出现在第 1 页（封面）上。日期留空则不显示。</p>
+        <div class="grid">
+          <label class="field span2"><span>主标题</span>
+            <input id="fTitle" type="text" placeholder="例如：智慧课堂解决方案">
+          </label>
+          <label class="field span2"><span>副标题（可留空）</span>
+            <input id="fSubtitle" type="text" placeholder="例如：面向中小学的数字化教学新体验">
+          </label>
+          <label class="field"><span>汇报人 / 单位</span>
+            <input id="fAuthor" type="text" placeholder="例如：教学研发部">
+          </label>
+          <label class="field"><span>日期</span>
+            <input id="fDate" type="text" placeholder="例如：2026-12-15">
+          </label>
+        </div>
+      </li>
+
+      <li class="card">
+        <div class="step-head"><span class="num">2</span><h2>写内容大纲</h2></div>
+        <p class="hint">
+          每写一行 <code># 页标题</code> 就是一页；<code>- </code> 开头是要点；行首空两格再写 <code>- </code> 是子要点；
+          <code>&gt;</code> 开头的内容放进「演讲者备注」（放映时看不到）；单独一行写 <code>[img1]</code> 可插入图片库里的图。
+        </p>
+        <textarea id="outline" spellcheck="false" placeholder="# 第一页标题&#10;- 要点一&#10;- 要点二&#10;  - 子要点&#10;&#10;# 第二页标题&#10;- 要点一"></textarea>
+        <div class="imgbar">
+          <label class="filebtn">＋ 选择图片文件<input type="file" id="imgInput" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden></label>
+          <span class="paste-tip">或截图后直接按 <kbd>Ctrl</kbd> + <kbd>V</kbd> 粘贴到这里</span>
+          <div class="img-list" id="imgList"></div>
+        </div>
+        <p class="hint tiny">图片会编号为 img1、img2…，在正文里单起一行写 <code>[img1]</code>，该图就排在那一页右侧。粘贴时会自动把 <code>[imgN]</code> 插到光标所在处。</p>
+      </li>
+
+      <li class="card">
+        <div class="step-head"><span class="num">3</span><h2>选样式、定保存位置</h2></div>
+        <p class="hint">点一个配色，右侧预览立即变化。</p>
+        <div class="themes" id="themeList"></div>
+
+        <div class="grid">
+          <label class="field"><span>画布比例</span>
+            <select id="fRatio">
+              <option value="16:9">16:9 宽屏（推荐）</option>
+              <option value="4:3">4:3 投影</option>
+            </select>
+          </label>
+          <label class="field"><span>每页页脚文字（可留空）</span>
+            <input id="fFooter" type="text" placeholder="例如：内部资料 · 请勿外传">
+          </label>
+          <label class="field"><span>文件名（留空则用主标题）</span>
+            <input id="fName" type="text" placeholder="留空自动使用主标题">
+          </label>
+          <label class="check"><input id="fPageNum" type="checkbox" checked><span>显示页码</span></label>
+        </div>
+
+        <div class="outbox">
+          <div class="outrow">
+            <div>
+              <div class="outlabel">文件保存位置</div>
+              <div id="dirText" class="dirtext">未设置 —— 生成时会弹出「另存为」让你选位置</div>
+            </div>
+            <div class="outbtns">
+              <button class="ghost" id="btnPickDir" type="button">选择文件夹</button>
+              <button class="ghost tiny-btn" id="btnResetDir" type="button">清除</button>
+            </div>
+          </div>
+          <p class="hint tiny">
+            浏览器的安全规则只允许写入你亲手选中的文件夹，无法直接读写任意路径；选一次会被记住，之后每次生成都会自动写入该文件夹（首次可能再问一次写入授权）。
+            如果你的浏览器不支持（如 Firefox），会自动改为普通下载到默认下载目录。
+          </p>
+        </div>
+      </li>
+
+    </ol>
+  </section>
+
+  <aside class="right">
+    <div class="preview-head">
+      <span class="ph-title">实时预览</span>
+      <span id="pageInfo" class="muted"></span>
+    </div>
+    <div id="preview" class="preview"></div>
+  </aside>
+
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script src="vendor/pptxgen.bundle.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

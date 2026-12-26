@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全向球蛇形机器人 · 项目档案</title>
+<meta name="description" content="球内平衡车 + 电位器测角 + 远程开关；控制板当中转站，把角度数据分发给一排小球。">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="">
+<header class="topbar"><div class="wrap topbar__in"><a class="back" href="../index.html">← 全部项目</a>
+<nav class="topnav"><a href="../index.html#works">项目</a><a href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">GitHub</a></nav>
+</div></header>
+<main class="wrap">
+  <div class="phero">
+    <p class="path"><b>04</b> / 机器人 / 2026</p>
+    <h1>全向球蛇形机器人</h1>
+    <p class="en">Omnidirectional ball robot array</p>
+    <p class="lede">球内平衡车 + 电位器测角 + 远程开关；控制板当中转站，把角度数据分发给一排小球。</p>
+    <div class="chips"><span>球形机器人</span><span>电位器</span><span>ADC</span><span>低功耗</span></div>
+    
+  </div>
+  <div class="pbody">
+    <div>
+      <section class="sec"><h2>概览</h2><p>结构是“球中球”：外壳球体里放一台平衡车，靠内部机构的重心变化让球滚动；一条连接结构把多个球串起来，形成可弯折的“蛇”。</p><p>调试初期内部一直甩动停不下来，排查后是原始 PWM 值给得太大，超过机构的可控范围；把 PWM 降下来，小球就能稳定运动。这是整个项目里最有价值的一次定位。</p><p>控制上加了电位器并打通 ADC 读取，用实测角度替代开环估角；控制板作为中转站，把收到的角度数据分发给各台小车，让每个球按不同角度调整姿态。</p><p>续航上选型并加装了远程开关，静态工作电流 5–10 mA，不开壳也能断电，解决了装置装好之后没法关机的尴尬。</p><p>后续要做的是：重做一颗机械结构有问题的小球、改电位器底座的打印件、把远程开关全部装完，再做整机测试与爬坡实验。</p></section>
+      <section class="sec"><h2>关键设计</h2><ul class="plist"><li><span class="idx">01</span><div><h4>先修控制再谈功能</h4><p>PWM 上限直接决定机构能不能稳住，降幅比加算法更有效。</p></div></li><li><span class="idx">02</span><div><h4>角度闭环的起点</h4><p>电位器 + ADC 让每个球知道自己的真实姿态，才有了“按不同角度调整”的前提。</p></div></li><li><span class="idx">03</span><div><h4>静态功耗</h4><p>远程开关把待机电流压到 5–10 mA，是能长期放着的前提。</p></div></li></ul></section>
+      
+      <section class="sec"><h2>代码</h2><details class="file" open><summary class="file__bar"><span class="file__name">3daicong.ino</span><span class="file__note">小球运行主程序</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &lt;esp_now.h&gt;
+#include &lt;WiFi.h&gt;
+
+#define STBY  22
+#define PWMA  19
+#define AIN1  23
+#define AIN2  18
+#define BIN1 32
+#define BIN2 33
+#define PWMB 25
+
+#define DEVICE_ID 1  
+
+int motorSpeed = 150;
+
+typedef struct {
+  int to_device;
+  int action;
+} Packet;
+Packet recvData;
+
+void carForward()
+{
+  digitalWrite(AIN1,HIGH);digitalWrite(AIN2,LOW);
+  analogWrite(PWMA,motorSpeed);
+  digitalWrite(BIN1,HIGH);digitalWrite(BIN2,LOW);
+  analogWrite(PWMB,motorSpeed);
+}
+void carBackward()
+{
+  digitalWrite(AIN1,LOW);digitalWrite(AIN2,HIGH);
+  analogWrite(PWMA,motorSpeed);
+  digitalWrite(BIN1,LOW);digitalWrite(BIN2,HIGH);
+  analogWrite(PWMB,motorSpeed);
+}
+void carTurnLeft()
+{
+  digitalWrite(AIN1,LOW);digitalWrite(AIN2,HIGH);
+  analogWrite(PWMA,motorSpeed);
+  digitalWrite(BIN1,HIGH);digitalWrite(BIN2,LOW);
+  analogWrite(PWMB,motorSpeed);
+}
+void carTurnRight()
+{
+  digitalWrite(AIN1,HIGH);digitalWrite(AIN2,LOW);
+  analogWrite(PWMA,motorSpeed);
+  digitalWrite(BIN1,LOW);digitalWrite(BIN2,HIGH);
+  analogWrite(PWMB,motorSpeed);
+}
+void carStop()
+{
+  analogWrite(PWMA,0);
+  digitalWrite(AIN1,HIGH);digitalWrite(AIN2,HIGH);
+  analogWrite(PWMB,0);
+  digitalWrite(BIN1,HIGH);digitalWrite(BIN2,HIGH);
+}
+
+void recvCallback(const esp_now_recv_info_t *recvInfo, const uint8_t *recvBuf, int len)
+{
+  memcpy(&amp;recvData, recvBuf, sizeof(recvData));
+  Serial.print(&quot;目标设备：&quot;);
+  Serial.print(recvData.to_device);
+  Serial.print(&quot;  收到指令 action = &quot;);
+  Serial.println(recvData.action);
+
+  // ========== 新增判断：只执行发给自己的指令 ==========
+  if(recvData.to_device != DEVICE_ID){
+    return; // 不是发给本车，直接退出，不执行电机动作
+  }
+
+  // 每次收到数据包先刹车，再执行新动作，解决指令残留
+  carStop();
+  delay(20);
+
+  switch(recvData.action)
+  {
+    case 1: carForward(); break;
+    case 2: carBackward(); break;
+    case 3: carTurnLeft(); break;
+    case 4: carTurnRight(); break;
+    case 0: carStop(); break;
+  }
+}
+
+void setup()
+{
+  Serial.begin(115200);
+  pinMode(STBY,OUTPUT);
+  pinMode(PWMA,OUTPUT);
+  pinMode(AIN1,OUTPUT);
+  pinMode(AIN2,OUTPUT);
+  pinMode(PWMB,OUTPUT);
+  pinMode(BIN1,OUTPUT);
+  pinMode(BIN2,OUTPUT);
+  
+  digitalWrite(STBY,HIGH);
+  carStop();
+
+  WiFi.mode(WIFI_STA);
+  WiFi.channel(1);
+  delay(500);
+
+  Serial.print(&quot;小车MAC地址：&quot;);
+  Serial.println(WiFi.macAddress());
+  Serial.print(&quot;本车设备ID：&quot;);
+  Serial.println(DEVICE_ID);
+
+  if(esp_now_init() == ESP_OK){
+    esp_now_register_recv_cb(recvCallback);
+    Serial.println(&quot;小车ESP-NOW接收端就绪&quot;);
+  }else{
+    Serial.println(&quot;小车ESP-NOW初始化失败&quot;);
+  }
+}
+
+void loop()
+{
+
+}</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">3dai.ino</span><span class="file__note">遥控端</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &lt;esp_now.h&gt;
+#include &lt;WiFi.h&gt;
+
+// 从机1 小车MAC
+
+uint8_t slaveCar1MAC[] = {0xA8, 0x03, 0x2A, 0xE3, 0x5C, 0x54};
+uint8_t slaveCar2MAC[] = {0x84, 0x1F, 0xE8, 0x1B, 0x15, 0xCC};
+
+// 84:1F:E8:1B:15:CC
+// 绿=前进12 黄=后退14 红=左转27 蓝=右转26 黑=停止25
+
+
+#define KEY_FORWARD  12
+#define KEY_BACKWARD 14
+#define KEY_LEFT     27
+#define KEY_RIGHT    26
+#define KEY_STOP     25
+
+typedef struct {
+  int to_device;  // 1=一号车 2=二号车
+  int action;
+} Packet;
+Packet sendData;
+
+// 发送回调函数
+void sendCallback(const wifi_tx_info_t *tx_info, esp_now_send_status_t status) {
+  Serial.print(&quot;发送状态：&quot;);
+  Serial.println(status == ESP_NOW_SEND_SUCCESS ? &quot;成功&quot; : &quot;失败&quot;);
+}
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.mode(WIFI_STA);
+  WiFi.channel(1);
+
+  // 按键输入
+  pinMode(KEY_FORWARD, INPUT);
+  pinMode(KEY_BACKWARD, INPUT);
+  pinMode(KEY_LEFT, INPUT);
+  pinMode(KEY_RIGHT, INPUT);
+  pinMode(KEY_STOP, INPUT);
+
+  // ESP-NOW初始化
+  if (esp_now_init() != ESP_OK)
+  {
+    Serial.println(&quot;ESP-NOW初始化失败&quot;);
+    return;
+  }
+  esp_now_register_send_cb(sendCallback);
+
+  // ===================== 添加一号小车对等设备 =====================
+  esp_now_del_peer(slaveCar1MAC);
+  esp_now_peer_info_t peerInfo1;
+  memset(&amp;peerInfo1, 0, sizeof(peerInfo1));
+  memcpy(peerInfo1.peer_addr, slaveCar1MAC, 6);
+  peerInfo1.channel = 1;
+  peerInfo1.encrypt = false;
+  esp_now_add_peer(&amp;peerInfo1);
+
+  // ===================== 新增：添加二号小车对等设备 =====================
+  esp_now_del_peer(slaveCar2MAC);
+  esp_now_peer_info_t peerInfo2;
+  memset(&amp;peerInfo2, 0, sizeof(peerInfo2));
+  memcpy(peerInfo2.peer_addr, slaveCar2MAC, 6);
+  peerInfo2.channel = 1;
+  peerInfo2.encrypt = false;
+  esp_now_add_peer(&amp;peerInfo2);
+
+  Serial.println(&quot;双小车遥控就绪&quot;);
+}
+
+void loop() {
+  static uint32_t t = 0;
+  if (millis() - t &lt; 80) return;
+  t = millis();
+
+  int action = 0; // 默认停止
+  if (digitalRead(KEY_FORWARD) == HIGH)
+  {
+    action = 1;
+    Serial.println(&quot;前进 action=1&quot;);
+  }
+  else if (digitalRead(KEY_BACKWARD) == HIGH)
+  {
+    action = 2;
+    Serial.println(&quot;后退 action=2&quot;);
+  }
+  else if (digitalRead(KEY_LEFT) == HIGH)
+  {
+    action = 3;
+    Serial.println(&quot;左转 action=3&quot;);
+  }
+  else if (digitalRead(KEY_RIGHT) == HIGH)
+  {
+    action = 4;
+    Serial.println(&quot;右转 action=4&quot;);
+  }
+  else if (digitalRead(KEY_STOP) == HIGH)
+  {
+    action = 0;
+    Serial.println(&quot;停止 action=0&quot;);
+  }
+
+  sendData.action = action;
+
+  // 发给一号小车 to_device=1
+  sendData.to_device = 1;
+  esp_now_send(slaveCar1MAC, (uint8_t *)&amp;sendData, sizeof(sendData));
+
+  // 发给二号小车 to_device=2
+  sendData.to_device = 2;
+  esp_now_send(slaveCar2MAC, (uint8_t *)&amp;sendData, sizeof(sendData));
+}</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">4.ino</span><span class="file__note">按键切换 + 遥控合并版</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &lt;esp_now.h&gt;
+#include &lt;WiFi.h&gt;
+
+uint8_t slaveCar1MAC[] = {0xA8, 0x03, 0x2A, 0xE3, 0x5C, 0x54};
+uint8_t slaveCar2MAC[] = {0x84, 0x1F, 0xE8, 0x1B, 0x15, 0xCC};
+
+// 绿=前进12 黄=后退14 红=左转27 蓝=右转26 黑=模式切换25
+#define KEY_FORWARD  12
+#define KEY_BACKWARD 14
+#define KEY_LEFT     27
+#define KEY_RIGHT    26
+#define KEY_SWITCH   25
+
+typedef struct {
+  int to_device;  // 1=一号车 2=二号车
+  int action;
+} Packet;
+Packet sendData;
+
+// 控制模式 1:仅1号 2:仅2号 3:双车同控
+uint8_t ctrlMode = 1;
+// 按键消抖标记
+bool switchKeyLast = false;
+
+void sendCallback(const wifi_tx_info_t *tx_info, esp_now_send_status_t status) {
+  Serial.print(&quot;发送状态：&quot;);
+  Serial.println(status == ESP_NOW_SEND_SUCCESS ? &quot;成功&quot; : &quot;失败&quot;);
+}
+
+void printModeTip()
+{
+  Serial.print(&quot;当前控制模式：&quot;);
+  if(ctrlMode == 1) Serial.println(&quot;仅1号小车&quot;);
+  else if(ctrlMode == 2) Serial.println(&quot;仅2号小车&quot;);
+  else if(ctrlMode == 3) Serial.println(&quot;1+2号小车同步控制&quot;);
+}
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.mode(WIFI_STA);
+  WiFi.channel(1);
+
+  // 按键输入
+  pinMode(KEY_FORWARD, INPUT);
+  pinMode(KEY_BACKWARD, INPUT);
+  pinMode(KEY_LEFT, INPUT);
+  pinMode(KEY_RIGHT, INPUT);
+  pinMode(KEY_SWITCH, INPUT);
+
+  // ESP-NOW初始化
+  if (esp_now_init() != ESP_OK)
+  {
+    Serial.println(&quot;ESP-NOW初始化失败&quot;);
+    return;
+  }
+  esp_now_register_send_cb(sendCallback);
+
+  // 添加一号小车对等设备
+  esp_now_del_peer(slaveCar1MAC);
+  esp_now_peer_info_t peerInfo1;
+  memset(&amp;peerInfo1, 0, sizeof(peerInfo1));
+  memcpy(peerInfo1.peer_addr, slaveCar1MAC, 6);
+  peerInfo1.channel = 1;
+  peerInfo1.encrypt = false;
+  esp_now_add_peer(&amp;peerInfo1);
+
+  // 添加二号小车对等设备
+  esp_now_del_peer(slaveCar2MAC);
+  esp_now_peer_info_t peerInfo2;
+  memset(&amp;peerInfo2, 0, sizeof(peerInfo2));
+  memcpy(peerInfo2.peer_addr, slaveCar2MAC, 6);
+  peerInfo2.channel = 1;
+  peerInfo2.encrypt = false;
+  esp_now_add_peer(&amp;peerInfo2);
+
+  Serial.println(&quot;双小车遥控就绪，按键25切换控制对象&quot;);
+  printModeTip();
+}
+
+void sendCmd(int act)
+{
+  sendData.action = act;
+  if(ctrlMode == 1)
+  {
+    sendData.to_device = 1;
+    esp_now_send(slaveCar1MAC, (uint8_t *)&amp;sendData, sizeof(sendData));
+  }
+  else if(ctrlMode == 2)
+  {
+    sendData.to_device = 2;
+    esp_now_send(slaveCar2MAC, (uint8_t *)&amp;sendData, sizeof(sendData));
+  }
+  else if(ctrlMode == 3)
+  {
+    sendData.to_device = 1;
+    esp_now_send(slaveCar1MAC, (uint8_t *)&amp;sendData, sizeof(sendData));
+    sendData.to_device = 2;
+    esp_now_send(slaveCar2MAC, (uint8_t *)&amp;sendData, sizeof(sendData));
+  }
+}
+
+void loop() {
+  static uint32_t t = 0;
+  if (millis() - t &lt; 80) return;
+  t = millis();
+
+  // 模式切换按键消抖检测
+  bool switchKeyNow = digitalRead(KEY_SWITCH);
+  if(switchKeyNow == HIGH &amp;&amp; switchKeyLast == false)
+  {
+    // 循环切换 1→2→3→1
+    ctrlMode++;
+    if(ctrlMode &gt; 3) ctrlMode = 1;
+    printModeTip();
+  }
+  switchKeyLast = switchKeyNow;
+
+  int action = 0;
+  if (digitalRead(KEY_FORWARD) == HIGH)
+  {
+    action = 1;
+    Serial.println(&quot;前进 action=1&quot;);
+  }
+  else if (digitalRead(KEY_BACKWARD) == HIGH)
+  {
+    action = 2;
+    Serial.println(&quot;后退 action=2&quot;);
+  }
+  else if (digitalRead(KEY_LEFT) == HIGH)
+  {
+    action = 3;
+    Serial.println(&quot;左转 action=3&quot;);
+  }
+  else if (digitalRead(KEY_RIGHT) == HIGH)
+  {
+    action = 4;
+    Serial.println(&quot;右转 action=4&quot;);
+  }
+  else
+  {
+    action = 0;
+  }
+
+  sendCmd(action);
+}</code></pre></details></section>
+      
+      <div class="pager">
+  <a href="climbing-robot.html"><span>← 上一个</span><b>四足攀爬机器人 + 三自由度机械臂</b></a>
+  <a class="next" href="hc12-river-car.html"><span>下一个 →</span><b>HC-12 遥控小车（河道监测）</b></a>
+</div>
+    </div>
+    <aside>
+  <div class="panel"><h3>规格</h3><dl class="kv"><div><dt>形态</dt><dd>球内平衡车 + 多球串联</dd></div><div><dt>测角</dt><dd>电位器 + ADC</dd></div><div><dt>拓扑</dt><dd>控制板中转，角度数据分发</dd></div><div><dt>待机</dt><dd>远程开关 5–10 mA</dd></div></dl></div>
+  <div class="panel"><h3>技术栈</h3><div class="chips" style="margin:0"><span>Arduino</span><span>平衡车</span><span>ADC</span><span>电位器</span><span>3D 打印</span></div></div>
+  <div class="panel"><h3>文档</h3><ul class="docs"><li>Samuel 项目推进进度<span>本次修改点、测试与后续工作</span></li><li>全向球蛇形机器人优化及维修进度<span>结构与维修记录</span></li></ul></div>
+</aside>
+  </div>
+</main>
+<footer><div class="wrap foot">
+  <a href="../index.html">← 全部项目</a>
+  <a href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">源码与素材 ↗</a>
+</div></footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>延迟感知相位提前 EID 外骨骼 · 项目档案</title>
+<meta name="description" content="补的不只是幅值，而是时间：把闭环延迟折成相位负担 Λ = ωτ，只预测控制系统真正需要的短时未来扰动。">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="">
+<header class="topbar"><div class="wrap topbar__in"><a class="back" href="../index.html">← 全部项目</a>
+<nav class="topnav"><a href="../index.html#works">项目</a><a href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">GitHub</a></nav>
+</div></header>
+<main class="wrap">
+  <div class="phero">
+    <p class="path"><b>12</b> / 数据与算法 / 2026</p>
+    <h1>延迟感知相位提前 EID 外骨骼</h1>
+    <p class="en">Latency-aware phase-advance EID for tremor suppression</p>
+    <p class="lede">补的不只是幅值，而是时间：把闭环延迟折成相位负担 Λ = ωτ，只预测控制系统真正需要的短时未来扰动。</p>
+    <div class="chips"><span>EID</span><span>震颤抑制</span><span>相位预测</span><span>Simulink</span></div>
+    <div class="pcover"><img src="../assets/img/eid-exo/01.jpg" alt="延迟感知相位提前 EID 外骨骼"></div>
+  </div>
+  <div class="pbody">
+    <div>
+      <section class="sec"><h2>概览</h2><p>基线方案用轻量腕部外骨骼 + 等效输入扰动（EID）控制：把人体腕部参数变化、未建模非线性与震颤作用统一表示成输入端的等效扰动，再从中提取震颤频段实时补偿。这样不必为每位患者建高精度个体动力学模型——这条 backbone 被完整保留。</p><p>被忽略的是时间。采样、状态估计、滤波、计算、电机驱动与机械传递都会引入延迟；对低频自主运动影响不大，但对几赫兹的震颤，几十毫秒就是显著的相位偏移。控制器可能已经估对了“要抵消多少”，却在错误的时间把力矩打出去。</p><p>把窄带震颤近似成 d(t) = A·sin(ωt)，总延迟 τ 后的反相补偿是 u(t) = −A·sin[ω(t−τ)]，叠加后的残余幅值 A_res = 2A·|sin(ωτ/2)|。真正有解释力的量因此不是 τ 本身，而是无量纲的相位负担 Λ = ωτ：同样 20 ms，对 6 Hz 震颤约对应 43° 的相位偏移，频率越高越糟。</p><p>验证分三层：先用简化腕部动力学与可控延迟把机制隔离出来；再用真实患者记录做信号重放（patient_030 的放松、负重、拉伸保持三段，右腕 Z 轴加速度与陀螺仪）；随后引入 OpenSim 腕部肌骨模型增加真实性，条件允许时再做硬件闭环。</p><p>临床疗效、长期佩戴舒适性与多自由度推广不在本阶段要证明的范围内，这一点在方案里写得很清楚——不做过度宣称。</p></section>
+      <section class="sec"><h2>关键设计</h2><ul class="plist"><li><span class="idx">01</span><div><h4>相位负担而非延迟</h4><p>Λ = ωτ 把“多少毫秒”换算成“错开多少度”，不同频率的严重程度可以直接比。</p></div></li><li><span class="idx">02</span><div><h4>只预测必要的未来</h4><p>不是重建整段震颤，而是预测控制系统真正需要在下一拍施加的那一小段。</p></div></li><li><span class="idx">03</span><div><h4>三层验证</h4><p>简化模型 → 真实记录重放 → 肌骨模型 / 硬件，每层只回答一个问题。</p></div></li><li><span class="idx">04</span><div><h4>保留自主运动</h4><p>选择性只抵消不自主震颤，是这类装置能不能被患者接受的前提。</p></div></li></ul></section>
+      
+      <section class="sec"><h2>代码</h2><details class="file"><summary class="file__bar"><span class="file__name">eid.cpp</span><span class="file__note">EID 控制器实现</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &quot;eid.h&quot;
+
+EidController::EidController() {
+    // 初始化状态变量
+    gyro_prev = 0.0;
+    accel_est = 0.0;
+    bpf_x1 = 0; bpf_x2 = 0; bpf_y1 = 0; bpf_y2 = 0;
+    lead_x1 = 0;
+}
+
+void EidController::init(float control_dt, float kp, float kd, float advance_time, float gain, float map_coeff) {
+    dt = control_dt;
+    Kp = kp;
+    Kd = kd;
+    T_advance = advance_time;
+    eid_gain = gain;
+    current_map = map_coeff;
+
+    // 预设 6Hz 带通滤波器系数 (Fs=1000Hz)
+    // 如果需要动态调整频率，可在此处添加计算逻辑
+    bpf_b0 = 0.0058; bpf_b1 = 0.0; bpf_b2 = -0.0058;
+    bpf_a1 = -1.911; bpf_a2 = 0.923;
+}
+
+int16_t EidController::calculate(float angle, float gyro) {
+    // 1. 角加速度估计 (可选，用于更高级的观测器，此处保留接口)
+    float accel_raw = (gyro - gyro_prev) / dt;
+    accel_est = 0.2 * accel_raw + 0.8 * accel_est;
+    gyro_prev = gyro;
+
+    // 2. 基础 PD 控制
+    float error = 0.0 - angle;
+    float error_rate = 0.0 - gyro;
+    float u_pd = Kp * error + Kd * error_rate;
+
+    // 3. EID 等效扰动估计 (带通滤波)
+    float bpf_in = error;
+    float bpf_out = bpf_b0 * bpf_in + bpf_b1 * bpf_x1 + bpf_b2 * bpf_x2 
+                  - bpf_a1 * bpf_y1 - bpf_a2 * bpf_y2;
+    
+    bpf_x2 = bpf_x1; bpf_x1 = bpf_in;
+    bpf_y2 = bpf_y1; bpf_y1 = bpf_out;
+    
+    float disturb_est = bpf_out;
+
+    // 4. 相位提前补偿 (泰勒一阶预测)
+    float disturb_rate = (disturb_est - lead_x1) / dt;
+    lead_x1 = disturb_est;
+    float disturb_advanced = disturb_est + T_advance * disturb_rate;
+
+    // 5. 总控制量
+    float u_total = u_pd - eid_gain * disturb_advanced;
+
+    // 6. 映射为电流
+    return (int16_t)(u_total * current_map);
+}</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">eidw.ino</span><span class="file__note">外骨骼主程序</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &quot;WitIMU.h&quot;
+#include &quot;dj.h&quot;
+#include &quot;eid.h&quot;
+
+// ================= 全局对象实例化 =================
+WitIMU imuSensor;
+DJI_MotorSystem motorSystem; 
+EidController eidAlgo;       
+
+// 定义定时器指针
+hw_timer_t *controlTimer = NULL;
+
+// 用于标记是否需要执行算法（提高中断安全性）
+volatile bool dataReady = false;
+
+// ================= 1kHz 中断服务函数 =================
+void IRAM_ATTR onControlTimer() {
+    // 在中断里只做最简单的标记，或者读取最基础的寄存器
+    // 避免在中断里做复杂的浮点运算，防止系统崩溃
+    dataReady = true; 
+}
+
+void setup() {
+    Serial.begin(115200);
+    delay(2000); 
+    Serial.println(&quot;Initializing Modular Tremor Suppression System (Core 3.0.7)...&quot;);
+
+    // 1. 初始化硬件库
+    imuSensor.begin();
+    motorSystem.begin();
+
+    // 2. 初始化算法库
+    eidAlgo.init(0.001, 15.0, 0.8, 0.006, 1.2, 1000.0);
+
+    // 3. 配置 1kHz 硬件定时器 (ESP32 Core 3.x 专用 API)
+    
+    // 设置频率为 1MHz (1us 计数一次)
+    controlTimer = timerBegin(1000000); 
+    
+    if (controlTimer == NULL) {
+        Serial.println(&quot;Failed to initialize timer!&quot;);
+        while(1);
+    }
+
+    // 绑定中断回调函数
+    timerAttachInterrupt(controlTimer, &amp;onControlTimer);
+    
+    // 设置报警：1MHz 下计数 1000 次即为 1ms (1kHz)
+    // 注意：在 Core 3.x 中，timerAlarm 通常会自动启动定时器
+    timerAlarm(controlTimer, 1000, true, 0); 
+
+    // 【关键修改】：删除或注释掉下面这行，因为 timerAlarm 已经启动了定时器
+    // timerStart(controlTimer); 
+
+    Serial.println(&quot;System Ready. 1kHz Control Loop Active.&quot;);
+}
+
+void loop() {
+    // 1. 始终负责高频解析 IMU 串口数据
+    imuSensor.update(); 
+
+    // 2. 当定时器标记数据已准备好时，在主循环中执行控制算法
+    if (dataReady) {
+        dataReady = false; // 清除标记
+        
+        float angle = imuSensor.getAngle();
+        float gyro = imuSensor.getGyro();
+        
+        // 调用 EID 算法库计算电流指令
+        int16_t current_cmd = eidAlgo.calculate(angle, gyro);
+        
+        // 发送指令到电机
+        motorSystem.setMotorCurrent(current_cmd);
+    }
+}</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">dj.cpp</span><span class="file__note">电机驱动</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &quot;dj.h&quot; // 必须包含头文件
+
+// 构造函数的实现
+DJI_MotorSystem::DJI_MotorSystem() {
+    // 初始化列表或空实现
+}
+
+// 成员函数实现，必须加上 DJI_MotorSystem:: 前缀
+void DJI_MotorSystem::begin() {
+    twai_general_config_t g_config = TWAI_GENERAL_CONFIG_DEFAULT(CAN_TX_PIN, CAN_RX_PIN, TWAI_MODE_NORMAL);
+    twai_timing_config_t t_config = TWAI_TIMING_CONFIG_1MBITS();
+    twai_filter_config_t f_config = TWAI_FILTER_CONFIG_ACCEPT_ALL();
+    
+    if (twai_driver_install(&amp;g_config, &amp;t_config, &amp;f_config) == ESP_OK) {
+        twai_start();
+    }
+}
+
+void DJI_MotorSystem::setMotorCurrent(int16_t current) {
+    if (current &gt; MAX_CURRENT) current = MAX_CURRENT;
+    if (current &lt; -MAX_CURRENT) current = -MAX_CURRENT;
+
+    twai_message_t tx_msg;
+    tx_msg.identifier = MOTOR_CMD_ID;
+    tx_msg.extd = 0;
+    tx_msg.data_length_code = 8;
+    
+    tx_msg.data[0] = (current &gt;&gt; 8) &amp; 0xFF;
+    tx_msg.data[1] = current &amp; 0xFF;
+    for (int i = 2; i &lt; 8; i++) tx_msg.data[i] = 0;
+
+    twai_transmit(&amp;tx_msg, 0); 
+}</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">WitIMU.cpp</span><span class="file__note">IMU 读取</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &quot;WitIMU.h&quot;
+
+WitIMU::WitIMU() {}
+
+void WitIMU::begin() {
+    Serial2.begin(BAUD_RATE, SERIAL_8N1, RX_PIN, TX_PIN);
+}
+
+void WitIMU::update() {
+    while (Serial2.available()) {
+        uint8_t byte = Serial2.read();
+        if (rx_idx == 0 &amp;&amp; byte != 0x55) continue;
+        
+        rx_buf[rx_idx++] = byte;
+        if (rx_idx &gt;= 11) {
+            uint8_t checksum = 0;
+            for (int i = 0; i &lt; 10; i++) checksum += rx_buf[i];
+            
+            if (checksum == rx_buf[10]) {
+                uint8_t data_type = rx_buf[1];
+                if (data_type == 0x53) { 
+                    int16_t raw = (rx_buf[2 + TREMOR_AXIS * 2] &lt;&lt; 8) | rx_buf[3 + TREMOR_AXIS * 2];
+                    float val = raw / 32768.0 * M_PI;
+                    portENTER_CRITICAL(&amp;_mux);
+                    _angle = val;
+                    portEXIT_CRITICAL(&amp;_mux);
+                } 
+                else if (data_type == 0x52) { 
+                    int16_t raw = (rx_buf[2 + TREMOR_AXIS * 2] &lt;&lt; 8) | rx_buf[3 + TREMOR_AXIS * 2];
+                    float val = raw / 32768.0 * 2000.0 / 180.0 * M_PI;
+                    portENTER_CRITICAL(&amp;_mux);
+                    _gyro = val;
+                    portEXIT_CRITICAL(&amp;_mux);
+                }
+            }
+            rx_idx = 0;
+        }
+    }
+}
+
+float WitIMU::getAngle() {
+    portENTER_CRITICAL(&amp;_mux);
+    float val = _angle;
+    portEXIT_CRITICAL(&amp;_mux);
+    return val;
+}
+
+float WitIMU::getGyro() {
+    portENTER_CRITICAL(&amp;_mux);
+    float val = _gyro;
+    portEXIT_CRITICAL(&amp;_mux);
+    return val;
+}</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">load_recorded_tremor.m</span><span class="file__note">载入实测震颤记录</span><button class="file__copy" type="button">复制</button></summary><pre><code>function load_recorded_tremor(dataFile)
+% load_recorded_tremor  读取 030 患者右腕实测震颤数据，构造成 timeseries
+%
+%   数据列结构（逗号分隔，无表头，100 Hz）：
+%       列1 : 时间 t  (s)
+%       列2 : 加速度 Acc_X  (g)
+%       列3 : 加速度 Acc_Y  (g)
+%       列4 : 加速度 Acc_Z  (g)
+%       列5 : 陀螺仪 Gyro_X  (rad/s)
+%       列6 : 陀螺仪 Gyro_Y  (rad/s)
+%       列7 : 陀螺仪 Gyro_Z  (rad/s)
+%
+%   用法：
+%       load_recorded_tremor                          % 默认 Relaxed 静息数据
+%       load_recorded_tremor(&#x27;030_HoldWeight_RightWrist.txt&#x27;)
+%       load_recorded_tremor(&#x27;030_StretchHold_RightWrist.txt&#x27;)
+%
+%   输出（写入基础工作区）：
+%       t          : 时间向量 (s)
+%       tremor_ts  : timeseries，信号为 Z 轴陀螺仪 Gyro_Z (rad/s)
+
+% ---------------- 默认数据文件与路径 ----------------
+dataDir = fullfile(fileparts(mfilename(&#x27;fullpath&#x27;)), &#x27;..&#x27;, &#x27;data&#x27;);
+if nargin &lt; 1 || isempty(dataFile)
+    dataFile = &#x27;030_Relaxed_RightWrist.txt&#x27;;
+end
+dataPath = fullfile(dataDir, dataFile);
+
+% ---------------- 读取 ----------------
+if ~exist(dataPath, &#x27;file&#x27;)
+    error(&#x27;找不到数据文件: %s&#x27;, dataPath);
+end
+
+raw = readmatrix(dataPath);   % 逗号分隔纯数字，可直接读成矩阵
+
+% ---------------- 列数校验 ----------------
+if size(raw, 2) &lt; 7
+    error(&#x27;数据列数不足 7 列（实际 %d 列），请检查文件格式。&#x27;, size(raw, 2));
+end
+
+% ---------------- 抽取时间与 Z 轴陀螺仪 ----------------
+t      = raw(:, 1);          % 时间 (s)
+gyro_z = raw(:, 7);          % Gyro_Z (rad/s)
+
+% 去掉可能存在的非法值（NaN / Inf），防止 timeseries 报错
+valid = isfinite(t) &amp; isfinite(gyro_z);
+t      = t(valid);
+gyro_z = gyro_z(valid);
+
+% ---------------- 构造 timeseries ----------------
+tremor_ts = timeseries(gyro_z, t, &#x27;Name&#x27;, &#x27;RecordedTremor_GyroZ&#x27;);
+tremor_ts.DataInfo.Units = &#x27;rad/s&#x27;;
+tremor_ts.TimeInfo.Units = &#x27;seconds&#x27;;
+
+% ---------------- 写入基础工作区 ----------------
+assignin(&#x27;base&#x27;, &#x27;t&#x27;, t);
+assignin(&#x27;base&#x27;, &#x27;tremor_ts&#x27;, tremor_ts);
+
+fprintf(&#x27;[load_recorded_tremor] 已载入 %s\n&#x27;, dataFile);
+fprintf(&#x27;                      采样点数 = %d，时长 = %.2f s\n&#x27;, numel(t), t(end));
+fprintf(&#x27;                      Gyro_Z 幅值范围 = [%.4f, %.4f] rad/s\n&#x27;, ...
+    min(gyro_z), max(gyro_z));
+end
+</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">replay_recorded_in_sim.m</span><span class="file__note">在仿真中重放</span><button class="file__copy" type="button">复制</button></summary><pre><code>function replay_recorded_in_sim(dataFile)
+% replay_recorded_in_sim  把 030 患者实测震颤数据接入 EID 模型并回放
+%
+%   功能：把模型里的理想正弦源 TremorTorque 替换成 From Workspace，
+%         灌入真实 Z 轴陀螺仪数据，跑一次仿真，在示波器里看 EID 抵消效果。
+%
+%   用法：
+%       replay_recorded_in_sim                              % 默认 Relaxed 静息数据
+%       replay_recorded_in_sim(&#x27;030_HoldWeight_RightWrist.txt&#x27;)
+%
+%   注意：
+%       1. 本脚本只做“原始波形回放”，不验证 PhaseResidual 是否趋零。
+%          真实震颤是多频率混合，PhaseResidual 不会像单频正弦那样趋零，
+%          这是预期现象，不是 bug。
+%       2. 请先确认本目录下 eid_phase_teaching.slx 是修正后的版本，
+%          且 MATLAB 工作区里没有同名的旧模型（必要时先 clear all; bdclose all）。
+
+if nargin &lt; 1 || isempty(dataFile)
+    dataFile = &#x27;030_Relaxed_RightWrist.txt&#x27;;
+end
+
+thisDir  = readma
+model    = &#x27;eid_phase_teaching&#x27;;
+modelFile = fullfile(thisDir, [model &#x27;.slx&#x27;]);
+
+% ---------------- 1. 载入模型参数与实测数据 ----------------
+run(fullfile(thisDir, &#x27;build_eid_phase_teaching.m&#x27;));   % 载入教学模型基础参数
+load_recorded_tremor(dataFile);                         % 载入实测数据 -&gt; t, tremor_ts
+
+% ---------------- 2. 打开模型 ----------------
+% 强制从磁盘重新加载干净模型：丢弃上次运行留在内存里的改动（Sin-&gt;From Workspace），
+% 保证重复运行时始终从原始状态开始，不会残留已连好的线。
+if bdIsLoaded(model)
+    bdclose(model);
+end
+load_system(modelFile);
+
+% ---------------- 3. 把正弦源替换成 From Workspace ----------------
+srcBlock = [model &#x27;/TremorTorque&#x27;];
+newBlock = [model &#x27;/RecordedTremor&#x27;];
+
+if strcmp(get_param(srcBlock, &#x27;BlockType&#x27;), &#x27;Sin&#x27;)
+    % 原 TremorTorque(SID=1) 连向的 6 个下游输入端口（端口均为 in:1）
+    dst = {&#x27;EIDBandPass/1&#x27;, &#x27;DerivativeFilter/1&#x27;, &#x27;BaselineResidual/1&#x27;, ...
+           &#x27;PhaseResidual/1&#x27;, &#x27;EstimateMux/1&#x27;, &#x27;LogMux/1&#x27;};
+
+    % 记录原信号源的位置，替换后放回原位，避免图乱
+    pos = get_param(srcBlock, &#x27;Position&#x27;);
+
+    % 【关键】先显式删掉这 6 条分支线。
+    % 这 6 条线在原模型里是“一条 Line 带 6 个 Branch”的结构，
+    % delete_block 对这种分支结构可能残留线段，导致随后 add_line 报
+    % &quot;The destination port already has a line connection&quot;。
+    for k = 1:numel(dst)
+        try
+            delete_line(model, &#x27;TremorTorque/1&#x27;, dst{k});
+        catch
+            % 该端口本无线，忽略
+        end
+    end
+    delete_block(srcBlock);
+
+    % 显式指定 100 Hz 采样时间。用 &#x27;-1&#x27;（继承）会触发
+    % &quot;Source block specifies -1 sample time&quot; 诊断警告；
+    % From Workspace 默认 Interpolate=on，会按 timeseries 的时间向量
+    % 在不均匀的采集时间点之间插值，不会丢失真实时间信息。
+    add_block(&#x27;simulink/Sources/From Workspace&#x27;, newBlock, ...
+        &#x27;VariableName&#x27;, &#x27;tremor_ts&#x27;, ...
+        &#x27;SampleTime&#x27;,   &#x27;0.01&#x27;, ...
+        &#x27;Position&#x27;,     pos);
+
+    for k = 1:numel(dst)
+        try
+            add_line(model, &#x27;RecordedTremor/1&#x27;, dst{k}, &#x27;autorouting&#x27;, &#x27;on&#x27;);
+        catch err
+            warning(&#x27;连线 %s 失败: %s&#x27;, dst{k}, err.message);
+        end
+    end
+    fprintf(&#x27;[replay] 已将正弦源替换为 From Workspace (tremor_ts)\n&#x27;);
+else
+    fprintf(&#x27;[replay] TremorTorque 已不是 Sin，跳过替换。当前类型: %s\n&#x27;, ...
+        get_param(srcBlock, &#x27;BlockType&#x27;));
+end
+
+% ---------------- 4. 设置仿真时长并运行 ----------------
+% 注意：t 由 load_recorded_tremor 写入“基础工作区”，本函数工作区里没有，
+% 必须用 evalin 从 base 取，不能直接用 t(end)，否则报“未定义变量 t”。
+tv = evalin(&#x27;base&#x27;, &#x27;t&#x27;);
+set_param(model, &#x27;StopTime&#x27;, num2str(tv(end)));
+sim(model);
+
+fprintf(&#x27;[replay] 仿真完成，请在 EstimateScope / ResidualScope 查看抵消效果。\n&#x27;);
+end
+</code></pre></details></section>
+      
+      <div class="pager">
+  <a href="eeg-platform.html"><span>← 上一个</span><b>16 通道脑电采集与实验平台</b></a>
+  <a class="next" href="bms-6s.html"><span>下一个 →</span><b>6S 锂电池多参数监测与温升预报</b></a>
+</div>
+    </div>
+    <aside>
+  <div class="panel"><h3>规格</h3><dl class="kv"><div><dt>自由度</dt><dd>单自由度腕部屈伸</dd></div><div><dt>控制</dt><dd>EID + 延迟匹配相位提前</dd></div><div><dt>判据</dt><dd>残余幅值 A_res = 2A|sin(ωτ/2)|</dd></div><div><dt>验证</dt><dd>MATLAB / Simulink + 患者数据重放</dd></div><div><dt>记录</dt><dd>patient_030 · 三段任务</dd></div></dl></div>
+  <div class="panel"><h3>技术栈</h3><div class="chips" style="margin:0"><span>MATLAB</span><span>Simulink</span><span>C/C++</span><span>ESP32</span><span>WitMotion IMU</span><span>OpenSim</span></div></div>
+  <div class="panel"><h3>文档</h3><ul class="docs"><li>延迟感知相位提前 EID 研究方案<span>机制、公式推导、验证层级与边界</span></li><li>Xie 2026 基线 EID 论文中文译稿<span>含重绘图版</span></li><li>A Lightweight Wrist Exoskeleton with EID Control<span>基线论文原文（PDF）</span></li></ul></div>
+</aside>
+  </div>
+</main>
+<footer><div class="wrap foot">
+  <a href="../index.html">← 全部项目</a>
+  <a href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">源码与素材 ↗</a>
+</div></footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

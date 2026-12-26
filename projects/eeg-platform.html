@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16 通道脑电采集与实验平台 · 项目档案</title>
+<meta name="description" content="ESP32-S3 + 双 LH001 前端，16 通道 250 Hz，Wi-Fi 传电脑；主平台加插件跑任务，实验方案各自迭代。">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="">
+<header class="topbar"><div class="wrap topbar__in"><a class="back" href="../index.html">← 全部项目</a>
+<nav class="topnav"><a href="../index.html#works">项目</a><a href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">GitHub</a></nav>
+</div></header>
+<main class="wrap">
+  <div class="phero">
+    <p class="path"><b>11</b> / 数据与算法 / 2026</p>
+    <h1>16 通道脑电采集与实验平台</h1>
+    <p class="en">16-ch EEG acquisition &amp; experiment platform</p>
+    <p class="lede">ESP32-S3 + 双 LH001 前端，16 通道 250 Hz，Wi-Fi 传电脑；主平台加插件跑任务，实验方案各自迭代。</p>
+    <div class="chips"><span>EEG</span><span>LH001</span><span>插件架构</span><span>信号质量</span></div>
+    
+  </div>
+  <div class="pbody">
+    <div>
+      <section class="sec"><h2>概览</h2><p>硬件以 ESP32-S3 和两片 LH001 模拟前端为核心，16 通道、250 Hz 采样、固定帧格式，通过 Wi-Fi 把数据送到电脑端。PC 平台统一接收，负责电极状态、实时波形、频谱分析、干扰检查、实验流程控制与数据导出。</p><p>这样做的理由是把重复劳动集中掉：采集软件只写一次，后面的工作都放在实验任务和分析方法上，而不是每个课题重写一套上位机。</p><p>平台按任务提供两套 16 通道电极布局：广域布局覆盖额、中央、颞、顶、枕，用于专注、视觉、静息与睡眠研究；运动布局强化 C3、Cz、C4 及相邻区域，兼顾 Pz 等需要顶区电极的注意力实验。启动时选布局，通道编号与电极位置的对应关系一直保留。</p><p>实验程序是“主平台 + 插件”：主平台管 EEG 接收、时钟与会话文件，插件负责呈现提示、控制阶段时长、记录刺激与按键、生成分析结果。已经在用的是数字计数、红球视觉任务、睁闭眼 Alpha、音乐注意力、短时静息、睡眠音乐六个插件。</p><p>进任务之前还有一道质量检查：看各通道有没有饱和、漂移和工频干扰，用睁闭眼、眨眼、咬肌与头部动作辨认常见波形；参考电极、RLD 与输入阻抗也做过离体排查。</p></section>
+      <section class="sec"><h2>关键设计</h2><ul class="plist"><li><span class="idx">01</span><div><h4>一套平台，多个实验</h4><p>插件切换任务，底层采集不动，实验之间可以并行迭代。</p></div></li><li><span class="idx">02</span><div><h4>两套布局</h4><p>广域布局看全脑节律，运动布局看 C3/Cz/C4，选布局而不是换帽子。</p></div></li><li><span class="idx">03</span><div><h4>先查质量再谈结论</h4><p>饱和、漂移、工频，以及睁闭眼/眨眼/咬肌的波形特征，都是进任务前的必检项。</p></div></li><li><span class="idx">04</span><div><h4>数据可归档</h4><p>统一帧格式 + 会话文件 + 事件标记，后续分析不必再对齐时间。</p></div></li></ul></section>
+      
+      <section class="sec"><h2>代码</h2><details class="file" open><summary class="file__bar"><span class="file__name">eeg_tcp_monitor.py</span><span class="file__note">TCP 接收与实时监视</span><button class="file__copy" type="button">复制</button></summary><pre><code>import socket
+import time
+import sys
+import threading
+import urllib.request
+import json
+
+HOST = &#x27;192.168.14.1&#x27;
+PORT = 9000
+STATUS_URL = f&quot;http://{HOST}/&quot;
+FRAME_SIZE = 52
+HEADER = b&#x27;\xAB\xCD&#x27;
+FOOTER = b&#x27;\xDC\xBA&#x27;
+
+# 灯控 ESP32 回传灯亮数据的 UDP 端口（与 LIGHT_CTRL_ESP32.ino 里的 UDP_PORT 一致）
+LIGHT_UDP_PORT = 9001
+
+# 全局变量用于跨线程共享状态
+current_fps = 0.0
+total_frames = 0
+diagnostics = {
+    &quot;ring_overflow&quot;: 0,
+    &quot;tcp_errors&quot;: 0,
+    &quot;deadline_misses&quot;: 0,
+    &quot;scheduler_drops&quot;: 0,
+    &quot;scan_timeouts&quot;: 0
+}
+
+def fetch_diagnostics_thread():
+    &quot;&quot;&quot;
+    后台线程：每隔 2 秒去 80 端口拉取一次 JSON 诊断信息
+    &quot;&quot;&quot;
+    while True:
+        try:
+            req = urllib.request.Request(STATUS_URL)
+            with urllib.request.urlopen(req, timeout=1.0) as response:
+                data = response.read().decode(&#x27;utf-8&#x27;)
+                js = json.loads(data)
+                diagnostics[&quot;ring_overflow&quot;] = js.get(&quot;ring_overflow&quot;, 0)
+                diagnostics[&quot;tcp_errors&quot;] = js.get(&quot;tcp_errors&quot;, 0)
+                diagnostics[&quot;deadline_misses&quot;] = js.get(&quot;deadline_misses&quot;, 0)
+                diagnostics[&quot;scheduler_drops&quot;] = js.get(&quot;scheduler_drops&quot;, 0)
+                diagnostics[&quot;scan_timeouts&quot;] = js.get(&quot;scan_timeouts&quot;, 0)
+        except Exception:
+            # 如果网页卡住了或者连不上，静默失败，不影响主线程 TCP 接收
+            pass
+        time.sleep(2)
+
+def light_udp_thread():
+    &quot;&quot;&quot;
+    后台线程：监听 UDP 端口，接收灯控 ESP32 回传的灯亮数据并打印。
+    &quot;&quot;&quot;
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    try:
+        s.bind((&#x27;0.0.0.0&#x27;, LIGHT_UDP_PORT))
+    except Exception as e:
+        print(f&quot;\n[!] 灯数据端口 {LIGHT_UDP_PORT} 绑定失败: {e}&quot;)
+        return
+    print(f&quot;[+] 灯数据监听已开启 (UDP {LIGHT_UDP_PORT})&quot;)
+
+    label_map = {&quot;ON&quot;: &quot;点亮&quot;, &quot;OFF&quot;: &quot;熄灭&quot;, &quot;HEARTBEAT&quot;: &quot;心跳&quot;}
+    while True:
+        try:
+            data, addr = s.recvfrom(1024)
+            msg = data.decode(&#x27;utf-8&#x27;, &#x27;ignore&#x27;)
+            try:
+                js = json.loads(msg)
+            except Exception:
+                sys.stdout.write(f&quot;\r\033[K[灯] {addr[0]}: {msg}\n&quot;)
+                sys.stdout.flush()
+                continue
+
+            event = js.get(&quot;event&quot;, &quot;?&quot;)
+            label = label_map.get(event, event)
+            if event == &quot;HEARTBEAT&quot;:
+                line = f&quot;[灯] 心跳 | 灯控在线 {addr[0]}&quot;
+            else:
+                line = (f&quot;[灯] {label} | 点亮时刻={js.get(&#x27;t_ms&#x27;)}ms | &quot;
+                        f&quot;上一阶段时长={js.get(&#x27;phase_ms&#x27;)}ms&quot;)
+            # 先清掉 FPS 状态行残留，再打印，避免字符重叠
+            sys.stdout.write(f&quot;\r\033[K{line}\n&quot;)
+            sys.stdout.flush()
+        except Exception:
+            time.sleep(0.2)
+
+def monitor_tcp():
+    global current_fps, total_frames
+    print(f&quot;==================================================&quot;)
+    print(f&quot; 🧠 脑电 TCP 丢帧 &amp; 硬件诊断监控工具 (升级版)&quot;)
+    print(f&quot; 接收端口: {HOST}:{PORT}&quot;)
+    print(f&quot; 诊断端口: {STATUS_URL}&quot;)
+    print(f&quot; 灯数据端口: UDP {LIGHT_UDP_PORT}&quot;)
+    print(f&quot;==================================================&quot;)
+    print(&quot;正在启动后台诊断信息抓取线程...&quot;)
+    print(&quot;正在启动灯数据接收线程...&quot;)
+    
+    # 启动后台线程
+    t = threading.Thread(target=fetch_diagnostics_thread, daemon=True)
+    t.start()
+    lt = threading.Thread(target=light_udp_thread, daemon=True)
+    lt.start()
+    
+    while True:
+        try:
+            print(f&quot;\n[*] 正在连接到 TCP {HOST}:{PORT} ...&quot;)
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            sock.settimeout(5.0)
+            sock.connect((HOST, PORT))
+            sock.settimeout(1.0)
+            print(f&quot;[+] 连接成功！开始接收数据...\n&quot;)
+            
+            rx_buffer = bytearray()
+            frames_count = 0
+            total_frames = 0
+            last_time = time.time()
+            
+            while True:
+                try:
+                    chunk = sock.recv(8192)
+                    if not chunk:
+                        print(&quot;\n[-] ESP32 主动断开了连接。&quot;)
+                        break
+                        
+                    rx_buffer.extend(chunk)
+                    
+                    # 寻找完整帧
+                    while True:
+                        pos = rx_buffer.find(HEADER)
+                        if pos == -1:
+                            rx_buffer.clear()
+                            break
+                            
+                        if pos &gt; 0:
+                            rx_buffer = rx_buffer[pos:]
+                            
+                        if len(rx_buffer) &lt; FRAME_SIZE:
+                            break
+                            
+                        frame = rx_buffer[:FRAME_SIZE]
+                        if frame[50:52] == FOOTER:
+                            # 找到一个有效帧
+                            frames_count += 1
+                            total_frames += 1
+                            rx_buffer = rx_buffer[FRAME_SIZE:]
+                        else:
+                            rx_buffer = rx_buffer[2:]
+                            
+                except socket.timeout:
+                    pass
+                
+                # 每秒计算并打印一次状态
+                current_time = time.time()
+                elapsed = current_time - last_time
+                if elapsed &gt;= 1.0:
+                    current_fps = frames_count / elapsed
+                    
+                    # 变色输出提示
+                    color = &quot;\033[92m&quot; # 绿色
+                    if current_fps &lt; 245: color = &quot;\033[93m&quot; # 橙色
+                    if current_fps &lt; 230: color = &quot;\033[91m&quot; # 红色
+                    reset = &quot;\033[0m&quot;
+                    
+                    # 使用 \033[K 清除当前行残留字符，防止重叠
+                    status_line = (
+                        f&quot;\r\033[K{color}FPS: {current_fps:5.1f} Hz{reset} | &quot;
+                        f&quot;硬件丢帧: {diagnostics[&#x27;scheduler_drops&#x27;]} | &quot;
+                        f&quot;错失时钟: {diagnostics[&#x27;deadline_misses&#x27;]} | &quot;
+                        f&quot;网络溢出: {diagnostics[&#x27;ring_overflow&#x27;]} | &quot;
+                        f&quot;TCP错误: {diagnostics[&#x27;tcp_errors&#x27;]}&quot;
+                    )
+                    sys.stdout.write(status_line)
+                    sys.stdout.flush()
+                    
+                    frames_count = 0
+                    last_time = current_time
+                    
+        except KeyboardInterrupt:
+            print(&quot;\n\n[!] 已手动停止监控。&quot;)
+            sys.exit(0)
+        except Exception as e:
+            print(f&quot;\n[!] 连接失败或发生错误: {e}&quot;)
+            print(f&quot;[*] 5秒后尝试重新连接...&quot;)
+            time.sleep(5)
+        finally:
+            sock.close()
+
+if __name__ == &quot;__main__&quot;:
+    monitor_tcp()
+</code></pre></details></section>
+      <p class="note">原始脑电数据（15 组 P001 会话压缩包，各 2–3 MB）未上传，避免公开受试者数据。</p>
+      <div class="pager">
+  <a href="driver-lib.html"><span>← 上一个</span><b>驱动与库函数集</b></a>
+  <a class="next" href="eid-exo.html"><span>下一个 →</span><b>延迟感知相位提前 EID 外骨骼</b></a>
+</div>
+    </div>
+    <aside>
+  <div class="panel"><h3>规格</h3><dl class="kv"><div><dt>通道 / 采样</dt><dd>16 通道 · 250 Hz</dd></div><div><dt>前端</dt><dd>2 × LH001</dd></div><div><dt>主控</dt><dd>ESP32-S3</dd></div><div><dt>传输</dt><dd>Wi-Fi 固定帧</dd></div><div><dt>插件</dt><dd>数字计数 · 红球 · Alpha · 音乐 · 静息 · 睡眠</dd></div></dl></div>
+  <div class="panel"><h3>技术栈</h3><div class="chips" style="margin:0"><span>ESP32-S3</span><span>LH001</span><span>Wi-Fi</span><span>Python</span><span>Qt / 桌面端</span></div></div>
+  <div class="panel"><h3>文档</h3><ul class="docs"><li>EEG 研究方向与实验设计进展<span>平台架构与五类实验设计</span></li><li>EEG 数据基础知识与实验分析指南<span>时域/频域、PSD、指标比值与验证方法</span></li><li>生物电信号应用 · LH001 &amp; ESP32 采集工程<span>模拟前端与采集链路</span></li><li>1-硬件 PCB 设计<span>采集板设计说明</span></li></ul></div>
+</aside>
+  </div>
+</main>
+<footer><div class="wrap foot">
+  <a href="../index.html">← 全部项目</a>
+  <a href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">源码与素材 ↗</a>
+</div></footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

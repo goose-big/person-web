@@ -1,0 +1,5370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>校园课业通 · 项目档案</title>
+<meta name="description" content="管理员 / 教师 / 学生三角色打通的作业闭环原型：发布、提交、批阅、退回重交，桌面工作台 + 移动端卡片。">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="">
+<header class="topbar"><div class="wrap topbar__in"><a class="back" href="../index.html">← 全部项目</a>
+<nav class="topnav"><a href="../index.html#works">项目</a><a href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">GitHub</a></nav>
+</div></header>
+<main class="wrap">
+  <div class="phero">
+    <p class="path"><b>17</b> / 工具与软件 / 2026</p>
+    <h1>校园课业通</h1>
+    <p class="en">Campus course-work prototype</p>
+    <p class="lede">管理员 / 教师 / 学生三角色打通的作业闭环原型：发布、提交、批阅、退回重交，桌面工作台 + 移动端卡片。</p>
+    <div class="chips"><span>原生 JS</span><span>SPA</span><span>localStorage</span><span>响应式</span></div>
+    
+  </div>
+  <div class="pbody">
+    <div>
+      <section class="sec"><h2>概览</h2><p>一个面向校内课程教学的可运行 Web 原型：覆盖管理员、教师、学生三类角色，把作业从发布到退回重交的闭环走完。桌面端是课程工作台布局，移动端换成校园服务卡片加底部导航，交互参考手机版易班，学业信息参考教务系统常用栏目的组织方式。</p><p>学生能看课程与课表、在线提交文本或文件、查看批阅结果与反馈、按退回意见重交，也能读教学资料、看成绩与学分绩点、向教师提问。教师能维护课程简介与大纲、发布与编辑作业、看班级提交情况、在线评分写评语或退回、导出 CSV 成绩，并分类上传资料、回复和置顶课程问题。</p><p>管理员维护用户、角色、密码与账号状态，支持按行批量导入账号，维护教学班，发布定时生效或下架的公告，配置学校与学期信息以及 50 MB 附件上限。</p><p>技术上刻意保持零依赖：原生 JS 写 SPA，路由用 hash，数据存 localStorage，所以克隆下来就能跑，不需要装包。附带冒烟测试脚本，用本机 Chrome 或 Edge 自动检查三角色核心页面、390 px 手机视口、作业提交、退回重交、评分与成绩可见性。</p><p>README 里也写了边界：这是课程作业原型，不连真实教务系统，不含选课、重修、缓考、支付、短信或直播；浏览器只存文件名和大小，不持久化二进制附件。正式部署要补服务端认证、按课程与班级的数据权限、文件头校验、隔离存储、审计日志与事务。</p></section>
+      <section class="sec"><h2>关键设计</h2><ul class="plist"><li><span class="idx">01</span><div><h4>三角色闭环</h4><p>发布 → 提交 → 批阅 → 反馈 → 退回重交，每一步都有对应界面与权限。</p></div></li><li><span class="idx">02</span><div><h4>零依赖</h4><p>没有构建步骤，双击起服务就能演示。</p></div></li><li><span class="idx">03</span><div><h4>两套布局</h4><p>桌面工作台与 390 px 移动端各有自己的信息组织。</p></div></li><li><span class="idx">04</span><div><h4>可自动验收</h4><p>冒烟测试覆盖核心路径，改完能立刻知道有没有坏。</p></div></li></ul></section>
+      
+      <section class="sec"><h2>代码</h2><details class="file"><summary class="file__bar"><span class="file__name">index.html</span><span class="file__note">入口与静态骨架</span><button class="file__copy" type="button">复制</button></summary><pre><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;zh-CN&quot;&gt;
+  &lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot; /&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0, viewport-fit=cover&quot; /&gt;
+    &lt;meta name=&quot;theme-color&quot; content=&quot;#0b8f7d&quot; /&gt;
+    &lt;meta
+      name=&quot;description&quot;
+      content=&quot;校园课业通，面向校内教师与学生的课程作业、教学资料、批阅反馈与学情分析平台。&quot;
+    /&gt;
+    &lt;title&gt;校园课业通&lt;/title&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;./styles.css&quot; /&gt;
+    &lt;script src=&quot;./data.js&quot; defer&gt;&lt;/script&gt;
+    &lt;script src=&quot;./app.js&quot; defer&gt;&lt;/script&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;svg class=&quot;icon-sprite&quot; aria-hidden=&quot;true&quot;&gt;
+      &lt;symbol id=&quot;i-home&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+        &lt;path d=&quot;M3 10.8 12 3l9 7.8v9.7a.5.5 0 0 1-.5.5h-6v-6h-5v6h-6a.5.5 0 0 1-.5-.5z&quot; /&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;i-book&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+        &lt;path d=&quot;M4 4.5A2.5 2.5 0 0 1 6.5 2H11v17H6.5A2.5 2.5 0 0 0 4 21.5zM20 4.5A2.5 2.5 0 0 0 17.5 2H13v17h4.5a2.5 2.5 0 0 1 2.5 2.5z&quot; /&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;i-clipboard&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+        &lt;path d=&quot;M9 4V2h6v2h2.5A1.5 1.5 0 0 1 19 5.5v15a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20.5v-15A1.5 1.5 0 0 1 6.5 4zm1.5 4h-3v2h3zm6 0h-3v2h3zM11 12H8v2h3zm5 0h-3v2h3zM11 16H8v2h3zm5 0h-3v2h3z&quot; /&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;i-folder&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+        &lt;path d=&quot;M3 5.5A2.5 2.5 0 0 1 5.5 3H10l2.5 2.5h6A2.5 2.5 0 0 1 21 8v9.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z&quot; /&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;i-chart&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+        &lt;path d=&quot;M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z&quot; /&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;i-message&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+        &lt;path d=&quot;M21 11.5a8.4 8.4 0 0 1-9 8.4 9.5 9.5 0 0 1-4.1-.9L3 21l1.6-4.5A8.3 8.3 0 0 1 3 12a8.8 8.8 0 0 1 9-9 8.7 8.7 0 0 1 9 8.5z&quot; /&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;i-users&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+        &lt;path d=&quot;M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7-1a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2 21v-2a7 7 0 0 1 14 0v2zm14.2-8A6 6 0 0 1 22 19v2h-4v-2a9.2 9.2 0 0 0-2.2-6Z&quot; /&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;i-bell&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+        &lt;path d=&quot;M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Zm-8.2 11a2.5 2.5 0 0 0 4.4 0z&quot; /&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;i-user&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+        &lt;path d=&quot;M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm-8 9a8 8 0 0 1 16 0z&quot; /&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;i-settings&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+        &lt;path d=&quot;m20.5 13.5 1.1 1-2 3.5-1.5-.5a8.7 8.7 0 0 1-2.2 1.3l-.3 1.7h-4l-.3-1.7a8.7 8.7 0 0 1-2.2-1.3l-1.5.5-2-3.5 1.1-1a8.3 8.3 0 0 1 0-2.5l-1.1-1 2-3.5 1.5.5A8.7 8.7 0 0 1 11 5.2l.3-1.7h4l.3 1.7a8.7 8.7 0 0 1 2.2 1.3l1.5-.5 2 3.5-1.1 1a8.3 8.3 0 0 1 0 2.5ZM12 9a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z&quot; /&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;i-plus&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+        &lt;path d=&quot;M11 11V4h2v7h7v2h-7v7h-2v-7H4v-2z&quot; /&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;i-arrow&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+        &lt;path d=&quot;m9 4 8.5 8L9 20l-1.5-1.5 7-7-7-7z&quot; /&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;i-back&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+        &lt;path d=&quot;m15 4 1.5 1.5-7 7 7 7L15 21l-8.5-8z&quot; /&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;i-clock&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+        &lt;path d=&quot;M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 5v5.5l3.5 2-1 1.8-4.5-2.6V7z&quot; /&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;i-check&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+        &lt;path d=&quot;M9.2 20 2.5 13.3l2.8-2.8 3.9 3.9L18.7 4.9l2.8 2.8z&quot; /&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;i-file&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+        &lt;path d=&quot;M6 2h8l5 5v15H6zM13 3.5V8h4.5zM8.5 12h8v2h-8zm0 4h8v2h-8z&quot; /&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;i-download&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+        &lt;path d=&quot;M11 3h2v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4L11 13.2zM4 20v-2h16v2z&quot; /&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;i-search&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+        &lt;path d=&quot;M10.5 3a7.5 7.5 0 1 0 4.7 13.4L21 22l1.4-1.4-5.8-5.8A7.5 7.5 0 0 0 10.5 3Zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Z&quot; /&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;i-calendar&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+        &lt;path d=&quot;M6 2h2v3h8V2h2v3h2.5A1.5 1.5 0 0 1 22 6.5v14a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 20.5v-14A1.5 1.5 0 0 1 3.5 5H6zm14 8H4v10h16zM6.5 13h3v3h-3zm5 0h3v3h-3zm5 0h3v3h-3z&quot; /&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;i-edit&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+        &lt;path d=&quot;m16.5 2.5 5 5L8.7 20.3 2 22l1.7-6.7zM15.6 5.8l2.6 2.6 1.5-1.5-2.6-2.6z&quot; /&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;i-trash&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+        &lt;path d=&quot;M8 2h8l1 2h5v2H2V4h5zm-2.5 6h13l-1 14h-11zM9 10v9h2v-9zm4 0v9h2v-9z&quot; /&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;i-lock&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+        &lt;path d=&quot;M5 10V7a7 7 0 0 1 14 0v3h2v12H3V10zm2 0h10V7a5 5 0 0 0-10 0zm4 4v4h2v-4z&quot; /&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;i-eye&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+        &lt;path d=&quot;M12 4c6 0 10.5 7.5 10.5 8S18 20 12 20 1.5 12.5 1.5 12 6 4 12 4Zm0 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0 2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z&quot; /&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;i-pin&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+        &lt;path d=&quot;m14.5 2 7.5 7.5-2.3.5-2.8 4.7 2.3 5.4-1.4 1.4-5.5-5.5-5.2 5.2-1.4-1.4 5.2-5.2L5.4 11l1.4-1.4 5.4 2.3 4.7-2.8z&quot; /&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;i-upload&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+        &lt;path d=&quot;M11 17V6.8L7.4 10.4 6 9l6-6 6 6-1.4 1.4L13 6.8V17zM4 20v-2h16v2z&quot; /&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;i-star&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+        &lt;path d=&quot;m12 2 3.1 6.2 6.9 1-5 4.9 1.2 6.9-6.2-3.2L5.8 21 7 14.1 2 9.2l6.9-1z&quot; /&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;i-grid&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+        &lt;path d=&quot;M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z&quot; /&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;i-logout&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+        &lt;path d=&quot;M4 2h9v2H6v16h7v2H4zm12.5 5.5L21 12l-4.5 4.5-1.4-1.4 2.1-2.1H9v-2h8.2l-2.1-2.1z&quot; /&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;i-more&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+        &lt;path d=&quot;M4 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm8 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm8 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z&quot; /&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;i-info&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+        &lt;path d=&quot;M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1 5h2v2h-2zm0 4h2v6h-2z&quot; /&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;i-refresh&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+        &lt;path d=&quot;M20 8V3l-1.8 1.8A9 9 0 0 0 3.5 8H6a6.5 6.5 0 0 1 10.8-1.7L15 8zM4 16v5l1.8-1.8A9 9 0 0 0 20.5 16H18a6.5 6.5 0 0 1-10.8 1.7L9 16z&quot; /&gt;
+      &lt;/symbol&gt;
+    &lt;/svg&gt;
+    &lt;main id=&quot;app&quot; aria-live=&quot;polite&quot;&gt;&lt;/main&gt;
+    &lt;div id=&quot;toast-root&quot; class=&quot;toast-root&quot; aria-live=&quot;assertive&quot; aria-atomic=&quot;true&quot;&gt;&lt;/div&gt;
+  &lt;/body&gt;
+&lt;/html&gt;
+</code></pre></details><div class="filedl"><span>app.js · 路由、状态与三角色视图 · 212 KB</span><a href="../assets/code/campus-lms/app.js" download>下载 ↗</a></div><details class="file"><summary class="file__bar"><span class="file__name">data.js</span><span class="file__note">演示数据</span><button class="file__copy" type="button">复制</button></summary><pre><code>(function () {
+  &quot;use strict&quot;;
+
+  const pad = (value) =&gt; String(value).padStart(2, &quot;0&quot;);
+
+  function toLocalISO(date) {
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(
+      date.getHours(),
+    )}:${pad(date.getMinutes())}`;
+  }
+
+  function dateOffset(days, hour = 23, minute = 59) {
+    const date = new Date();
+    date.setDate(date.getDate() + days);
+    date.setHours(hour, minute, 0, 0);
+    return toLocalISO(date);
+  }
+
+  function academicTerm(date = new Date()) {
+    const year = date.getFullYear();
+    const month = date.getMonth() + 1;
+    if (month &gt;= 9) return `${year}-${year + 1}学年 第1学期`;
+    if (month &lt;= 1) return `${year - 1}-${year}学年 第1学期`;
+    return `${year - 1}-${year}学年 第2学期`;
+  }
+
+  function createSeedState() {
+    const createdAt = dateOffset(-16, 9, 20);
+    const state = {
+      version: 3,
+      settings: {
+        schoolName: &quot;桂林理工大学&quot;,
+        platformName: &quot;校园课业通&quot;,
+        term: academicTerm(),
+        maxUploadMB: 50,
+        allowedTypes: &quot;PDF、Word、PPT、ZIP、TXT、图片&quot;,
+        dataMode: &quot;本地演示数据&quot;,
+      },
+      users: [
+        {
+          id: &quot;ADMIN001&quot;,
+          name: &quot;系统管理员&quot;,
+          role: &quot;admin&quot;,
+          password: &quot;123456&quot;,
+          status: &quot;active&quot;,
+          department: &quot;教务处&quot;,
+          phone: &quot;0773-0000001&quot;,
+          title: &quot;平台管理员&quot;,
+        },
+        {
+          id: &quot;T2023001&quot;,
+          name: &quot;陈思远&quot;,
+          role: &quot;teacher&quot;,
+          password: &quot;123456&quot;,
+          status: &quot;active&quot;,
+          department: &quot;计算机科学与工程学院&quot;,
+          title: &quot;讲师&quot;,
+          phone: &quot;13800001001&quot;,
+        },
+        {
+          id: &quot;T2023002&quot;,
+          name: &quot;罗静&quot;,
+          role: &quot;teacher&quot;,
+          password: &quot;123456&quot;,
+          status: &quot;active&quot;,
+          department: &quot;马克思主义学院&quot;,
+          title: &quot;副教授&quot;,
+          phone: &quot;13800001002&quot;,
+        },
+        {
+          id: &quot;S202301001&quot;,
+          name: &quot;林晓&quot;,
+          role: &quot;student&quot;,
+          password: &quot;123456&quot;,
+          status: &quot;active&quot;,
+          department: &quot;计算机科学与工程学院&quot;,
+          major: &quot;软件工程&quot;,
+          className: &quot;软件工程2023-1班&quot;,
+          classId: &quot;C01&quot;,
+          grade: &quot;2023级&quot;,
+          phone: &quot;13900002001&quot;,
+          courseIds: [&quot;C001&quot;, &quot;C002&quot;, &quot;C003&quot;],
+        },
+        {
+          id: &quot;S202301002&quot;,
+          name: &quot;周嘉&quot;,
+          role: &quot;student&quot;,
+          password: &quot;123456&quot;,
+          status: &quot;active&quot;,
+          department: &quot;计算机科学与工程学院&quot;,
+          major: &quot;软件工程&quot;,
+          className: &quot;软件工程2023-1班&quot;,
+          classId: &quot;C01&quot;,
+          grade: &quot;2023级&quot;,
+          phone: &quot;13900002002&quot;,
+          courseIds: [&quot;C001&quot;, &quot;C002&quot;, &quot;C003&quot;],
+        },
+        {
+          id: &quot;S202301003&quot;,
+          name: &quot;陆文博&quot;,
+          role: &quot;student&quot;,
+          password: &quot;123456&quot;,
+          status: &quot;active&quot;,
+          department: &quot;计算机科学与工程学院&quot;,
+          major: &quot;软件工程&quot;,
+          className: &quot;软件工程2023-1班&quot;,
+          classId: &quot;C01&quot;,
+          grade: &quot;2023级&quot;,
+          phone: &quot;13900002003&quot;,
+          courseIds: [&quot;C001&quot;, &quot;C002&quot;, &quot;C003&quot;],
+        },
+        {
+          id: &quot;S202301004&quot;,
+          name: &quot;黄雨桐&quot;,
+          role: &quot;student&quot;,
+          password: &quot;123456&quot;,
+          status: &quot;active&quot;,
+          department: &quot;计算机科学与工程学院&quot;,
+          major: &quot;软件工程&quot;,
+          className: &quot;软件工程2023-1班&quot;,
+          classId: &quot;C01&quot;,
+          grade: &quot;2023级&quot;,
+          phone: &quot;13900002004&quot;,
+          courseIds: [&quot;C001&quot;, &quot;C002&quot;, &quot;C003&quot;],
+        },
+        {
+          id: &quot;S202301005&quot;,
+          name: &quot;陈一凡&quot;,
+          role: &quot;student&quot;,
+          password: &quot;123456&quot;,
+          status: &quot;active&quot;,
+          department: &quot;计算机科学与工程学院&quot;,
+          major: &quot;软件工程&quot;,
+          className: &quot;软件工程2023-1班&quot;,
+          classId: &quot;C01&quot;,
+          grade: &quot;2023级&quot;,
+          phone: &quot;13900002005&quot;,
+          courseIds: [&quot;C001&quot;, &quot;C002&quot;, &quot;C003&quot;],
+        },
+        {
+          id: &quot;S202301006&quot;,
+          name: &quot;莫子涵&quot;,
+          role: &quot;student&quot;,
+          password: &quot;123456&quot;,
+          status: &quot;active&quot;,
+          department: &quot;计算机科学与工程学院&quot;,
+          major: &quot;软件工程&quot;,
+          className: &quot;软件工程2023-2班&quot;,
+          classId: &quot;C02&quot;,
+          grade: &quot;2023级&quot;,
+          phone: &quot;13900002006&quot;,
+          courseIds: [&quot;C001&quot;, &quot;C003&quot;],
+        },
+        {
+          id: &quot;S202301007&quot;,
+          name: &quot;唐心怡&quot;,
+          role: &quot;student&quot;,
+          password: &quot;123456&quot;,
+          status: &quot;active&quot;,
+          department: &quot;计算机科学与工程学院&quot;,
+          major: &quot;软件工程&quot;,
+          className: &quot;软件工程2023-2班&quot;,
+          classId: &quot;C02&quot;,
+          grade: &quot;2023级&quot;,
+          phone: &quot;13900002007&quot;,
+          courseIds: [&quot;C001&quot;, &quot;C003&quot;],
+        },
+      ],
+      classes: [
+        {
+          id: &quot;C01&quot;,
+          name: &quot;软件工程2023-1班&quot;,
+          major: &quot;软件工程&quot;,
+          grade: &quot;2023级&quot;,
+          teacherId: &quot;T2023001&quot;,
+          room: &quot;雁山校区 5栋 302&quot;,
+          studentCount: 42,
+        },
+        {
+          id: &quot;C02&quot;,
+          name: &quot;软件工程2023-2班&quot;,
+          major: &quot;软件工程&quot;,
+          grade: &quot;2023级&quot;,
+          teacherId: &quot;T2023001&quot;,
+          room: &quot;雁山校区 5栋 304&quot;,
+          studentCount: 40,
+        },
+        {
+          id: &quot;C03&quot;,
+          name: &quot;计算机2023-1班&quot;,
+          major: &quot;计算机科学与技术&quot;,
+          grade: &quot;2023级&quot;,
+          teacherId: &quot;T2023002&quot;,
+          room: &quot;屏风校区 3栋 201&quot;,
+          studentCount: 45,
+        },
+      ],
+      courses: [
+        {
+          id: &quot;C001&quot;,
+          code: &quot;CS2301&quot;,
+          name: &quot;软件工程&quot;,
+          shortName: &quot;软工&quot;,
+          teacherId: &quot;T2023001&quot;,
+          classIds: [&quot;C01&quot;, &quot;C02&quot;],
+          term: academicTerm(),
+          credit: 3,
+          property: &quot;专业必修&quot;,
+          room: &quot;雁山校区 5栋 302&quot;,
+          schedule: &quot;周一 3-4节&quot;,
+          color: &quot;#0f9f89&quot;,
+          tint: &quot;#e8f7f3&quot;,
+          intro:
+            &quot;围绕软件生命周期开展需求分析、系统设计、实现与测试实践，培养以工程化方法解决复杂问题的能力。&quot;,
+          syllabus:
+            &quot;第1-4周：软件工程概述与需求获取\n第5-8周：需求建模、架构与详细设计\n第9-12周：实现、测试与质量保障\n第13-16周：项目综合实践与展示&quot;,
+        },
+        {
+          id: &quot;C002&quot;,
+          code: &quot;CS2302&quot;,
+          name: &quot;数据库原理&quot;,
+          shortName: &quot;数据&quot;,
+          teacherId: &quot;T2023001&quot;,
+          classIds: [&quot;C01&quot;],
+          term: academicTerm(),
+          credit: 3,
+          property: &quot;专业必修&quot;,
+          room: &quot;雁山校区 5栋 207&quot;,
+          schedule: &quot;周二 5-6节&quot;,
+          color: &quot;#3978d4&quot;,
+          tint: &quot;#edf4ff&quot;,
+          intro:
+            &quot;掌握关系数据库基础理论、SQL 设计与数据库应用开发方法，完成从概念模型到物理实现的完整训练。&quot;,
+          syllabus:
+            &quot;关系模型与SQL\n数据库设计与规范化\n事务与并发控制\n数据库应用实践&quot;,
+        },
+        {
+          id: &quot;C003&quot;,
+          code: &quot;MK2301&quot;,
+          name: &quot;马克思主义基本原理&quot;,
+          shortName: &quot;马原&quot;,
+          teacherId: &quot;T2023002&quot;,
+          classIds: [&quot;C01&quot;, &quot;C02&quot;, &quot;C03&quot;],
+          term: academicTerm(),
+          credit: 2,
+          property: &quot;通识必修&quot;,
+          room: &quot;雁山校区 1栋 101&quot;,
+          schedule: &quot;周四 1-2节&quot;,
+          color: &quot;#a06b27&quot;,
+          tint: &quot;#fff6e8&quot;,
+          intro:
+            &quot;系统学习马克思主义基本原理，结合现实问题提升理论联系实际的能力。&quot;,
+          syllabus: &quot;辩证唯物主义、历史唯物主义与政治经济学基础。&quot;,
+        },
+      ],
+      assignments: [
+        {
+          id: &quot;A001&quot;,
+          courseId: &quot;C001&quot;,
+          title: &quot;需求分析建模&quot;,
+          content:
+            &quot;以“校园课业通”为对象，完成需求获取、角色分析和核心业务流程梳理。\n\n提交要求：\n1. 列出至少 3 类用户角色及各自目标；\n2. 绘制核心用例图，并用文字说明主要参与者与用例关系；\n3. 整理不少于 8 条功能需求，使用 FR-01 格式编号；\n4. 以 PDF 形式提交，正文不超过 8 页。\n\n评分关注需求完整性、权限边界以及表述的可验证性。&quot;,
+          deadline: dateOffset(2),
+          submitType: &quot;file&quot;,
+          attachment: &quot;需求分析模板.docx&quot;,
+          attachmentSize: &quot;48 KB&quot;,
+          maxScore: 100,
+          status: &quot;published&quot;,
+          createdAt: dateOffset(-4, 10, 30),
+        },
+        {
+          id: &quot;A002&quot;,
+          courseId: &quot;C001&quot;,
+          title: &quot;用例模型与活动流程&quot;,
+          content:
+            &quot;选择“学生提交作业”或“教师批阅作业”中的一个核心场景，完成用例规约和活动图，并给出至少 2 条异常分支。\n\n请重点说明提交状态、截止时间与退回重交之间的业务关系。&quot;,
+          deadline: dateOffset(7),
+          submitType: &quot;both&quot;,
+          attachment: &quot;活动图绘制规范.pdf&quot;,
+          attachmentSize: &quot;620 KB&quot;,
+          maxScore: 100,
+          status: &quot;published&quot;,
+          createdAt: dateOffset(-2, 15, 10),
+        },
+        {
+          id: &quot;A003&quot;,
+          courseId: &quot;C001&quot;,
+          title: &quot;课程信息管理系统调研&quot;,
+          content:
+            &quot;选择一款校园教学类应用，从信息架构、核心流程和权限设计三个维度完成调研。结合截图说明其优点与可改进之处，形成 1500 字左右的调研报告。&quot;,
+          deadline: dateOffset(-3),
+          submitType: &quot;file&quot;,
+          attachment: &quot;&quot;,
+          attachmentSize: &quot;&quot;,
+          maxScore: 100,
+          status: &quot;published&quot;,
+          createdAt: dateOffset(-12, 8, 40),
+        },
+        {
+          id: &quot;A004&quot;,
+          courseId: &quot;C001&quot;,
+          title: &quot;软件过程模型对比&quot;,
+          content:
+            &quot;比较瀑布模型、增量模型和敏捷模型在需求变化、交付节奏与风险控制方面的差异，并结合课程项目说明你的团队为何选择当前过程模型。&quot;,
+          deadline: dateOffset(-6),
+          submitType: &quot;text&quot;,
+          attachment: &quot;&quot;,
+          attachmentSize: &quot;&quot;,
+          maxScore: 100,
+          status: &quot;published&quot;,
+          createdAt: dateOffset(-14, 11, 0),
+        },
+        {
+          id: &quot;A005&quot;,
+          courseId: &quot;C001&quot;,
+          title: &quot;系统设计阶段性检查&quot;,
+          content:
+            &quot;提交系统总体架构图、主要模块职责说明以及数据库 ER 图。请确保需求编号与设计模块之间存在清晰对应关系。&quot;,
+          deadline: dateOffset(12),
+          submitType: &quot;both&quot;,
+          attachment: &quot;系统设计检查清单.xlsx&quot;,
+          attachmentSize: &quot;36 KB&quot;,
+          maxScore: 100,
+          status: &quot;published&quot;,
+          createdAt: dateOffset(-1, 9, 0),
+        },
+        {
+          id: &quot;A006&quot;,
+          courseId: &quot;C002&quot;,
+          title: &quot;关系模型与 SQL 综合练习&quot;,
+          content:
+            &quot;完成课程信息数据库的关系模型设计，并编写至少 8 条 SQL 查询语句，覆盖连接、分组、子查询和视图。&quot;,
+          deadline: dateOffset(-1),
+          submitType: &quot;both&quot;,
+          attachment: &quot;SQL练习数据.sql&quot;,
+          attachmentSize: &quot;18 KB&quot;,
+          maxScore: 100,
+          status: &quot;published&quot;,
+          createdAt: dateOffset(-8, 14, 0),
+        },
+        {
+          id: &quot;A007&quot;,
+          courseId: &quot;C003&quot;,
+          title: &quot;课程实践观察记录&quot;,
+          content:
+            &quot;结合近期课程内容，选择一个校园生活场景，运用所学原理进行 800 字左右的分析。&quot;,
+          deadline: dateOffset(9),
+          submitType: &quot;text&quot;,
+          attachment: &quot;&quot;,
+          attachmentSize: &quot;&quot;,
+          maxScore: 100,
+          status: &quot;published&quot;,
+          createdAt: dateOffset(-2, 16, 0),
+        },
+      ],
+      submissions: [
+        {
+          id: &quot;SUB001&quot;,
+          assignmentId: &quot;A001&quot;,
+          studentId: &quot;S202301001&quot;,
+          submittedAt: dateOffset(-1, 20, 12),
+          text:
+            &quot;已完成三类角色分析，并整理了 12 条功能需求。需求分析文档见附件。&quot;,
+          fileName: &quot;校园课业通-需求分析-林晓.pdf&quot;,
+          fileSize: &quot;1.8 MB&quot;,
+          status: &quot;submitted&quot;,
+          score: null,
+          feedback: &quot;&quot;,
+          gradedAt: &quot;&quot;,
+        },
+        {
+          id: &quot;SUB002&quot;,
+          assignmentId: &quot;A001&quot;,
+          studentId: &quot;S202301002&quot;,
+          submittedAt: dateOffset(-1, 21, 38),
+          text:
+            &quot;报告包含系统管理员、教师、学生三类角色，并补充了权限边界说明。&quot;,
+          fileName: &quot;需求分析建模-周嘉.pdf&quot;,
+          fileSize: &quot;2.1 MB&quot;,
+          status: &quot;graded&quot;,
+          score: 92,
+          feedback: &quot;角色与权限边界梳理清楚，用例描述较完整。建议进一步补充异常流程。&quot;,
+          gradedAt: dateOffset(0, 9, 20),
+        },
+        {
+          id: &quot;SUB003&quot;,
+          assignmentId: &quot;A001&quot;,
+          studentId: &quot;S202301003&quot;,
+          submittedAt: dateOffset(-1, 22, 56),
+          text: &quot;已完成需求分析，请老师查阅。&quot;,
+          fileName: &quot;软件工程需求分析.pdf&quot;,
+          fileSize: &quot;1.4 MB&quot;,
+          status: &quot;submitted&quot;,
+          score: null,
+          feedback: &quot;&quot;,
+          gradedAt: &quot;&quot;,
+        },
+        {
+          id: &quot;SUB004&quot;,
+          assignmentId: &quot;A001&quot;,
+          studentId: &quot;S202301004&quot;,
+          submittedAt: dateOffset(0, 8, 10),
+          text: &quot;&quot;,
+          fileName: &quot;校园课业通需求规格.pdf&quot;,
+          fileSize: &quot;2.6 MB&quot;,
+          status: &quot;late&quot;,
+          score: null,
+          feedback: &quot;&quot;,
+          gradedAt: &quot;&quot;,
+        },
+        {
+          id: &quot;SUB005&quot;,
+          assignmentId: &quot;A003&quot;,
+          studentId: &quot;S202301001&quot;,
+          submittedAt: dateOffset(-4, 19, 10),
+          text:
+            &quot;选取校园学习类应用进行调研，从首页信息架构、作业提交流程和角色权限三个方面完成分析。&quot;,
+          fileName: &quot;课程信息管理系统调研-林晓.pdf&quot;,
+          fileSize: &quot;3.2 MB&quot;,
+          status: &quot;graded&quot;,
+          score: 88,
+          feedback:
+            &quot;调研维度完整，对移动端底部导航和服务入口的分析较具体。若能增加同类产品对比会更充分。&quot;,
+          gradedAt: dateOffset(-2, 14, 0),
+        },
+        {
+          id: &quot;SUB006&quot;,
+          assignmentId: &quot;A004&quot;,
+          studentId: &quot;S202301001&quot;,
+          submittedAt: dateOffset(-7, 21, 20),
+          text:
+            &quot;从需求稳定性、交付节奏和风险控制比较三种过程模型，并说明课程项目采用增量与迭代结合的方式。&quot;,
+          fileName: &quot;&quot;,
+          fileSize: &quot;&quot;,
+          status: &quot;returned&quot;,
+          score: 78,
+          feedback:
+            &quot;对比框架基本完整。请补充“截止前集中提交”这一风险场景，并说明迭代评审如何降低该风险后重新提交。&quot;,
+          gradedAt: dateOffset(-5, 10, 30),
+        },
+        {
+          id: &quot;SUB007&quot;,
+          assignmentId: &quot;A006&quot;,
+          studentId: &quot;S202301001&quot;,
+          submittedAt: dateOffset(-2, 20, 15),
+          text: &quot;SQL 练习全部完成，附件包含建表脚本、查询语句和运行截图。&quot;,
+          fileName: &quot;数据库SQL综合练习-林晓.zip&quot;,
+          fileSize: &quot;860 KB&quot;,
+          status: &quot;graded&quot;,
+          score: 85,
+          feedback: &quot;查询结果正确。视图设计可以进一步考虑权限隔离。&quot;,
+          gradedAt: dateOffset(-1, 11, 15),
+        },
+      ],
+      resources: [
+        {
+          id: &quot;R001&quot;,
+          courseId: &quot;C001&quot;,
+          title: &quot;软件工程课程学习指南&quot;,
+          category: &quot;课程介绍&quot;,
+          fileName: &quot;软件工程课程学习指南.pdf&quot;,
+          fileSize: &quot;1.2 MB&quot;,
+          version: &quot;v2.0&quot;,
+          visibleClassIds: [&quot;C01&quot;, &quot;C02&quot;],
+          status: &quot;published&quot;,
+          uploadedAt: dateOffset(-9, 10, 20),
+          summary:
+            &quot;介绍课程目标、学习路径、阶段任务与评价方式，帮助学生在开课后快速建立整体学习框架。&quot;,
+          chapters: [
+            {
+              title: &quot;课程目标&quot;,
+              paragraphs: [
+                &quot;本课程以“校园课业通”为综合案例，从需求获取、分析建模、系统设计、测试验证到项目交付，完整经历软件工程的关键活动。&quot;,
+                &quot;学习重点不只是记住过程模型，而是能够在约束条件变化时选择合适的工程方法，并用可验证的文档表达设计决策。&quot;,
+              ],
+              bullets: [
+                &quot;理解软件生命周期和主流过程模型。&quot;,
+                &quot;能够将模糊的用户诉求转化为结构化、可追踪的需求。&quot;,
+                &quot;能够从需求推导系统架构、数据模型与界面流程。&quot;,
+              ],
+            },
+            {
+              title: &quot;阶段安排&quot;,
+              paragraphs: [
+                &quot;课程任务按照“需求分析—系统设计—原型验证—测试与交付”的顺序推进。每一阶段都有对应的检查点，未通过检查的成果可依据反馈修订。&quot;,
+              ],
+              table: {
+                headers: [&quot;阶段&quot;, &quot;关键成果&quot;, &quot;建议周次&quot;],
+                rows: [
+                  [&quot;需求分析&quot;, &quot;需求清单、用例图、核心流程&quot;, &quot;第 1-5 周&quot;],
+                  [&quot;系统设计&quot;, &quot;架构图、ER 图、状态图&quot;, &quot;第 6-10 周&quot;],
+                  [&quot;原型与测试&quot;, &quot;可交互原型、测试用例&quot;, &quot;第 11-15 周&quot;],
+                  [&quot;项目交付&quot;, &quot;说明书、总结与演示&quot;, &quot;第 16 周&quot;],
+                ],
+              },
+            },
+            {
+              title: &quot;学习建议&quot;,
+              paragraphs: [
+                &quot;建议每周固定整理需求变更和决策记录。遇到分歧时，先回到业务目标与验收标准，再讨论实现方式。&quot;,
+              ],
+              bullets: [
+                &quot;先画角色和业务闭环，再细化页面。&quot;,
+                &quot;文档中的需求、设计模块和测试用例应保持编号对应。&quot;,
+                &quot;演示前用真实数据和异常场景完整走一遍主流程。&quot;,
+              ],
+            },
+          ],
+        },
+        {
+          id: &quot;R002&quot;,
+          courseId: &quot;C001&quot;,
+          title: &quot;需求规格说明书写作规范&quot;,
+          category: &quot;参考资料&quot;,
+          fileName: &quot;需求规格说明书写作规范.pdf&quot;,
+          fileSize: &quot;940 KB&quot;,
+          version: &quot;v1.3&quot;,
+          visibleClassIds: [&quot;C01&quot;, &quot;C02&quot;],
+          status: &quot;published&quot;,
+          uploadedAt: dateOffset(-7, 14, 10),
+          summary:
+            &quot;提供需求编号、优先级、验收标准、用例描述等写作模板，并列出常见的问题与修改示例。&quot;,
+          chapters: [
+            {
+              title: &quot;需求描述原则&quot;,
+              paragraphs: [
+                &quot;一条好的功能需求应说明谁在什么条件下完成什么操作、系统产生什么结果，以及如何判断结果正确。&quot;,
+              ],
+              bullets: [
+                &quot;使用明确的主语和动作，避免“系统要友好”等不可验证表述。&quot;,
+                &quot;对权限、截止时间、状态转换和异常分支给出具体规则。&quot;,
+                &quot;每条需求应可追溯到设计模块与测试用例。&quot;,
+              ],
+            },
+            {
+              title: &quot;推荐编号&quot;,
+              paragraphs: [
+                &quot;功能需求使用 FR-角色-序号，例如 FR-STU-01；非功能需求使用 NFR-序号；用例使用 UC-序号。&quot;,
+              ],
+              table: {
+                headers: [&quot;类型&quot;, &quot;示例编号&quot;, &quot;说明&quot;],
+                rows: [
+                  [&quot;功能需求&quot;, &quot;FR-STU-03&quot;, &quot;学生提交作业&quot;],
+                  [&quot;非功能需求&quot;, &quot;NFR-02&quot;, &quot;普通页面响应不超过 3 秒&quot;],
+                  [&quot;用例&quot;, &quot;UC-05&quot;, &quot;教师批阅并退回作业&quot;],
+                ],
+              },
+            },
+          ],
+        },
+        {
+          id: &quot;R003&quot;,
+          courseId: &quot;C001&quot;,
+          title: &quot;UML 用例图示例集&quot;,
+          category: &quot;课件&quot;,
+          fileName: &quot;UML用例图示例集.pptx&quot;,
+          fileSize: &quot;4.8 MB&quot;,
+          version: &quot;v1.1&quot;,
+          visibleClassIds: [&quot;C01&quot;, &quot;C02&quot;],
+          status: &quot;published&quot;,
+          uploadedAt: dateOffset(-5, 16, 0),
+          summary: &quot;包含参与者识别、用例粒度、包含与扩展关系等常见建模示例。&quot;,
+          chapters: [
+            {
+              title: &quot;用例建模要点&quot;,
+              paragraphs: [
+                &quot;先识别角色及其外部目标，再确定系统边界。用例名称应使用动宾结构，避免把页面或内部函数直接当作用例。&quot;,
+              ],
+              bullets: [&quot;参与者可以是人、外部系统或定时任务。&quot;, &quot;包含关系用于提取公共流程。&quot;, &quot;扩展关系用于描述可选或异常分支。&quot;],
+            },
+          ],
+        },
+        {
+          id: &quot;R004&quot;,
+          courseId: &quot;C002&quot;,
+          title: &quot;数据库设计规范与命名约定&quot;,
+          category: &quot;实验指导&quot;,
+          fileName: &quot;数据库设计规范.pdf&quot;,
+          fileSize: &quot;1.6 MB&quot;,
+          version: &quot;v1.0&quot;,
+          visibleClassIds: [&quot;C01&quot;],
+          status: &quot;published&quot;,
+          uploadedAt: dateOffset(-11, 9, 30),
+          summary: &quot;规范表、字段、主外键与索引命名，提供教务场景 ER 图与逻辑模型示例。&quot;,
+          chapters: [
+            {
+              title: &quot;命名约定&quot;,
+              paragraphs: [&quot;数据库对象采用小写字母和下划线，表名使用单数形式，主键统一命名为 id。&quot;],
+              bullets: [&quot;用户：user&quot;, &quot;课程：course&quot;, &quot;作业：assignment&quot;, &quot;作业提交：submission&quot;],
+            },
+          ],
+        },
+        {
+          id: &quot;R005&quot;,
+          courseId: &quot;C003&quot;,
+          title: &quot;课程实践观察记录表&quot;,
+          category: &quot;作业模板&quot;,
+          fileName: &quot;实践观察记录表.docx&quot;,
+          fileSize: &quot;210 KB&quot;,
+          version: &quot;v1.0&quot;,
+          visibleClassIds: [&quot;C01&quot;, &quot;C02&quot;, &quot;C03&quot;],
+          status: &quot;published&quot;,
+          uploadedAt: dateOffset(-4, 13, 30),
+          summary: &quot;记录观察对象、场景描述、理论依据与个人思考的规范化模板。&quot;,
+          chapters: [
+            {
+              title: &quot;填写说明&quot;,
+              paragraphs: [&quot;观察记录应包含具体场景与可核实的信息，避免只写抽象结论。&quot;],
+              bullets: [&quot;记录时间、地点与观察对象。&quot;, &quot;说明使用的理论依据。&quot;, &quot;给出个人分析和改进建议。&quot;],
+            },
+          ],
+        },
+      ],
+      questions: [
+        {
+          id: &quot;Q001&quot;,
+          courseId: &quot;C001&quot;,
+          assignmentId: &quot;A001&quot;,
+          studentId: &quot;S202301002&quot;,
+          content:
+            &quot;老师，用例图中的“系统管理员”是否需要把公告定时发布拆成单独用例？还是可以合并为一个管理公告用例？&quot;,
+          createdAt: dateOffset(-2, 18, 40),
+          pinned: true,
+          likes: [&quot;S202301001&quot;, &quot;S202301003&quot;, &quot;S202301004&quot;],
+          replies: [
+            {
+              id: &quot;REP001&quot;,
+              teacherId: &quot;T2023001&quot;,
+              content:
+                &quot;主用例可以写成“管理公告”。定时发布属于重要的业务规则和扩展流程，建议在用例规约中单独描述，而不是拆成多个粒度不一致的用例。&quot;,
+              createdAt: dateOffset(-1, 9, 10),
+            },
+          ],
+        },
+        {
+          id: &quot;Q002&quot;,
+          courseId: &quot;C001&quot;,
+          assignmentId: &quot;A002&quot;,
+          studentId: &quot;S202301001&quot;,
+          content: &quot;如果在截止时间之后提交，系统应先允许提交再标记为迟交，还是直接禁止提交？&quot;,
+          createdAt: dateOffset(-1, 20, 5),
+          pinned: false,
+          likes: [&quot;S202301003&quot;],
+          replies: [],
+        },
+        {
+          id: &quot;Q003&quot;,
+          courseId: &quot;C002&quot;,
+          assignmentId: &quot;A006&quot;,
+          studentId: &quot;S202301003&quot;,
+          content: &quot;SQL 综合练习里的多表查询结果需要截图保存吗？还是只提交 SQL 文本即可？&quot;,
+          createdAt: dateOffset(-2, 16, 15),
+          pinned: false,
+          likes: [],
+          replies: [
+            {
+              id: &quot;REP002&quot;,
+              teacherId: &quot;T2023001&quot;,
+              content: &quot;SQL 文本和关键查询结果截图都保留，便于核对结果是否正确。&quot;,
+              createdAt: dateOffset(-1, 11, 40),
+            },
+          ],
+        },
+      ],
+      announcements: [
+        {
+          id: &quot;N001&quot;,
+          title: &quot;关于期中教学检查期间作业安排的通知&quot;,
+          content:
+            &quot;本周进入期中教学检查阶段。课程作业仍按原计划提交，如需调整截止时间将由任课教师单独通知。请同学们提前检查附件格式与提交状态。&quot;,
+          audience: &quot;all&quot;,
+          status: &quot;published&quot;,
+          startAt: dateOffset(-2, 8, 0),
+          endAt: dateOffset(8),
+          createdAt: dateOffset(-3, 16, 30),
+        },
+        {
+          id: &quot;N002&quot;,
+          title: &quot;校园统一身份认证服务维护提醒&quot;,
+          content:
+            &quot;信息中心计划于本周六 00:00-02:00 对统一身份认证服务进行维护。维护期间平台登录可能短暂受影响，已登录页面不受影响。&quot;,
+          audience: &quot;all&quot;,
+          status: &quot;published&quot;,
+          startAt: dateOffset(3, 0, 0),
+          endAt: dateOffset(5),
+          createdAt: dateOffset(-1, 10, 0),
+        },
+        {
+          id: &quot;N003&quot;,
+          title: &quot;教学资料版本管理规范说明&quot;,
+          content:
+            &quot;教师更新已发布教学资料时，系统会保留历史版本信息。请在上传新版本前确认班级可见范围，并填写简短的版本说明。&quot;,
+          audience: &quot;teacher&quot;,
+          status: &quot;published&quot;,
+          startAt: dateOffset(-5, 8, 0),
+          endAt: dateOffset(15),
+          createdAt: dateOffset(-6, 9, 20),
+        },
+      ],
+      notifications: [
+        {
+          id: &quot;NT001&quot;,
+          userId: &quot;S202301001&quot;,
+          type: &quot;grade&quot;,
+          title: &quot;作业已批阅&quot;,
+          message: &quot;《课程信息管理系统调研》已完成批阅，得分 88 分，点击查看教师反馈。&quot;,
+          createdAt: dateOffset(-2, 14, 5),
+          read: false,
+          link: &quot;#/student/assignment/A003&quot;,
+        },
+        {
+          id: &quot;NT002&quot;,
+          userId: &quot;S202301001&quot;,
+          type: &quot;deadline&quot;,
+          title: &quot;作业即将截止&quot;,
+          message: &quot;《需求分析建模》将于 2 天后截止，请在截止时间前确认提交内容。&quot;,
+          createdAt: dateOffset(-1, 9, 0),
+          read: false,
+          link: &quot;#/student/assignment/A001&quot;,
+        },
+        {
+          id: &quot;NT003&quot;,
+          userId: &quot;S202301001&quot;,
+          type: &quot;return&quot;,
+          title: &quot;作业被退回&quot;,
+          message: &quot;《软件过程模型对比》需要补充风险场景分析后重新提交。&quot;,
+          createdAt: dateOffset(-5, 10, 35),
+          read: false,
+          link: &quot;#/student/assignment/A004&quot;,
+        },
+        {
+          id: &quot;NT004&quot;,
+          userId: &quot;S202301001&quot;,
+          type: &quot;resource&quot;,
+          title: &quot;新教学资料&quot;,
+          message: &quot;《软件工程》课程新增学习资料“UML 用例图示例集”。&quot;,
+          createdAt: dateOffset(-5, 16, 5),
+          read: true,
+          link: &quot;#/student/resource/R003&quot;,
+        },
+        {
+          id: &quot;NT005&quot;,
+          userId: &quot;T2023001&quot;,
+          type: &quot;submit&quot;,
+          title: &quot;有 2 份新作业待批阅&quot;,
+          message: &quot;《需求分析建模》收到新的学生提交，请及时查看并反馈。&quot;,
+          createdAt: dateOffset(-1, 22, 56),
+          read: false,
+          link: &quot;#/teacher/submissions?assignment=A001&quot;,
+        },
+        {
+          id: &quot;NT006&quot;,
+          userId: &quot;T2023001&quot;,
+          type: &quot;question&quot;,
+          title: &quot;学生提交了新的课程提问&quot;,
+          message: &quot;林晓在《软件工程》课程中提出关于截止时间提交规则的问题。&quot;,
+          createdAt: dateOffset(-1, 20, 5),
+          read: false,
+          link: &quot;#/teacher/questions&quot;,
+        },
+        {
+          id: &quot;NT007&quot;,
+          userId: &quot;ADMIN001&quot;,
+          type: &quot;system&quot;,
+          title: &quot;系统运行正常&quot;,
+          message: &quot;课程、作业与附件服务运行正常，今日暂无待处理告警。&quot;,
+          createdAt: dateOffset(0, 8, 0),
+          read: true,
+          link: &quot;#/admin/home&quot;,
+        },
+      ],
+      academic: {
+        gpa: 3.67,
+        earnedCredits: 98,
+        totalCredits: 160,
+        termCredits: 18,
+        rank: 7,
+        classSize: 42,
+        schedule: [
+          { day: 1, period: &quot;3-4节&quot;, time: &quot;10:20&quot;, courseId: &quot;C001&quot;, room: &quot;雁山 5栋 302&quot; },
+          { day: 2, period: &quot;5-6节&quot;, time: &quot;14:00&quot;, courseId: &quot;C002&quot;, room: &quot;雁山 5栋 207&quot; },
+          { day: 3, period: &quot;7-8节&quot;, time: &quot;16:20&quot;, courseId: &quot;C001&quot;, room: &quot;实验楼 402&quot; },
+          { day: 4, period: &quot;1-2节&quot;, time: &quot;08:20&quot;, courseId: &quot;C003&quot;, room: &quot;雁山 1栋 101&quot; },
+          { day: 5, period: &quot;3-4节&quot;, time: &quot;10:20&quot;, courseId: &quot;C002&quot;, room: &quot;实验楼 301&quot; },
+        ],
+        exams: [
+          {
+            courseId: &quot;C002&quot;,
+            date: dateOffset(16, 9, 0),
+            time: &quot;09:00-11:00&quot;,
+            room: &quot;雁山校区 5栋 302&quot;,
+            seat: &quot;C-18&quot;,
+          },
+          {
+            courseId: &quot;C003&quot;,
+            date: dateOffset(20, 14, 0),
+            time: &quot;14:30-16:30&quot;,
+            room: &quot;雁山校区 1栋 101&quot;,
+            seat: &quot;B-23&quot;,
+          },
+        ],
+      },
+      auditLogs: [
+        {
+          id: &quot;LOG001&quot;,
+          action: &quot;批阅作业&quot;,
+          detail: &quot;陈思远批阅了《需求分析建模》&quot;,
+          createdAt: dateOffset(0, 9, 20),
+          userId: &quot;T2023001&quot;,
+        },
+        {
+          id: &quot;LOG002&quot;,
+          action: &quot;提交作业&quot;,
+          detail: &quot;林晓提交了《需求分析建模》&quot;,
+          createdAt: createdAt,
+          userId: &quot;S202301001&quot;,
+        },
+      ],
+    };
+
+    return state;
+  }
+
+  window.CourseworkDemo = {
+    createSeedState,
+    academicTerm,
+    toLocalISO,
+    dateOffset,
+  };
+})();
+</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">styles.css</span><span class="file__note">样式与响应式</span><button class="file__copy" type="button">复制</button></summary><pre><code>:root {
+  --brand: #0f9f89;
+  --brand-strong: #087f70;
+  --brand-deep: #075a52;
+  --brand-soft: #e8f7f3;
+  --brand-mist: #f2fbf8;
+  --ink: #17231f;
+  --ink-soft: #40504a;
+  --muted: #77857f;
+  --muted-2: #9aa5a1;
+  --line: #e5ece9;
+  --line-strong: #d6e0dc;
+  --bg: #f4f7f6;
+  --surface: #ffffff;
+  --warn: #f19a31;
+  --warn-soft: #fff4e4;
+  --danger: #de5959;
+  --danger-soft: #fff0ef;
+  --blue: #3978d4;
+  --blue-soft: #edf4ff;
+  --violet: #7a63cb;
+  --violet-soft: #f2efff;
+  --shadow-sm: 0 4px 18px rgba(25, 52, 43, 0.045);
+  --shadow-md: 0 14px 38px rgba(25, 52, 43, 0.09);
+  --radius-xl: 24px;
+  --radius-lg: 18px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --font: &quot;Inter&quot;, &quot;HarmonyOS Sans SC&quot;, &quot;PingFang SC&quot;, &quot;Microsoft YaHei&quot;, system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(circle at 86% 4%, rgba(15, 159, 137, 0.055), transparent 28rem),
+    var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  color: inherit;
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  border: 0;
+  cursor: pointer;
+}
+
+a {
+  color: var(--brand-strong);
+  text-decoration: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+}
+
+h2 {
+  font-size: 20px;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+
+h3 {
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+h4 {
+  font-size: 14px;
+}
+
+svg {
+  display: block;
+}
+
+.icon-sprite {
+  position: absolute;
+  overflow: hidden;
+  width: 0;
+  height: 0;
+}
+
+.icon {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+  pointer-events: none;
+}
+
+.sr-only {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.danger-text {
+  color: var(--danger);
+}
+
+.brand-text {
+  color: var(--brand-strong);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stack {
+  display: grid;
+  gap: 16px;
+}
+
+.cluster {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.space-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.section-gap {
+  margin-top: 26px;
+}
+
+.hide-mobile {
+  display: initial;
+}
+
+/* Shared controls */
+.btn {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--brand);
+  box-shadow: 0 7px 18px rgba(15, 159, 137, 0.16);
+  color: white;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.2;
+  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.btn:hover {
+  background: var(--brand-strong);
+  box-shadow: 0 9px 24px rgba(15, 159, 137, 0.22);
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn:focus-visible,
+.icon-btn:focus-visible,
+.nav-link:focus-visible,
+.bottom-link:focus-visible,
+.service-tile:focus-visible,
+.list-row:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgba(15, 159, 137, 0.22);
+  outline-offset: 2px;
+}
+
+.btn.secondary {
+  border-color: var(--line);
+  background: white;
+  box-shadow: none;
+  color: var(--ink-soft);
+}
+
+.btn.secondary:hover {
+  border-color: #c8dad4;
+  background: var(--brand-mist);
+  color: var(--brand-strong);
+}
+
+.btn.ghost {
+  min-height: 34px;
+  padding: 6px 10px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--brand-strong);
+}
+
+.btn.ghost:hover {
+  background: var(--brand-soft);
+}
+
+.btn.danger {
+  background: var(--danger);
+  box-shadow: 0 7px 18px rgba(222, 89, 89, 0.14);
+}
+
+.btn.danger:hover {
+  background: #c94949;
+}
+
+.btn.sm {
+  min-height: 34px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.btn.lg {
+  min-height: 48px;
+  padding: 12px 22px;
+  border-radius: 14px;
+  font-size: 15px;
+}
+
+.btn.full {
+  width: 100%;
+}
+
+.icon-btn {
+  display: inline-flex;
+  width: 38px;
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  color: var(--ink-soft);
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.icon-btn:hover {
+  border-color: #cfe0da;
+  background: var(--brand-mist);
+  color: var(--brand-strong);
+}
+
+.icon-btn.plain {
+  border-color: transparent;
+  background: transparent;
+}
+
+.chip-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: white;
+  color: var(--muted);
+  font-size: 13px;
+  transition: 150ms ease;
+}
+
+.chip:hover {
+  border-color: #c8dbd5;
+  color: var(--brand-strong);
+}
+
+.chip.active {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  font-weight: 650;
+}
+
+.badge {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.badge.gray {
+  background: #f1f4f3;
+  color: var(--muted);
+}
+
+.badge.warn {
+  background: var(--warn-soft);
+  color: #b46d18;
+}
+
+.badge.danger {
+  background: var(--danger-soft);
+  color: #bc4545;
+}
+
+.badge.blue {
+  background: var(--blue-soft);
+  color: #2866bc;
+}
+
+.badge.violet {
+  background: var(--violet-soft);
+  color: #6550b1;
+}
+
+.badge.solid {
+  background: var(--brand);
+  color: white;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+
+.dot.warn {
+  background: var(--warn);
+}
+
+.dot.danger {
+  background: var(--danger);
+}
+
+.separator {
+  height: 1px;
+  background: var(--line);
+}
+
+.progress {
+  overflow: hidden;
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: #edf2f0;
+}
+
+.progress &gt; span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--brand), #4ec3ad);
+}
+
+.avatar {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #dff8f1, #b9e9dd);
+  color: var(--brand-deep);
+  font-weight: 750;
+}
+
+.avatar.sm {
+  width: 32px;
+  height: 32px;
+  border-radius: 11px;
+  font-size: 12px;
+}
+
+.avatar.lg {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  font-size: 19px;
+}
+
+.avatar.orange {
+  background: #fff0d8;
+  color: #a96814;
+}
+
+.avatar.blue {
+  background: #e9f2ff;
+  color: #326bb9;
+}
+
+.empty-state {
+  display: grid;
+  min-height: 170px;
+  place-items: center;
+  padding: 28px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+  color: var(--muted);
+  text-align: center;
+}
+
+.empty-state .icon {
+  width: 30px;
+  height: 30px;
+  margin: 0 auto 10px;
+  color: #b3c1bc;
+}
+
+/* App shell */
+.app-shell {
+  display: grid;
+  min-height: 100vh;
+  grid-template-columns: 236px minmax(0, 1fr);
+}
+
+.sidebar {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  display: flex;
+  height: 100vh;
+  flex-direction: column;
+  padding: 26px 18px 20px;
+  border-right: 1px solid rgba(229, 236, 233, 0.88);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(18px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 7px 26px;
+}
+
+.brand-mark {
+  position: relative;
+  display: inline-flex;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 13px;
+  background: linear-gradient(145deg, #16ae94, #087568);
+  box-shadow: 0 9px 20px rgba(15, 159, 137, 0.22);
+  color: white;
+}
+
+.brand-mark::before,
+.brand-mark::after {
+  position: absolute;
+  content: &quot;&quot;;
+  border: 1.5px solid rgba(255, 255, 255, 0.42);
+  border-radius: 50%;
+}
+
+.brand-mark::before {
+  width: 30px;
+  height: 30px;
+  right: -10px;
+  top: -9px;
+}
+
+.brand-mark::after {
+  width: 16px;
+  height: 16px;
+  bottom: -5px;
+  left: -3px;
+}
+
+.brand-mark span {
+  position: relative;
+  z-index: 1;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.brand-copy strong {
+  display: block;
+  color: #14251f;
+  font-size: 17px;
+  letter-spacing: 0.02em;
+}
+
+.brand-copy span {
+  display: block;
+  margin-top: 1px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.nav-label {
+  padding: 0 14px 10px;
+  color: #abb5b1;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.side-nav {
+  display: grid;
+  gap: 5px;
+}
+
+.nav-link {
+  position: relative;
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  color: #61706a;
+  font-weight: 520;
+  transition: 160ms ease;
+}
+
+.nav-link:hover {
+  background: #f4f8f6;
+  color: var(--ink);
+}
+
+.nav-link.active {
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  font-weight: 680;
+}
+
+.nav-link.active::before {
+  position: absolute;
+  left: 0;
+  width: 3px;
+  height: 20px;
+  border-radius: 0 3px 3px 0;
+  background: var(--brand);
+  content: &quot;&quot;;
+}
+
+.nav-link .icon {
+  width: 19px;
+  height: 19px;
+}
+
+.nav-count {
+  min-width: 20px;
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--danger);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.sidebar-footer {
+  display: grid;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+.role-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fafcfb;
+}
+
+.role-card-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.role-card-copy strong {
+  display: block;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.role-card-copy span {
+  display: block;
+  overflow: hidden;
+  margin-top: 1px;
+  color: var(--muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.logout-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+
+.logout-btn .icon {
+  width: 17px;
+  height: 17px;
+}
+
+.main-shell {
+  min-width: 0;
+}
+
+.topbar {
+  position: sticky;
+  z-index: 15;
+  top: 0;
+  display: flex;
+  min-height: 74px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 12px clamp(22px, 3.5vw, 48px);
+  border-bottom: 1px solid rgba(229, 236, 233, 0.8);
+  background: rgba(244, 247, 246, 0.88);
+  backdrop-filter: blur(18px);
+}
+
+.topbar-title {
+  min-width: 0;
+}
+
+.topbar-title h2 {
+  font-size: 17px;
+  font-weight: 720;
+}
+
+.topbar-title p {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.demo-pill {
+  display: inline-flex;
+  min-height: 29px;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid #d7e7e2;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--brand-strong);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.topbar-avatar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 7px 4px 5px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: white;
+}
+
+.topbar-avatar strong {
+  max-width: 88px;
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.main-content {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 28px clamp(22px, 3.5vw, 48px) 52px;
+}
+
+.mobile-header,
+.mobile-bottom-nav {
+  display: none;
+}
+
+/* Login */
+.login-page {
+  position: relative;
+  display: grid;
+  min-height: 100vh;
+  overflow: hidden;
+  grid-template-columns: minmax(0, 1.12fr) minmax(430px, 0.88fr);
+  background: #f7faf9;
+}
+
+.login-visual {
+  position: relative;
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: clamp(34px, 5vw, 72px);
+  background:
+    radial-gradient(circle at 85% 10%, rgba(255, 255, 255, 0.2), transparent 18rem),
+    radial-gradient(circle at 2% 95%, rgba(188, 248, 225, 0.16), transparent 28rem),
+    linear-gradient(145deg, #075f56 0%, #087f70 45%, #13a18b 100%);
+  color: white;
+}
+
+.login-visual::before {
+  position: absolute;
+  width: 420px;
+  height: 420px;
+  right: -150px;
+  bottom: -170px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 50%;
+  box-shadow: 0 0 0 70px rgba(255, 255, 255, 0.035), 0 0 0 140px rgba(255, 255, 255, 0.025);
+  content: &quot;&quot;;
+}
+
+.login-brand {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.login-brand .brand-mark {
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: none;
+  backdrop-filter: blur(8px);
+}
+
+.login-brand strong {
+  display: block;
+  font-size: 18px;
+}
+
+.login-brand span {
+  display: block;
+  color: rgba(255, 255, 255, 0.66);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.login-visual-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 620px;
+  padding: 40px 0;
+}
+
+.login-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 22px;
+  padding: 7px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.login-visual h1 {
+  max-width: 580px;
+  font-size: clamp(38px, 5.2vw, 66px);
+  font-weight: 760;
+  letter-spacing: -0.055em;
+  line-height: 1.08;
+}
+
+.login-visual h1 span {
+  color: #bdeedf;
+}
+
+.login-visual-copy &gt; p {
+  max-width: 520px;
+  margin-top: 24px;
+  color: rgba(255, 255, 255, 0.74);
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.login-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 34px;
+}
+
+.login-feature {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.84);
+  font-size: 12px;
+}
+
+.login-feature .icon {
+  width: 16px;
+  height: 16px;
+  color: #bdeedf;
+}
+
+.login-visual-footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 11px;
+}
+
+.login-mini-board {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+  height: 66px;
+}
+
+.login-mini-board span {
+  width: 10px;
+  border-radius: 7px 7px 3px 3px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.login-mini-board span:nth-child(1) {
+  height: 28%;
+}
+
+.login-mini-board span:nth-child(2) {
+  height: 55%;
+}
+
+.login-mini-board span:nth-child(3) {
+  height: 43%;
+}
+
+.login-mini-board span:nth-child(4) {
+  height: 78%;
+  background: rgba(196, 247, 229, 0.6);
+}
+
+.login-mini-board span:nth-child(5) {
+  height: 92%;
+  background: rgba(196, 247, 229, 0.8);
+}
+
+.login-panel {
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  padding: 38px clamp(28px, 5vw, 72px);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(15, 159, 137, 0.06), transparent 22rem),
+    #fbfdfc;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+}
+
+.login-card-head {
+  margin-bottom: 26px;
+}
+
+.login-card-head .eyebrow {
+  margin-bottom: 8px;
+  color: var(--brand-strong);
+  font-size: 11px;
+  font-weight: 730;
+  letter-spacing: 0.12em;
+}
+
+.login-card-head h2 {
+  font-size: 28px;
+  font-weight: 760;
+  letter-spacing: -0.035em;
+}
+
+.login-card-head p {
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+.role-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 22px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #f2f6f4;
+}
+
+.role-tab {
+  min-height: 36px;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  transition: 150ms ease;
+}
+
+.role-tab.active {
+  background: white;
+  box-shadow: 0 3px 12px rgba(35, 60, 51, 0.08);
+  color: var(--brand-strong);
+}
+
+.login-form {
+  display: grid;
+  gap: 16px;
+}
+
+.field {
+  display: grid;
+  gap: 7px;
+}
+
+.field &gt; label,
+.field-label {
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.field-hint {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.field-error {
+  color: var(--danger);
+  font-size: 11px;
+}
+
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-wrap &gt; .icon {
+  position: absolute;
+  left: 13px;
+  width: 18px;
+  height: 18px;
+  color: #9aa7a2;
+}
+
+.input-wrap &gt; input,
+.input-wrap &gt; select {
+  padding-left: 40px;
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 11px;
+  outline: none;
+  background: white;
+  color: var(--ink);
+  font-size: 13px;
+  transition: border 150ms ease, box-shadow 150ms ease;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: #a8b3af;
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(15, 159, 137, 0.09);
+}
+
+.textarea {
+  min-height: 130px;
+  resize: vertical;
+  line-height: 1.75;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 7px;
+  width: 32px;
+  height: 32px;
+  color: var(--muted);
+}
+
+.login-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.checkbox input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--brand);
+}
+
+.shortcut-card {
+  margin-top: 24px;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #f7faf8;
+}
+
+.shortcut-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.shortcut-card-head span:last-child {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.shortcut-card p {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.shortcut-id {
+  display: inline-flex;
+  margin-top: 9px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: white;
+  color: var(--brand-strong);
+  font-family: &quot;SFMono-Regular&quot;, Consolas, monospace;
+  font-size: 11px;
+}
+
+.login-footnote {
+  margin-top: 22px;
+  color: var(--muted-2);
+  font-size: 10px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+/* Page primitives */
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.page-head-copy {
+  min-width: 0;
+}
+
+.page-head h1 {
+  font-size: clamp(23px, 2.4vw, 30px);
+  font-weight: 760;
+}
+
+.page-head p {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.breadcrumb button {
+  padding: 0;
+  background: none;
+  color: var(--muted);
+}
+
+.breadcrumb button:hover {
+  color: var(--brand-strong);
+}
+
+.breadcrumb .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.panel {
+  border: 1px solid rgba(229, 236, 233, 0.94);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 20px 0;
+}
+
+.panel-head h3 {
+  font-weight: 710;
+}
+
+.panel-head p {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.panel-body {
+  padding: 18px 20px 20px;
+}
+
+.panel-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.panel-link:hover {
+  color: var(--brand-strong);
+}
+
+.panel-link .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.85fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.two-col.equal {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.three-col {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.sticky-side {
+  position: sticky;
+  top: 102px;
+}
+
+/* Student home */
+.home-hero {
+  position: relative;
+  display: grid;
+  min-height: 218px;
+  overflow: hidden;
+  grid-template-columns: minmax(0, 1.3fr) minmax(270px, 0.7fr);
+  align-items: center;
+  gap: 32px;
+  padding: clamp(24px, 3.5vw, 38px);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(circle at 90% 18%, rgba(255, 255, 255, 0.2), transparent 13rem),
+    linear-gradient(128deg, #087667 0%, #0d9b84 56%, #24b59d 100%);
+  box-shadow: 0 18px 40px rgba(10, 116, 99, 0.17);
+  color: white;
+}
+
+.home-hero::after {
+  position: absolute;
+  width: 270px;
+  height: 270px;
+  top: -150px;
+  right: -70px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  box-shadow: 0 0 0 45px rgba(255, 255, 255, 0.035);
+  content: &quot;&quot;;
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 12px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.hero-eyebrow span {
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.13);
+  color: rgba(255, 255, 255, 0.87);
+  font-size: 10px;
+  letter-spacing: 0;
+}
+
+.home-hero h1 {
+  font-size: clamp(27px, 3.2vw, 40px);
+  font-weight: 760;
+  letter-spacing: -0.035em;
+}
+
+.home-hero h1 small {
+  font-size: 0.53em;
+  font-weight: 500;
+  letter-spacing: 0;
+  opacity: 0.8;
+}
+
+.home-hero p {
+  max-width: 580px;
+  margin-top: 11px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 20px;
+}
+
+.hero-actions .btn {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: white;
+  box-shadow: none;
+  color: var(--brand-deep);
+}
+
+.hero-actions .btn:hover {
+  background: #edfbf7;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.08);
+}
+
+.hero-actions .btn.secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.hero-summary {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+}
+
+.hero-summary-item {
+  min-width: 0;
+  padding: 17px 11px;
+  text-align: center;
+}
+
+.hero-summary-item + .hero-summary-item {
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.hero-summary-item strong {
+  display: block;
+  font-size: 22px;
+  letter-spacing: -0.03em;
+}
+
+.hero-summary-item span {
+  display: block;
+  margin-top: 3px;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 10px;
+}
+
+.quick-section {
+  margin-top: 24px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 13px;
+}
+
+.section-heading h2,
+.section-heading h3 {
+  font-weight: 720;
+}
+
+.section-heading h2 {
+  font-size: 18px;
+}
+
+.service-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: white;
+  box-shadow: var(--shadow-sm);
+}
+
+.service-tile {
+  display: flex;
+  min-height: 105px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 8px;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 590;
+  transition: 160ms ease;
+}
+
+.service-tile:hover {
+  background: #f5faf8;
+  color: var(--brand-strong);
+  transform: translateY(-2px);
+}
+
+.service-icon {
+  display: inline-flex;
+  width: 42px;
+  height: 42px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+
+.service-tile:nth-child(2) .service-icon {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.service-tile:nth-child(3) .service-icon {
+  background: var(--warn-soft);
+  color: #bd7119;
+}
+
+.service-tile:nth-child(4) .service-icon {
+  background: var(--violet-soft);
+  color: var(--violet);
+}
+
+.service-tile:nth-child(5) .service-icon {
+  background: #ffeef0;
+  color: #c85663;
+}
+
+.service-tile:nth-child(6) .service-icon {
+  background: #eef5e8;
+  color: #658f45;
+}
+
+.service-icon .icon {
+  width: 21px;
+  height: 21px;
+}
+
+.home-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(310px, 0.8fr);
+  gap: 20px;
+  align-items: start;
+  margin-top: 22px;
+}
+
+.todo-list,
+.notice-list,
+.activity-list,
+.question-list,
+.resource-list,
+.course-mini-list {
+  display: grid;
+}
+
+.todo-item,
+.notice-item,
+.activity-item,
+.question-item,
+.resource-item,
+.course-mini-item {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 13px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--line);
+  transition: background 140ms ease;
+}
+
+.todo-item:hover,
+.notice-item:hover,
+.question-item:hover,
+.resource-item:hover,
+.course-mini-item:hover {
+  background: #fbfdfc;
+}
+
+.todo-marker {
+  width: 8px;
+  height: 42px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: var(--brand);
+}
+
+.todo-marker.warn {
+  background: var(--warn);
+}
+
+.todo-marker.danger {
+  background: var(--danger);
+}
+
+.todo-copy,
+.notice-copy,
+.question-copy,
+.resource-copy,
+.course-mini-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.todo-copy strong,
+.notice-copy strong,
+.question-copy strong,
+.resource-copy strong,
+.course-mini-copy strong {
+  display: block;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.todo-copy span,
+.notice-copy span,
+.question-copy span,
+.resource-copy span,
+.course-mini-copy span {
+  display: block;
+  overflow: hidden;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.todo-side,
+.notice-side {
+  flex: 0 0 auto;
+  text-align: right;
+}
+
+.todo-side span,
+.notice-side span {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.course-mini-icon,
+.resource-icon {
+  display: inline-flex;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: 13px;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  font-size: 12px;
+  font-weight: 720;
+}
+
+.resource-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: #f3f7f5;
+  color: var(--muted);
+}
+
+.resource-icon .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.notice-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--warn);
+}
+
+.today-card {
+  padding: 20px;
+}
+
+.today-card .today-date {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.today-card h3 {
+  margin-top: 3px;
+  font-size: 17px;
+}
+
+.schedule-stack {
+  display: grid;
+  gap: 9px;
+  margin-top: 16px;
+}
+
+.schedule-item {
+  display: grid;
+  grid-template-columns: 45px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f7faf8;
+}
+
+.schedule-time {
+  color: var(--brand-strong);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.schedule-info strong {
+  display: block;
+  font-size: 12px;
+}
+
+.schedule-info span {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+/* Course cards */
+.course-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.course-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 205px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: white;
+  box-shadow: var(--shadow-sm);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.course-card:hover {
+  border-color: #cfe2dc;
+  box-shadow: var(--shadow-md);
+  transform: translateY(-3px);
+}
+
+.course-card::after {
+  position: absolute;
+  width: 110px;
+  height: 110px;
+  right: -55px;
+  bottom: -58px;
+  border: 18px solid var(--course-tint, #edf8f5);
+  border-radius: 50%;
+  content: &quot;&quot;;
+}
+
+.course-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.course-symbol {
+  display: inline-flex;
+  width: 46px;
+  height: 46px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 15px;
+  background: var(--course-tint, var(--brand-soft));
+  color: var(--course-color, var(--brand-strong));
+  font-size: 15px;
+  font-weight: 780;
+}
+
+.course-code {
+  color: var(--muted);
+  font-family: &quot;SFMono-Regular&quot;, Consolas, monospace;
+  font-size: 10px;
+}
+
+.course-card h3 {
+  position: relative;
+  z-index: 1;
+  margin-top: 18px;
+  font-size: 18px;
+  font-weight: 720;
+}
+
+.course-card p {
+  position: relative;
+  z-index: 1;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.course-card-foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.course-card-foot .progress {
+  max-width: 110px;
+  height: 5px;
+}
+
+.course-detail-hero {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(24px, 3.4vw, 36px);
+  border-radius: var(--radius-xl);
+  background:
+    linear-gradient(110deg, rgba(6, 105, 91, 0.97), rgba(16, 157, 137, 0.88)),
+    #087667;
+  color: white;
+}
+
+.course-detail-hero::after {
+  position: absolute;
+  width: 330px;
+  height: 330px;
+  right: -100px;
+  top: -170px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 50%;
+  box-shadow: 0 0 0 55px rgba(255, 255, 255, 0.025);
+  content: &quot;&quot;;
+}
+
+.course-detail-hero .course-symbol {
+  background: rgba(255, 255, 255, 0.12);
+  color: white;
+}
+
+.course-detail-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.course-detail-head h1 {
+  font-size: clamp(24px, 3.1vw, 36px);
+  font-weight: 760;
+}
+
+.course-detail-head p {
+  margin-top: 6px;
+  color: rgba(255, 255, 255, 0.64);
+  font-size: 12px;
+}
+
+.course-detail-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 26px;
+}
+
+.course-detail-actions .btn {
+  border-color: rgba(255, 255, 255, 0.15);
+  background: white;
+  color: var(--brand-deep);
+}
+
+.course-detail-actions .btn.secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.course-detail-meta {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 22px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 11px;
+}
+
+.course-detail-meta span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.course-detail-meta .icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* Assignment cards and tables */
+.assignment-stack {
+  display: grid;
+  gap: 11px;
+}
+
+.assignment-card {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) auto;
+  gap: 15px;
+  align-items: center;
+  padding: 17px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: white;
+  box-shadow: var(--shadow-sm);
+  transition: 160ms ease;
+}
+
+.assignment-card:hover {
+  border-color: #cadcd6;
+  box-shadow: var(--shadow-md);
+}
+
+.assignment-date {
+  display: flex;
+  width: 52px;
+  height: 57px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 13px;
+  background: #f4f9f7;
+  color: var(--ink-soft);
+}
+
+.assignment-date strong {
+  font-size: 18px;
+  line-height: 1.1;
+}
+
+.assignment-date span {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.assignment-copy {
+  min-width: 0;
+}
+
+.assignment-title-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.assignment-title-line h3 {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 680;
+}
+
+.assignment-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.assignment-meta span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.assignment-meta .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.assignment-action {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.score-ring {
+  position: relative;
+  display: inline-flex;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: conic-gradient(var(--brand) var(--score), #edf2f0 0);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 760;
+}
+
+.score-ring::before {
+  position: absolute;
+  width: 37px;
+  height: 37px;
+  border-radius: 50%;
+  background: white;
+  content: &quot;&quot;;
+}
+
+.score-ring span {
+  position: relative;
+  z-index: 1;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.search-box {
+  position: relative;
+  min-width: 220px;
+}
+
+.search-box .icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  transform: translateY(-50%);
+}
+
+.search-box input {
+  padding-left: 37px;
+}
+
+.table-wrap {
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: white;
+  box-shadow: var(--shadow-sm);
+}
+
+.data-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+}
+
+.data-table th,
+.data-table td {
+  padding: 13px 15px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.data-table th {
+  background: #f8fbf9;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 680;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.data-table td {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.data-table tbody tr:hover {
+  background: #fbfdfc;
+}
+
+.table-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 150px;
+}
+
+.table-person strong {
+  display: block;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.table-person span {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-family: &quot;SFMono-Regular&quot;, Consolas, monospace;
+  font-size: 9px;
+}
+
+.table-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.table-actions .icon-btn {
+  width: 30px;
+  height: 30px;
+  border-color: transparent;
+  border-radius: 8px;
+}
+
+.table-actions .icon-btn .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.table-actions .icon-btn:hover {
+  background: var(--brand-soft);
+}
+
+.table-actions .icon-btn.delete:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* Forms and detail pages */
+.form-card {
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: white;
+  box-shadow: var(--shadow-sm);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.form-grid .span-2 {
+  grid-column: span 2;
+}
+
+.form-section {
+  padding: 0 0 24px;
+  margin: 0 0 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.form-section:last-child {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+
+.form-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 17px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.form-section-title span {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  font-size: 10px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.file-drop {
+  position: relative;
+  display: flex;
+  min-height: 108px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px;
+  border: 1px dashed #bcd2cb;
+  border-radius: 14px;
+  background: #f8fbf9;
+  color: var(--muted);
+  text-align: center;
+  cursor: pointer;
+  transition: 150ms ease;
+}
+
+.file-drop:hover {
+  border-color: var(--brand);
+  background: var(--brand-mist);
+  color: var(--brand-strong);
+}
+
+.file-drop input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.file-drop .icon {
+  width: 24px;
+  height: 24px;
+}
+
+.file-drop strong {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.file-drop span {
+  font-size: 10px;
+}
+
+.file-drop.has-file {
+  border-style: solid;
+  border-color: #a8d9cd;
+  background: var(--brand-mist);
+  color: var(--brand-strong);
+}
+
+.radio-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.radio-card {
+  display: flex;
+  min-height: 72px;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  cursor: pointer;
+}
+
+.radio-card:has(input:checked) {
+  border-color: var(--brand);
+  background: var(--brand-mist);
+}
+
+.radio-card input {
+  margin-top: 2px;
+  accent-color: var(--brand);
+}
+
+.radio-card strong {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.radio-card span {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.7fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.detail-main {
+  padding: clamp(20px, 3vw, 30px);
+}
+
+.detail-side {
+  display: grid;
+  gap: 14px;
+}
+
+.detail-title {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.detail-title h1 {
+  font-size: clamp(23px, 2.6vw, 31px);
+  font-weight: 750;
+}
+
+.detail-title p {
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.prose-block {
+  padding: 22px 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.95;
+  white-space: pre-wrap;
+}
+
+.info-list {
+  display: grid;
+  gap: 13px;
+}
+
+.info-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 11px;
+}
+
+.info-row span {
+  color: var(--muted);
+}
+
+.info-row strong {
+  color: var(--ink-soft);
+  font-weight: 620;
+  text-align: right;
+}
+
+.attachment-box {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fafcfb;
+}
+
+.attachment-box .resource-icon {
+  width: 34px;
+  height: 34px;
+}
+
+.attachment-box div {
+  min-width: 0;
+  flex: 1;
+}
+
+.attachment-box strong {
+  display: block;
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attachment-box span {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.status-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 14px;
+  border-radius: 13px;
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.status-banner.warn {
+  background: var(--warn-soft);
+  color: #8d5a18;
+}
+
+.status-banner.danger {
+  background: var(--danger-soft);
+  color: #994141;
+}
+
+.status-banner.blue {
+  background: var(--blue-soft);
+  color: #2b5f9d;
+}
+
+.status-banner .icon {
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+}
+
+.submission-preview {
+  display: grid;
+  gap: 14px;
+}
+
+.submission-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mini-metric {
+  padding: 14px;
+  border-radius: 13px;
+  background: #f7faf8;
+}
+
+.mini-metric span {
+  display: block;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.mini-metric strong {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.teacher-feedback {
+  padding: 15px;
+  border-left: 3px solid var(--brand);
+  border-radius: 0 12px 12px 0;
+  background: #f5faf8;
+}
+
+.teacher-feedback strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 7px;
+  font-size: 12px;
+}
+
+.teacher-feedback p {
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+/* Resource reader */
+.reader-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 22px;
+  align-items: start;
+}
+
+.reader-sheet {
+  min-height: 660px;
+  padding: clamp(26px, 4.5vw, 56px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: white;
+  box-shadow: var(--shadow-sm);
+}
+
+.reader-kicker {
+  color: var(--brand-strong);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.reader-sheet h1 {
+  margin-top: 11px;
+  font-size: clamp(27px, 3.3vw, 38px);
+  font-weight: 750;
+}
+
+.reader-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.reader-sheet h2 {
+  margin: 30px 0 12px;
+  font-size: 20px;
+}
+
+.reader-sheet h3 {
+  margin: 22px 0 8px;
+  font-size: 15px;
+}
+
+.reader-sheet p {
+  margin: 10px 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.95;
+}
+
+.reader-sheet ul,
+.reader-sheet ol {
+  margin: 10px 0;
+  padding-left: 24px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.reader-table {
+  width: 100%;
+  margin: 18px 0;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.reader-table th,
+.reader-table td {
+  padding: 10px;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+
+.reader-table th {
+  background: #f5f9f7;
+  color: var(--ink-soft);
+}
+
+.reader-toc {
+  display: grid;
+  gap: 5px;
+}
+
+.reader-toc button {
+  padding: 9px 10px;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  text-align: left;
+}
+
+.reader-toc button:hover {
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+
+/* Grades / analytics */
+.gpa-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 22px;
+  align-items: center;
+  padding: 24px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, #0a796a, #169f89);
+  color: white;
+  box-shadow: 0 16px 30px rgba(10, 121, 106, 0.14);
+}
+
+.gpa-number strong {
+  display: block;
+  font-size: 42px;
+  font-weight: 780;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.gpa-number span {
+  display: block;
+  margin-top: 6px;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 10px;
+}
+
+.gpa-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.gpa-metrics div {
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.gpa-metrics strong {
+  display: block;
+  font-size: 18px;
+}
+
+.gpa-metrics span {
+  display: block;
+  margin-top: 3px;
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 9px;
+}
+
+.course-grade-card {
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: white;
+  box-shadow: var(--shadow-sm);
+}
+
+.course-grade-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.course-grade-head h3 {
+  font-size: 15px;
+}
+
+.course-grade-head p {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.grade-total {
+  color: var(--brand-strong);
+  font-size: 24px;
+  font-weight: 760;
+  letter-spacing: -0.03em;
+}
+
+.grade-total span {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.grade-rows {
+  display: grid;
+  gap: 9px;
+  margin-top: 15px;
+}
+
+.grade-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(100px, 1.4fr) 48px;
+  gap: 12px;
+  align-items: center;
+  font-size: 11px;
+}
+
+.grade-row &gt; span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.grade-row strong {
+  text-align: right;
+}
+
+.chart-shell {
+  padding: 18px 20px 12px;
+}
+
+.chart-svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.chart-label {
+  fill: #91a099;
+  font-family: var(--font);
+  font-size: 9px;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.metric-card {
+  position: relative;
+  overflow: hidden;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: white;
+  box-shadow: var(--shadow-sm);
+}
+
+.metric-card::after {
+  position: absolute;
+  width: 54px;
+  height: 54px;
+  right: -18px;
+  bottom: -21px;
+  border-radius: 50%;
+  background: var(--metric-soft, var(--brand-soft));
+  content: &quot;&quot;;
+}
+
+.metric-card span {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.metric-card strong {
+  display: block;
+  margin-top: 7px;
+  font-size: 26px;
+  font-weight: 760;
+  letter-spacing: -0.035em;
+}
+
+.metric-card small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.metric-icon {
+  position: absolute;
+  top: 16px;
+  right: 17px;
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  background: var(--metric-soft, var(--brand-soft));
+  color: var(--metric-color, var(--brand-strong));
+}
+
+.metric-icon .icon {
+  width: 17px;
+  height: 17px;
+}
+
+.class-bars {
+  display: grid;
+  gap: 14px;
+}
+
+.class-bar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+  font-size: 11px;
+}
+
+.class-bar-head span {
+  color: var(--muted);
+}
+
+.warning-list {
+  display: grid;
+}
+
+.warning-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 20px;
+  border-top: 1px solid var(--line);
+}
+
+.warning-item:first-child {
+  border-top: 0;
+}
+
+.warning-level {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--warn);
+  box-shadow: 0 0 0 5px var(--warn-soft);
+}
+
+.warning-level.high {
+  background: var(--danger);
+  box-shadow: 0 0 0 5px var(--danger-soft);
+}
+
+.warning-item div {
+  min-width: 0;
+  flex: 1;
+}
+
+.warning-item strong {
+  display: block;
+  font-size: 12px;
+}
+
+.warning-item span {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+/* Notifications, questions and profile */
+.notification-page-list {
+  display: grid;
+  gap: 10px;
+}
+
+.notification-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 17px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: white;
+  box-shadow: var(--shadow-sm);
+}
+
+.notification-card.unread {
+  border-color: #cfe4dd;
+  background: #fbfefd;
+}
+
+.notify-icon {
+  display: inline-flex;
+  width: 39px;
+  height: 39px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+
+.notify-icon.warn {
+  background: var(--warn-soft);
+  color: #ad6817;
+}
+
+.notify-icon.blue {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.notify-icon .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.notification-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.notification-copy strong {
+  display: block;
+  font-size: 13px;
+}
+
+.notification-copy p {
+  margin-top: 5px;
+  color: var(--ink-soft);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.notification-copy time {
+  display: block;
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.unread-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  margin-top: 7px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+
+.question-card {
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: white;
+  box-shadow: var(--shadow-sm);
+}
+
+.resource-library {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.resource-card {
+  display: grid;
+  grid-template-columns: 50px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: white;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.resource-card:hover {
+  border-color: #cbded7;
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.resource-card-icon {
+  display: inline-flex;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: var(--resource-tint, var(--brand-soft));
+  color: var(--resource-color, var(--brand-strong));
+}
+
+.resource-card-icon .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.resource-card-copy {
+  min-width: 0;
+}
+
+.resource-card-copy h3 {
+  overflow: hidden;
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 680;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resource-card-copy p {
+  overflow: hidden;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resource-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.resource-card-actions .icon-btn {
+  width: 32px;
+  height: 32px;
+  border-color: transparent;
+}
+
+.resource-card-actions .icon-btn .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.question-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.question-head-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.question-head-copy strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+}
+
+.question-head-copy time {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.question-text {
+  margin: 12px 0 0 43px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.answer-box {
+  margin: 13px 0 0 43px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f6faf8;
+}
+
+.answer-box strong {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--brand-strong);
+  font-size: 10px;
+}
+
+.answer-box p {
+  margin-top: 5px;
+  color: var(--ink-soft);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.question-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 12px 0 0 43px;
+}
+
+.like-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.like-btn:hover {
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+
+.like-btn .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.profile-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  overflow: hidden;
+  padding: 28px;
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(circle at 90% 20%, rgba(255, 255, 255, 0.18), transparent 12rem),
+    linear-gradient(125deg, #075f56, #109680);
+  color: white;
+}
+
+.profile-hero .avatar {
+  background: rgba(255, 255, 255, 0.14);
+  color: white;
+}
+
+.profile-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.profile-copy h1 {
+  font-size: 25px;
+}
+
+.profile-copy p {
+  margin-top: 4px;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 11px;
+}
+
+.profile-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.profile-tags span {
+  padding: 4px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 9px;
+}
+
+.profile-menu {
+  display: grid;
+  margin-top: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: white;
+  box-shadow: var(--shadow-sm);
+}
+
+.profile-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 18px;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 12px;
+  text-align: left;
+}
+
+.profile-menu-item:first-child {
+  border-top: 0;
+}
+
+.profile-menu-item:hover {
+  background: #fbfdfc;
+}
+
+.profile-menu-item .profile-menu-icon {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #f4f8f6;
+  color: var(--brand-strong);
+}
+
+.profile-menu-item .profile-menu-icon .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.profile-menu-item div {
+  flex: 1;
+}
+
+.profile-menu-item strong {
+  display: block;
+  font-size: 12px;
+}
+
+.profile-menu-item small {
+  display: block;
+  margin-top: 1px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.profile-menu-item &gt; .icon {
+  width: 15px;
+  height: 15px;
+  color: #b3beba;
+}
+
+.profile-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.profile-info-item {
+  padding: 13px;
+  border-radius: 12px;
+  background: #f7faf8;
+}
+
+.profile-info-item span {
+  display: block;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.profile-info-item strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+}
+
+.timetable-wrap {
+  overflow: auto;
+}
+
+.timetable {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: separate;
+  border-spacing: 5px;
+}
+
+.timetable th {
+  padding: 5px;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.timetable td {
+  height: 64px;
+  padding: 7px;
+  border-radius: 9px;
+  background: #f8fbf9;
+  color: var(--muted);
+  font-size: 9px;
+  vertical-align: top;
+}
+
+.timetable td.has-class {
+  background: var(--class-soft, var(--brand-soft));
+  color: var(--class-color, var(--brand-deep));
+}
+
+.timetable td strong {
+  display: block;
+  font-size: 10px;
+}
+
+.timetable td span {
+  display: block;
+  margin-top: 3px;
+  opacity: 0.7;
+}
+
+.exam-list {
+  display: grid;
+}
+
+.exam-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+}
+
+.exam-item:first-child {
+  border-top: 0;
+}
+
+.exam-date {
+  display: flex;
+  width: 39px;
+  height: 42px;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--warn-soft);
+  color: #a56417;
+}
+
+.exam-date strong {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.exam-date span {
+  margin-top: 2px;
+  font-size: 8px;
+}
+
+.exam-item div {
+  min-width: 0;
+  flex: 1;
+}
+
+.exam-item strong {
+  display: block;
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.exam-item span {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+/* Modals */
+.modal-backdrop {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(14, 30, 25, 0.48);
+  backdrop-filter: blur(5px);
+  animation: fade-in 160ms ease;
+}
+
+.modal {
+  width: min(560px, 100%);
+  max-height: min(760px, calc(100vh - 40px));
+  overflow: auto;
+  border-radius: 20px;
+  background: white;
+  box-shadow: 0 28px 80px rgba(4, 24, 18, 0.25);
+  animation: pop-in 180ms ease;
+}
+
+.modal.wide {
+  width: min(760px, 100%);
+}
+
+.modal-head {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 19px 22px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+}
+
+.modal-head h2 {
+  font-size: 18px;
+}
+
+.modal-head p {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.modal-body {
+  padding: 22px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 20px;
+}
+
+.modal-close {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  background: #f4f7f6;
+}
+
+.modal-close .icon {
+  width: 16px;
+  height: 16px;
+  transform: rotate(45deg);
+}
+
+.toast-root {
+  position: fixed;
+  z-index: 200;
+  right: 22px;
+  bottom: 22px;
+  display: grid;
+  width: min(360px, calc(100vw - 32px));
+  gap: 9px;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 13px;
+  background: #17332b;
+  box-shadow: 0 16px 36px rgba(7, 30, 22, 0.24);
+  color: white;
+  font-size: 12px;
+  line-height: 1.55;
+  animation: toast-in 220ms ease;
+  pointer-events: auto;
+}
+
+.toast.error {
+  background: #782f2f;
+}
+
+.toast .icon {
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  color: #87e3cd;
+}
+
+.toast.error .icon {
+  color: #ffb9b9;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Responsive */
+@media (max-width: 1180px) {
+  .service-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .course-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-hero {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+
+  .metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .login-page {
+    grid-template-columns: minmax(0, 1fr) minmax(400px, 0.9fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .app-shell {
+    grid-template-columns: 78px minmax(0, 1fr);
+  }
+
+  .sidebar {
+    padding: 24px 12px 18px;
+  }
+
+  .brand {
+    justify-content: center;
+    padding: 0 0 24px;
+  }
+
+  .brand-copy,
+  .nav-label,
+  .nav-link span:not(.nav-count),
+  .role-card-copy,
+  .logout-btn {
+    display: none;
+  }
+
+  .nav-link {
+    justify-content: center;
+    padding: 11px;
+  }
+
+  .nav-link.active::before {
+    left: -1px;
+  }
+
+  .nav-count {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    margin: 0;
+  }
+
+  .role-card {
+    justify-content: center;
+    padding: 8px;
+    border: 0;
+    background: transparent;
+  }
+
+  .home-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-summary {
+    max-width: 430px;
+  }
+
+  .home-grid,
+  .two-col,
+  .detail-grid,
+  .reader-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .sticky-side {
+    position: static;
+  }
+
+  .reader-toc-wrap {
+    order: -1;
+  }
+
+  .reader-toc {
+    display: flex;
+    overflow: auto;
+    padding-bottom: 3px;
+  }
+
+  .reader-toc button {
+    white-space: nowrap;
+  }
+
+  .resource-library {
+    grid-template-columns: 1fr;
+  }
+
+  .login-page {
+    grid-template-columns: 1fr;
+  }
+
+  .login-visual {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  body {
+    background: #f4f7f6;
+  }
+
+  .app-shell {
+    display: block;
+    min-height: 100vh;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .mobile-header {
+    position: sticky;
+    z-index: 20;
+    top: 0;
+    display: flex;
+    height: 60px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 18px;
+    border-bottom: 1px solid rgba(229, 236, 233, 0.85);
+    background: rgba(248, 251, 250, 0.92);
+    backdrop-filter: blur(18px);
+  }
+
+  .mobile-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .mobile-brand .brand-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+
+  .mobile-brand .brand-mark span {
+    font-size: 14px;
+  }
+
+  .mobile-brand strong {
+    font-size: 15px;
+  }
+
+  .mobile-brand span {
+    display: block;
+    color: var(--muted);
+    font-size: 8px;
+  }
+
+  .mobile-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .mobile-header .icon-btn {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .mobile-header .icon-btn .icon {
+    width: 19px;
+    height: 19px;
+  }
+
+  .mobile-header .unread-badge {
+    position: absolute;
+    top: 3px;
+    right: 2px;
+    display: grid;
+    min-width: 15px;
+    height: 15px;
+    place-items: center;
+    padding: 0 3px;
+    border: 2px solid #f8fbfa;
+    border-radius: 99px;
+    background: var(--danger);
+    color: white;
+    font-size: 7px;
+    font-weight: 700;
+  }
+
+  .topbar {
+    display: none;
+  }
+
+  .main-content {
+    padding: 18px 16px calc(96px + env(safe-area-inset-bottom));
+  }
+
+  .mobile-bottom-nav {
+    position: fixed;
+    z-index: 30;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--nav-count, 5), 1fr);
+    padding: 7px 6px calc(7px + env(safe-area-inset-bottom));
+    border-top: 1px solid rgba(226, 234, 231, 0.9);
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 -7px 24px rgba(25, 52, 43, 0.045);
+    backdrop-filter: blur(20px);
+  }
+
+  .bottom-link {
+    position: relative;
+    display: flex;
+    min-height: 53px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border-radius: 11px;
+    background: transparent;
+    color: #86938e;
+    font-size: 9px;
+  }
+
+  .bottom-link .icon {
+    width: 21px;
+    height: 21px;
+  }
+
+  .bottom-link.active {
+    color: var(--brand-strong);
+    font-weight: 680;
+  }
+
+  .bottom-link.active::before {
+    position: absolute;
+    top: 1px;
+    width: 18px;
+    height: 3px;
+    border-radius: 0 0 4px 4px;
+    background: var(--brand);
+    content: &quot;&quot;;
+  }
+
+  .page-head {
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+
+  .page-head h1 {
+    font-size: 22px;
+  }
+
+  .page-head p {
+    font-size: 11px;
+  }
+
+  .page-head &gt; .btn {
+    min-height: 36px;
+    padding: 7px 11px;
+    font-size: 11px;
+  }
+
+  .breadcrumb {
+    margin-bottom: 10px;
+  }
+
+  .home-hero {
+    min-height: auto;
+    gap: 24px;
+    padding: 22px 20px;
+    border-radius: 22px;
+  }
+
+  .home-hero h1 {
+    font-size: 27px;
+  }
+
+  .home-hero p {
+    margin-top: 9px;
+    font-size: 11px;
+  }
+
+  .hero-actions {
+    margin-top: 16px;
+  }
+
+  .hero-actions .btn {
+    min-height: 37px;
+    padding: 8px 13px;
+    font-size: 11px;
+  }
+
+  .hero-summary {
+    max-width: none;
+  }
+
+  .hero-summary-item {
+    padding: 13px 6px;
+  }
+
+  .hero-summary-item strong {
+    font-size: 18px;
+  }
+
+  .quick-section {
+    margin-top: 20px;
+  }
+
+  .section-heading {
+    margin-bottom: 10px;
+  }
+
+  .section-heading h2 {
+    font-size: 16px;
+  }
+
+  .service-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+    padding: 8px;
+    border-radius: 18px;
+  }
+
+  .service-tile {
+    min-height: 88px;
+    gap: 7px;
+    padding: 10px 4px;
+    font-size: 10px;
+  }
+
+  .service-icon {
+    width: 37px;
+    height: 37px;
+    border-radius: 12px;
+  }
+
+  .service-icon .icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .home-grid {
+    margin-top: 16px;
+    gap: 14px;
+  }
+
+  .panel {
+    border-radius: 17px;
+  }
+
+  .panel-head {
+    padding: 16px 16px 0;
+  }
+
+  .panel-body {
+    padding: 15px 16px 16px;
+  }
+
+  .todo-item,
+  .notice-item,
+  .activity-item,
+  .question-item,
+  .resource-item,
+  .course-mini-item {
+    padding: 12px 15px;
+  }
+
+  .todo-item:first-child,
+  .notice-item:first-child,
+  .course-mini-item:first-child {
+    border-top: 0;
+  }
+
+  .todo-side .badge {
+    min-height: 22px;
+    padding: 2px 7px;
+  }
+
+  .course-grid {
+    grid-template-columns: 1fr;
+    gap: 11px;
+  }
+
+  .resource-card {
+    grid-template-columns: 43px minmax(0, 1fr);
+    padding: 15px;
+  }
+
+  .resource-card-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .resource-card-actions {
+    grid-column: 2;
+    justify-content: flex-end;
+    margin-top: -2px;
+  }
+
+  .course-card {
+    min-height: 180px;
+    padding: 17px;
+  }
+
+  .course-card h3 {
+    margin-top: 14px;
+  }
+
+  .course-card-foot {
+    margin-top: 16px;
+  }
+
+  .course-detail-hero {
+    padding: 22px 19px;
+    border-radius: 21px;
+  }
+
+  .course-detail-head {
+    gap: 13px;
+  }
+
+  .course-detail-head h1 {
+    font-size: 25px;
+  }
+
+  .course-detail-actions {
+    margin-top: 20px;
+  }
+
+  .course-detail-actions .btn {
+    flex: 1;
+    min-width: 110px;
+    font-size: 11px;
+  }
+
+  .course-detail-meta {
+    gap: 8px;
+    margin-top: 17px;
+    font-size: 9px;
+  }
+
+  .assignment-card {
+    grid-template-columns: 42px minmax(0, 1fr);
+    gap: 11px;
+    padding: 14px;
+  }
+
+  .assignment-date {
+    width: 41px;
+    height: 48px;
+  }
+
+  .assignment-date strong {
+    font-size: 16px;
+  }
+
+  .assignment-title-line h3 {
+    font-size: 13px;
+  }
+
+  .assignment-meta {
+    gap: 4px 10px;
+    font-size: 9px;
+  }
+
+  .assignment-action {
+    grid-column: 2;
+    justify-content: flex-end;
+    margin-top: -4px;
+  }
+
+  .assignment-action .btn {
+    min-height: 31px;
+    padding: 5px 10px;
+    font-size: 10px;
+  }
+
+  .metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .metric-card {
+    padding: 15px;
+  }
+
+  .metric-card strong {
+    font-size: 23px;
+  }
+
+  .metric-icon {
+    top: 13px;
+    right: 13px;
+    width: 30px;
+    height: 30px;
+  }
+
+  .two-col,
+  .three-col,
+  .two-col.equal {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .form-card {
+    padding: 18px 16px;
+    border-radius: 18px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .form-grid .span-2 {
+    grid-column: span 1;
+  }
+
+  .radio-group {
+    grid-template-columns: 1fr;
+  }
+
+  .form-actions {
+    justify-content: stretch;
+  }
+
+  .form-actions .btn {
+    flex: 1;
+  }
+
+  .detail-title {
+    display: block;
+  }
+
+  .detail-title .badge {
+    margin-top: 10px;
+  }
+
+  .submission-meta {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .mini-metric {
+    padding: 10px;
+  }
+
+  .mini-metric strong {
+    font-size: 12px;
+  }
+
+  .reader-sheet {
+    min-height: 500px;
+    padding: 22px 19px;
+    border-radius: 19px;
+  }
+
+  .reader-sheet h1 {
+    font-size: 26px;
+  }
+
+  .gpa-card {
+    grid-template-columns: 1fr;
+    gap: 15px;
+    padding: 20px;
+  }
+
+  .gpa-number {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+  }
+
+  .gpa-number span {
+    margin-bottom: 4px;
+  }
+
+  .gpa-metrics div {
+    padding: 10px;
+  }
+
+  .grade-row {
+    grid-template-columns: minmax(90px, 1fr) minmax(80px, 1.1fr) 34px;
+    gap: 7px;
+  }
+
+  .profile-hero {
+    padding: 22px 18px;
+  }
+
+  .profile-copy h1 {
+    font-size: 21px;
+  }
+
+  .profile-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .notification-card,
+  .question-card {
+    padding: 15px;
+    border-radius: 16px;
+  }
+
+  .table-wrap {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .data-table {
+    min-width: 680px;
+  }
+
+  .mobile-scroll-hint {
+    display: block;
+    margin-top: 7px;
+    color: var(--muted);
+    font-size: 9px;
+    text-align: right;
+  }
+
+  .modal-backdrop {
+    align-items: end;
+    padding: 0;
+  }
+
+  .modal {
+    width: 100%;
+    max-height: 92vh;
+    border-radius: 22px 22px 0 0;
+  }
+
+  .modal-body {
+    padding: 18px 16px calc(20px + env(safe-area-inset-bottom));
+  }
+
+  .modal-head {
+    padding: 17px 16px;
+  }
+
+  .toast-root {
+    right: 16px;
+    bottom: calc(82px + env(safe-area-inset-bottom));
+    width: calc(100vw - 32px);
+  }
+
+  .login-panel {
+    min-height: 100vh;
+    align-items: flex-start;
+    padding: 34px 22px;
+  }
+
+  .login-card {
+    margin: auto 0;
+  }
+
+  .login-card-head h2 {
+    font-size: 25px;
+  }
+
+  .login-mobile-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .login-mobile-brand strong {
+    display: block;
+    font-size: 16px;
+  }
+
+  .login-mobile-brand span {
+    display: block;
+    color: var(--muted);
+    font-size: 9px;
+  }
+
+  .hide-mobile {
+    display: none !important;
+  }
+}
+
+@media (min-width: 761px) {
+  .login-mobile-brand,
+  .mobile-scroll-hint {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .main-content {
+    padding-right: 13px;
+    padding-left: 13px;
+  }
+
+  .home-hero {
+    padding: 20px 17px;
+  }
+
+  .hero-eyebrow {
+    margin-bottom: 9px;
+  }
+
+  .home-hero h1 {
+    font-size: 25px;
+  }
+
+  .hero-summary-item strong {
+    font-size: 17px;
+  }
+
+  .hero-summary-item span {
+    font-size: 8px;
+  }
+
+  .course-detail-head .course-symbol {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+
+  .course-detail-head h1 {
+    font-size: 22px;
+  }
+
+  .topbar-actions .demo-pill {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">server.mjs</span><span class="file__note">本地静态服务</span><button class="file__copy" type="button">复制</button></summary><pre><code>import { createServer } from &quot;node:http&quot;;
+import { readFile, stat } from &quot;node:fs/promises&quot;;
+import { extname, join, normalize, resolve } from &quot;node:path&quot;;
+import { fileURLToPath } from &quot;node:url&quot;;
+
+const ROOT = fileURLToPath(new URL(&quot;.&quot;, import.meta.url));
+const PORT = Number(process.env.PORT || 4173);
+const HOST = process.env.HOST || &quot;127.0.0.1&quot;;
+
+const MIME = {
+  &quot;.html&quot;: &quot;text/html; charset=utf-8&quot;,
+  &quot;.css&quot;: &quot;text/css; charset=utf-8&quot;,
+  &quot;.js&quot;: &quot;text/javascript; charset=utf-8&quot;,
+  &quot;.mjs&quot;: &quot;text/javascript; charset=utf-8&quot;,
+  &quot;.json&quot;: &quot;application/json; charset=utf-8&quot;,
+  &quot;.svg&quot;: &quot;image/svg+xml&quot;,
+  &quot;.png&quot;: &quot;image/png&quot;,
+  &quot;.jpg&quot;: &quot;image/jpeg&quot;,
+  &quot;.jpeg&quot;: &quot;image/jpeg&quot;,
+  &quot;.webp&quot;: &quot;image/webp&quot;,
+  &quot;.ico&quot;: &quot;image/x-icon&quot;,
+};
+
+function send(res, status, body, type = &quot;text/plain; charset=utf-8&quot;) {
+  res.writeHead(status, {
+    &quot;Content-Type&quot;: type,
+    &quot;Cache-Control&quot;: &quot;no-store&quot;,
+    &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;,
+  });
+  res.end(body);
+}
+
+const server = createServer(async (req, res) =&gt; {
+  try {
+    const url = new URL(req.url || &quot;/&quot;, `http://${req.headers.host || HOST}`);
+    const decodedPath = decodeURIComponent(url.pathname);
+    const requested = decodedPath === &quot;/&quot; ? &quot;index.html&quot; : decodedPath.replace(/^\/+/, &quot;&quot;);
+    const safePath = normalize(requested);
+    const fullPath = resolve(join(ROOT, safePath));
+
+    if (!fullPath.startsWith(resolve(ROOT))) {
+      send(res, 403, &quot;Forbidden&quot;);
+      return;
+    }
+
+    let filePath = fullPath;
+    try {
+      const info = await stat(filePath);
+      if (info.isDirectory()) filePath = join(filePath, &quot;index.html&quot;);
+    } catch {
+      filePath = join(ROOT, &quot;index.html&quot;);
+    }
+
+    const content = await readFile(filePath);
+    send(res, 200, content, MIME[extname(filePath).toLowerCase()] || &quot;application/octet-stream&quot;);
+  } catch (error) {
+    console.error(error);
+    send(res, 500, &quot;Internal Server Error&quot;);
+  }
+});
+
+server.listen(PORT, HOST, () =&gt; {
+  console.log(`校园课业通已启动: http://${HOST}:${PORT}`);
+});
+</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">README.md</span><span class="file__note">功能清单、路由表与验证方式</span><button class="file__copy" type="button">复制</button></summary><pre><code># 校园课业通
+
+校园课业通是一个面向校内课程教学的可运行 Web 原型，覆盖管理员、教师、学生三类角色，以及作业发布、提交、批阅、反馈、退回重交的完整闭环。界面桌面端采用课程工作台布局，移动端采用校园服务卡片与底部导航，交互参考手机版易班，学业信息参考桂林理工大学教务系统常用栏目。
+
+## 启动方式
+
+需要 Node.js 18 或更高版本，无需安装第三方依赖。
+
+```powershell
+npm start
+```
+
+浏览器打开 `http://127.0.0.1:4173`。
+
+也可以直接使用演示入口：
+
+- 学生：`http://127.0.0.1:4173/?demo=student#/student/home`
+- 教师：`http://127.0.0.1:4173/?demo=teacher#/teacher/home`
+- 管理员：`http://127.0.0.1:4173/?demo=admin#/admin/home`
+
+## 演示账号
+
+| 角色 | 账号 | 密码 |
+| --- | --- | --- |
+| 学生 | `S202301001` | `123456` |
+| 教师 | `T2023001` | `123456` |
+| 管理员 | `ADMIN001` | `123456` |
+
+演示用户、学号、联系方式、课程成绩和公告均为虚构数据。数据保存在浏览器 `localStorage` 中，可在个人中心或系统设置中重置。
+
+## 已实现功能
+
+管理员可以维护用户、角色、密码和账号状态，按行批量导入账号，维护教学班，发布、编辑、定时生效或下架公告，配置学校和学期信息以及 50MB 附件上限。
+
+教师可以维护本人课程简介与教学大纲，发布和编辑作业，查看班级提交情况，在线评分、填写评语或退回重交，导出 CSV 成绩表，分类上传教学资料、更新版本或下架，并回复、置顶课程问题。
+
+学生可以查看本人课程和课表，在线提交文本或文件，查看批阅结果与教师反馈，依据退回意见重新提交，阅读对应班级可见的教学资料，查看课程成绩、学分绩点和提交记录，并向教师提问。
+
+扩展功能包括学情预警与班级分析、课程讨论与答疑、站内消息提醒和完整的移动端响应式适配。
+
+## 页面与路由
+
+核心页面均提供独立路由，可直接访问或用于截图：
+
+| 页面 | 路由 |
+| --- | --- |
+| 登录 | `#/` |
+| 学生首页 | `#/student/home` |
+| 学生作业详情与提交 | `#/student/assignment/A001` |
+| 教学资料阅读 | `#/student/resource/R001` |
+| 成绩反馈 | `#/student/grades` |
+| 通知列表 | `#/student/messages` |
+| 教师首页 | `#/teacher/home` |
+| 课程详情 | `#/teacher/course/C001` |
+| 发布作业 | `#/teacher/assignment-new` |
+| 提交列表 | `#/teacher/submissions` |
+| 批阅页面 | `#/teacher/grade/SUB001` |
+| 发布资料 | `#/teacher/resource-new` |
+| 学情分析 | `#/teacher/analytics` |
+| 管理员首页 | `#/admin/home` |
+| 用户与权限 | `#/admin/users` |
+| 系统公告 | `#/admin/announcements` |
+
+## 验证
+
+```powershell
+npm run check
+npm run smoke
+```
+
+冒烟测试使用本机 Chrome 或 Edge 自动检查三角色核心页面、390px 手机视口、作业提交、退回重交、教师评分与学生成绩可见性。若浏览器不在默认安装路径，可设置 `CHROME_BIN`。
+
+## 原型截图
+
+`prototype-screenshots` 目录提供 14 张已验收的页面截图，覆盖登录、三角色首页、课程详情、发布作业、提交列表、批阅、发布资料、作业提交、资料阅读、成绩反馈和通知列表。截图索引见 [prototype-screenshots/README.md](prototype-screenshots/README.md)。
+
+## 设计与业务参考
+
+- [易班校园线上社区功能说明](https://s.yiban.cn/app/2006174/post-detail/nJEIlpR57RdK3Xn)：参考校园资讯、优质课程、班级社区和移动端服务入口的组织方式。
+- [桂林理工大学学生使用教务管理信息系统说明](https://jwc.glut.edu.cn/info/1159/8260.htm)：参考个人课表、课程属性、成绩、学分绩点和考试安排等学业信息栏目。
+
+## 原型边界
+
+本项目定位为课程作业原型，不连接真实教务系统，不包含正式选课、重修报名、缓考申请、支付、短信或直播功能。浏览器只保存文件名称和大小，不持久化原始二进制附件。正式部署时应增加服务端身份认证、基于课程与班级的数据权限、文件 MIME 与文件头校验、隔离存储、审计日志和数据库事务。
+</code></pre></details></section>
+      
+      <div class="pager">
+  <a href="avalanche-radar.html"><span>← 上一个</span><b>双雷达雪山模型与雪崩风险</b></a>
+  <a class="next" href="web-builder.html"><span>下一个 →</span><b>离线网页生成工具</b></a>
+</div>
+    </div>
+    <aside>
+  <div class="panel"><h3>规格</h3><dl class="kv"><div><dt>形态</dt><dd>原生 JS 单页应用</dd></div><div><dt>依赖</dt><dd>无（Node ≥18 仅用于起服务）</dd></div><div><dt>存储</dt><dd>localStorage</dd></div><div><dt>角色</dt><dd>学生 · 教师 · 管理员</dd></div><div><dt>测试</dt><dd>冒烟脚本 + 14 张验收截图</dd></div></dl></div>
+  <div class="panel"><h3>技术栈</h3><div class="chips" style="margin:0"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Node.js</span><span>localStorage</span></div></div>
+  <div class="panel"><h3>文档</h3><ul class="docs"><li>README<span>启动方式、演示账号、路由表、原型边界</span></li></ul></div>
+</aside>
+  </div>
+</main>
+<footer><div class="wrap foot">
+  <a href="../index.html">← 全部项目</a>
+  <a href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">源码与素材 ↗</a>
+</div></footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

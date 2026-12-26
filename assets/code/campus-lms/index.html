@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b8f7d" />
+    <meta
+      name="description"
+      content="校园课业通，面向校内教师与学生的课程作业、教学资料、批阅反馈与学情分析平台。"
+    />
+    <title>校园课业通</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./data.js" defer></script>
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <svg class="icon-sprite" aria-hidden="true">
+      <symbol id="i-home" viewBox="0 0 24 24">
+        <path d="M3 10.8 12 3l9 7.8v9.7a.5.5 0 0 1-.5.5h-6v-6h-5v6h-6a.5.5 0 0 1-.5-.5z" />
+      </symbol>
+      <symbol id="i-book" viewBox="0 0 24 24">
+        <path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H11v17H6.5A2.5 2.5 0 0 0 4 21.5zM20 4.5A2.5 2.5 0 0 0 17.5 2H13v17h4.5a2.5 2.5 0 0 1 2.5 2.5z" />
+      </symbol>
+      <symbol id="i-clipboard" viewBox="0 0 24 24">
+        <path d="M9 4V2h6v2h2.5A1.5 1.5 0 0 1 19 5.5v15a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20.5v-15A1.5 1.5 0 0 1 6.5 4zm1.5 4h-3v2h3zm6 0h-3v2h3zM11 12H8v2h3zm5 0h-3v2h3zM11 16H8v2h3zm5 0h-3v2h3z" />
+      </symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24">
+        <path d="M3 5.5A2.5 2.5 0 0 1 5.5 3H10l2.5 2.5h6A2.5 2.5 0 0 1 21 8v9.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z" />
+      </symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24">
+        <path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z" />
+      </symbol>
+      <symbol id="i-message" viewBox="0 0 24 24">
+        <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.5 9.5 0 0 1-4.1-.9L3 21l1.6-4.5A8.3 8.3 0 0 1 3 12a8.8 8.8 0 0 1 9-9 8.7 8.7 0 0 1 9 8.5z" />
+      </symbol>
+      <symbol id="i-users" viewBox="0 0 24 24">
+        <path d="M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7-1a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2 21v-2a7 7 0 0 1 14 0v2zm14.2-8A6 6 0 0 1 22 19v2h-4v-2a9.2 9.2 0 0 0-2.2-6Z" />
+      </symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24">
+        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Zm-8.2 11a2.5 2.5 0 0 0 4.4 0z" />
+      </symbol>
+      <symbol id="i-user" viewBox="0 0 24 24">
+        <path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm-8 9a8 8 0 0 1 16 0z" />
+      </symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24">
+        <path d="m20.5 13.5 1.1 1-2 3.5-1.5-.5a8.7 8.7 0 0 1-2.2 1.3l-.3 1.7h-4l-.3-1.7a8.7 8.7 0 0 1-2.2-1.3l-1.5.5-2-3.5 1.1-1a8.3 8.3 0 0 1 0-2.5l-1.1-1 2-3.5 1.5.5A8.7 8.7 0 0 1 11 5.2l.3-1.7h4l.3 1.7a8.7 8.7 0 0 1 2.2 1.3l1.5-.5 2 3.5-1.1 1a8.3 8.3 0 0 1 0 2.5ZM12 9a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" />
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24">
+        <path d="M11 11V4h2v7h7v2h-7v7h-2v-7H4v-2z" />
+      </symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24">
+        <path d="m9 4 8.5 8L9 20l-1.5-1.5 7-7-7-7z" />
+      </symbol>
+      <symbol id="i-back" viewBox="0 0 24 24">
+        <path d="m15 4 1.5 1.5-7 7 7 7L15 21l-8.5-8z" />
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24">
+        <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 5v5.5l3.5 2-1 1.8-4.5-2.6V7z" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="M9.2 20 2.5 13.3l2.8-2.8 3.9 3.9L18.7 4.9l2.8 2.8z" />
+      </symbol>
+      <symbol id="i-file" viewBox="0 0 24 24">
+        <path d="M6 2h8l5 5v15H6zM13 3.5V8h4.5zM8.5 12h8v2h-8zm0 4h8v2h-8z" />
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M11 3h2v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4L11 13.2zM4 20v-2h16v2z" />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <path d="M10.5 3a7.5 7.5 0 1 0 4.7 13.4L21 22l1.4-1.4-5.8-5.8A7.5 7.5 0 0 0 10.5 3Zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Z" />
+      </symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24">
+        <path d="M6 2h2v3h8V2h2v3h2.5A1.5 1.5 0 0 1 22 6.5v14a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 20.5v-14A1.5 1.5 0 0 1 3.5 5H6zm14 8H4v10h16zM6.5 13h3v3h-3zm5 0h3v3h-3zm5 0h3v3h-3z" />
+      </symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24">
+        <path d="m16.5 2.5 5 5L8.7 20.3 2 22l1.7-6.7zM15.6 5.8l2.6 2.6 1.5-1.5-2.6-2.6z" />
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M8 2h8l1 2h5v2H2V4h5zm-2.5 6h13l-1 14h-11zM9 10v9h2v-9zm4 0v9h2v-9z" />
+      </symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24">
+        <path d="M5 10V7a7 7 0 0 1 14 0v3h2v12H3V10zm2 0h10V7a5 5 0 0 0-10 0zm4 4v4h2v-4z" />
+      </symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24">
+        <path d="M12 4c6 0 10.5 7.5 10.5 8S18 20 12 20 1.5 12.5 1.5 12 6 4 12 4Zm0 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0 2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z" />
+      </symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24">
+        <path d="m14.5 2 7.5 7.5-2.3.5-2.8 4.7 2.3 5.4-1.4 1.4-5.5-5.5-5.2 5.2-1.4-1.4 5.2-5.2L5.4 11l1.4-1.4 5.4 2.3 4.7-2.8z" />
+      </symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24">
+        <path d="M11 17V6.8L7.4 10.4 6 9l6-6 6 6-1.4 1.4L13 6.8V17zM4 20v-2h16v2z" />
+      </symbol>
+      <symbol id="i-star" viewBox="0 0 24 24">
+        <path d="m12 2 3.1 6.2 6.9 1-5 4.9 1.2 6.9-6.2-3.2L5.8 21 7 14.1 2 9.2l6.9-1z" />
+      </symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24">
+        <path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z" />
+      </symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24">
+        <path d="M4 2h9v2H6v16h7v2H4zm12.5 5.5L21 12l-4.5 4.5-1.4-1.4 2.1-2.1H9v-2h8.2l-2.1-2.1z" />
+      </symbol>
+      <symbol id="i-more" viewBox="0 0 24 24">
+        <path d="M4 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm8 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm8 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z" />
+      </symbol>
+      <symbol id="i-info" viewBox="0 0 24 24">
+        <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1 5h2v2h-2zm0 4h2v6h-2z" />
+      </symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24">
+        <path d="M20 8V3l-1.8 1.8A9 9 0 0 0 3.5 8H6a6.5 6.5 0 0 1 10.8-1.7L15 8zM4 16v5l1.8-1.8A9 9 0 0 0 20.5 16H18a6.5 6.5 0 0 1-10.8 1.7L9 16z" />
+      </symbol>
+    </svg>
+    <main id="app" aria-live="polite"></main>
+    <div id="toast-root" class="toast-root" aria-live="assertive" aria-atomic="true"></div>
+  </body>
+</html>
