@@ -21,15 +21,27 @@ static BLECharacteristic* inputKeyboard = NULL;
 static BLECharacteristic* keymapChar = NULL;
 static BLECharacteristic* settingsChar = NULL;
 
-// 广播对象：连接之后仍然需要继续广播，网页（第二个客户端）才能发现并连接
+// 广播对象：连接之后仍然继续广播，网页才能在上面发现设备
 static BLEAdvertising* g_advertising = NULL;
 
-// 当前已连接的客户端数量（电脑算 1 个，网页再算 1 个）
-static volatile int activeConnections = 0;
+// 当前活动的连接ID列表，用来实现"新连接踢旧连接"
+#define MAX_CONN 4
+static uint16_t g_connIds[MAX_CONN];
+static volatile int g_connCount = 0;
 
-// 网页优先：当有第二个设备（通常是网页）连接时，暂停给电脑打字
-static bool typing_suppressed() {
-    return activeConnections >= 2;
+// 把连接加入列表
+static void conn_add(uint16_t id) {
+    if (g_connCount < MAX_CONN) g_connIds[g_connCount++] = id;
+}
+// 把连接移出列表
+static void conn_remove(uint16_t id) {
+    for (int i = 0; i < g_connCount; i++) {
+        if (g_connIds[i] == id) {
+            for (int j = i; j < g_connCount - 1; j++) g_connIds[j] = g_connIds[j + 1];
+            g_connCount--;
+            return;
+        }
+    }
 }
 
 // 内存中的设备信息（蓝牙名称/密码），启动时从EEPROM加载
@@ -92,20 +104,31 @@ static const uint8_t hidReportMap[] = {
  * @brief 蓝牙服务器连接状态回调
  */
 class ServerCallbacks: public BLEServerCallbacks {
-    void onConnect(BLEServer* pServer) {
-        activeConnections++;
-        // 连接后继续广播，这样网页（第二个客户端）也能发现并连接
-        if (g_advertising) g_advertising->start();
+    void onConnect(BLEServer* pServer, esp_ble_gatts_cb_param_t* param) {
+        uint16_t id = param->connect.conn_id;
+        conn_add(id);
 
-        // 网页优先：一旦达到两个连接，先发送一个空报告，
-        // 清掉电脑上可能还按住的键，然后再暂停打字（见 ble_keyboard_send）
-        if (typing_suppressed()) {
-            ble_release_keys();
+        // "新连接踢旧连接"：断开除最新这条以外的所有旧连接。
+        // 效果：电脑先连着时，网页一连上就会把电脑那条挤掉，网页即可正常读写。
+        uint16_t oldIds[MAX_CONN];
+        int oldN = 0;
+        for (int i = 0; i < g_connCount - 1 && oldN < MAX_CONN; i++) {
+            oldIds[oldN++] = g_connIds[i];
         }
+        if (oldN > 0) {
+            // 被挤掉的连接可能还按着键，先发一个空报告清掉
+            ble_release_keys();
+            for (int i = 0; i < oldN; i++) {
+                pServer->disconnect(oldIds[i]);
+            }
+        }
+
+        // 继续广播，网页随时能发现设备
+        if (g_advertising) g_advertising->start();
     }
-    void onDisconnect(BLEServer* pServer) {
-        if (activeConnections > 0) activeConnections--;
-        // 无论还剩几个连接，都保持广播，方便设备再次连接
+    void onDisconnect(BLEServer* pServer, esp_ble_gatts_cb_param_t* param) {
+        conn_remove(param->disconnect.conn_id);
+        // 保持广播，方便电脑/网页再次连接
         if (g_advertising) g_advertising->start();
     }
 };
@@ -219,9 +242,7 @@ void ble_keyboard_init() {
 }
 
 void ble_keyboard_send(KeyAction action) {
-    if (activeConnections == 0 || !inputKeyboard) return;
-    // 网页优先：当有第二个设备（网页）连接时，暂停给电脑打字
-    if (typing_suppressed()) return;
+    if (g_connCount == 0 || !inputKeyboard) return;
 
     // 创建一个HID报告 (8字节)
     uint8_t report[8] = {0};
@@ -239,12 +260,12 @@ void ble_keyboard_send(KeyAction action) {
 }
 
 void ble_release_keys() {
-    if (activeConnections == 0 || !inputKeyboard) return;
+    if (g_connCount == 0 || !inputKeyboard) return;
     
     // 创建一个所有字段都为0的空报告
     uint8_t report[8] = {0};
     
-    // 释放始终发送，避免按键卡在电脑上（即使处于网页优先的暂停状态）
+    // 发送空报告，避免按键卡在电脑上
     inputKeyboard->setValue(report, sizeof(report));
     inputKeyboard->notify();
 }

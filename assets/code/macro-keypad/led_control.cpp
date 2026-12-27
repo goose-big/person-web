@@ -1,5 +1,6 @@
 #include "led_control.h"
 #include "keyboard_config.h"
+#include <Arduino.h>
 #include <Adafruit_NeoPixel.h>
 
 // 从主文件获取LED的引脚和数量定义
@@ -9,33 +10,15 @@ extern const int NUM_LEDS;
 // 创建一个指向 Adafruit_NeoPixel 实例的指针
 static Adafruit_NeoPixel* strip = nullptr;
 
-/**
- * @brief 将按键的行列坐标转换为它在灯带上的线性索引
- * @param row 按键的行号
- * @param col 按键的列号
- * @return 计算出的LED索引；如果该位置没有按键，则返回-1
- */
-static int get_led_index(int row, int col) {
-    // 如果键位表定义该位置为空，则它没有对应的LED
-    if (keymap[row][col].keycode == 0 && keymap[row][col].modifier == 0) {
-        return -1;
-    }
-    int index = 0;
-    // 遍历键位表来计算索引
-    for (int r = 0; r < MATRIX_ROWS; r++) {
-        for (int c = 0; c < MATRIX_COLS; c++) {
-            // 如果找到了我们目标按键的位置
-            if (r == row && c == col) {
-                return index;
-            }
-            // 如果当前位置不是一个空按键，则索引加一
-            if (keymap[r][c].keycode != 0 || keymap[r][c].modifier != 0) {
-                index++;
-            }
-        }
-    }
-    return -1;
-}
+// 物理位置 -> 灯带序号 的固定映射表。
+// 关键：灯序号只看按键的物理位置，跟键位表里"改成了什么键/是否为空"完全无关。
+// 按一行一行数过去：第一行 0~4、第二行 5~9、第三行 10~13，空位用 -1 表示。
+// 如果你的灯带是别的接线顺序，直接改这张表即可。
+static const int ledIndexMap[MATRIX_ROWS][MATRIX_COLS] = {
+    { 0,  1,  2,  3,  4 },
+    { 5,  6,  7,  8,  9 },
+    { 10, 11, 12, 13, -1 }
+};
 
 void led_control_init() {
     // 在这里动态创建实例，确保在使用前变量已经被初始化
@@ -51,13 +34,54 @@ void led_control_init() {
     strip->show();
 }
 
+void led_control_self_test() {
+    if (strip == nullptr) return;
+
+    strip->setBrightness(100);
+
+    // 第一步：整条全部点亮白色。数一数到底有几颗灯珠亮，
+    // 如果只有前面一段亮，说明是供电/数据线电平问题（后面的灯吃不到数据）。
+    for (int i = 0; i < NUM_LEDS; i++) strip->setPixelColor(i, strip->Color(255, 255, 255));
+    strip->show();
+    delay(1000);
+
+    // 第二步：从第 0 颗开始逐颗点亮红色（只有当前这颗红，其余全灭），
+    // 用来确认灯珠的物理顺序、以及有没有坏灯 / 焊虚的灯。
+    for (int i = 0; i < NUM_LEDS; i++) {
+        strip->clear();
+        strip->setPixelColor(i, strip->Color(255, 0, 0));
+        strip->show();
+        delay(300);
+    }
+
+    // 第三步：整条依次显示 红 -> 绿 -> 蓝，
+    // 观察实际颜色对不对：如果"红"看起来像别的颜色，就是颜色顺序(RGB/GRB)不对。
+    const uint32_t colors[3] = {
+        strip->Color(255, 0, 0),
+        strip->Color(0, 255, 0),
+        strip->Color(0, 0, 255)
+    };
+    for (int c = 0; c < 3; c++) {
+        for (int i = 0; i < NUM_LEDS; i++) strip->setPixelColor(i, colors[c]);
+        strip->show();
+        delay(1000);
+    }
+
+    // 收尾：全灭，恢复正常亮度
+    strip->clear();
+    strip->show();
+    strip->setBrightness(50);
+}
+
 void led_control_set_key_led(int row, int col, bool on) {
     if (strip == nullptr) return;
-    
-    // 获取该按键对应的LED索引
-    int led_index = get_led_index(row, col);
-    // 如果索引有效
-    if (led_index != -1) {
+    // 越界保护
+    if (row < 0 || row >= MATRIX_ROWS || col < 0 || col >= MATRIX_COLS) return;
+
+    // 获取该物理位置对应的固定灯序号
+    int led_index = ledIndexMap[row][col];
+    // 序号有效才操作
+    if (led_index >= 0 && led_index < NUM_LEDS) {
         if (on) {
             // 按下时设置为蓝色
             strip->setPixelColor(led_index, strip->Color(0, 0, 255));

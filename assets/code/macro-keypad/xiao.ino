@@ -55,6 +55,9 @@ void setup() {
     // 初始化LED灯光控制
     Serial.println("2. Init LED...");
     led_control_init();
+    // 开机灯带自检：整条点亮 -> 逐颗点名 -> 红绿蓝切换
+    Serial.println("   LED self test...");
+    led_control_self_test();
     
     // 初始化键盘矩阵扫描器
     Serial.println("3. Init Scanner...");

@@ -179,6 +179,7 @@ footer{border-top:1px solid var(--line-2);padding:34px 0 44px;color:var(--dim2);
 .lb figcaption{position:absolute;bottom:24px;left:0;right:0;text-align:center;font-size:12.5px;color:#9aa3b1}
 
 /* reveal */
-.rv{opacity:0;transform:translateY(14px)}
-.rv.in{opacity:1;transform:none;transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
-@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}}
+/* reveal：只有 JS 正常执行时才隐藏，避免脚本慢/失败导致整屏空白 */
+.js .rv{opacity:0;transform:translateY(14px)}
+.js .rv.in{opacity:1;transform:none;transition:opacity .5s ease,transform .5s cubic-bezier(.2,.7,.3,1)}
+@media(prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none;transition:none}}
