@@ -143,7 +143,9 @@ button{font-family:inherit}
 .docs--wide li span{margin-top:3px}
 
 .lead{border-radius:16px;overflow:hidden;border:1px solid var(--line);margin:0 0 12px;background:#0b0d11}
-.lead img{width:100%;height:auto;display:block;max-height:min(74vh,700px);object-fit:cover;object-position:center}
+.lead img{width:100%;height:min(56vh,460px);display:block;object-fit:cover;object-position:center;
+  background:#0a0c11}
+.lead--fit img{object-fit:contain}
 .lead figcaption{font-family:var(--mono);font-size:10px;letter-spacing:.09em;color:var(--mute);
   padding:9px 14px;border-top:1px solid var(--line-2);text-transform:uppercase}
 
@@ -238,6 +240,89 @@ button{font-family:inherit}
   .sec{margin-bottom:64px}
   .foot{flex-wrap:wrap;gap:12px}
 }
+
+/* ---------- 精选卡片（编号 / 类目 / 大标题 / 短描述 / 了解 →） ---------- */
+.feat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:4px 0 44px}
+.fcard{position:relative;display:flex;flex-direction:column;justify-content:space-between;
+  aspect-ratio:37/52;padding:15px 15px 14px;border-radius:15px;overflow:hidden;
+  border:1px solid #222834;background:#0c0f14;
+  transition:transform .5s cubic-bezier(.2,.7,.3,1),border-color .35s,box-shadow .5s}
+.fcard__bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  opacity:.62;filter:saturate(.92) contrast(1.02);
+  transition:transform .8s cubic-bezier(.2,.7,.3,1),opacity .4s}
+.fcard::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(8,9,11,.30) 0%,rgba(8,9,11,.05) 22%,rgba(8,9,11,.42) 52%,rgba(8,9,11,.88) 76%,#08090b 100%),
+             radial-gradient(120% 70% at 82% 0%,rgba(205,214,244,.16),transparent 62%)}
+.fcard:hover{transform:translateY(-6px) scale(1.022);border-color:#3b4457;box-shadow:0 30px 64px -34px #000}
+.fcard:hover .fcard__bg{transform:scale(1.08);opacity:.72}
+.fcard__top{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:baseline;
+  font-family:var(--mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:#ccd4e4}
+.fcard__top i{font-style:normal;opacity:.66}
+.fcard__body{position:relative;z-index:2;display:block}
+.fcard__body b{display:block;font-size:20px;line-height:1.28;font-weight:600;letter-spacing:-.01em;
+  color:#f6f8fb;margin-bottom:8px;text-shadow:0 1px 12px rgba(0,0,0,.5)}
+.fcard__body p{margin:0 0 13px;font-size:12.5px;line-height:1.62;color:#b3bbca;
+  text-shadow:0 1px 10px rgba(0,0,0,.55);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fcard__foot{display:flex;justify-content:space-between;align-items:center;padding-top:10px;
+  border-top:1px solid rgba(255,255,255,.13);font-family:var(--mono);font-size:9.5px;
+  letter-spacing:.12em;color:#c5ccdb;text-transform:uppercase}
+.fcard__foot .more{transition:transform .35s cubic-bezier(.2,.7,.3,1)}
+.fcard:hover .fcard__foot .more{transform:translateX(5px)}
+
+/* ---------- 全部项目：行式索引（左编号年份 / 标题+描述+标签 / 右缩略图） ---------- */
+.subhd{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 4px;
+  padding-bottom:12px;border-bottom:1px solid var(--line)}
+.subhd span{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#8e97a8}
+.subhd i{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:#4d5563;font-style:normal}
+.wrows{display:block}
+.wrow{display:grid;grid-template-columns:92px minmax(0,1fr) 172px;gap:30px;align-items:start;
+  padding:24px 0;border-bottom:1px solid var(--line-2);
+  transition:background .35s ease}
+.wrow:hover{background:linear-gradient(90deg,rgba(205,214,244,.055),rgba(205,214,244,0) 58%)}
+.wrow__meta{display:grid;gap:5px;padding-top:6px;font-family:var(--mono);font-size:10.5px;
+  letter-spacing:.1em;color:#5d6472}
+.wrow__meta i{font-style:normal;font-size:12.5px;color:#9aa3b4}
+.wrow__body b{display:flex;align-items:baseline;gap:9px;font-size:17px;font-weight:600;
+  letter-spacing:-.005em;color:#e9ecf3;transition:color .3s}
+.wrow__body b i{font-style:normal;font-size:12.5px;color:#565e6c;transition:transform .3s,color .3s}
+.wrow:hover .wrow__body b{color:var(--accent)}
+.wrow:hover .wrow__body b i{transform:translate(2px,-2px);color:var(--accent)}
+.wrow__desc{display:block;margin:7px 0 13px;font-size:13.5px;line-height:1.72;color:#949cab;
+  max-width:60ch;transition:color .3s}
+.wrow:hover .wrow__desc{color:#b7bfcc}
+.wrow__tags{display:flex;flex-wrap:wrap;gap:6px}
+.wrow__tags span{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:#a9b1c1;
+  border:1px solid #262c38;background:#0e1117;padding:4px 9px;border-radius:999px}
+.wrow__thumb{position:relative;display:block;aspect-ratio:3/2;border-radius:10px;overflow:hidden;
+  border:1px solid #212734;background:#0b0e13}
+.wrow__thumb img{width:100%;height:100%;object-fit:cover;opacity:.7;
+  transition:transform .7s cubic-bezier(.2,.7,.3,1),opacity .35s}
+.wrow:hover .wrow__thumb img{transform:scale(1.07);opacity:1}
+
+/* ---------- 项目页：正文图文穿插 ---------- */
+.prose::after{content:"";display:table;clear:both}
+figure.inln{width:100%;margin:6px 0 26px;border-radius:12px;overflow:hidden;
+  border:1px solid var(--line);background:#0b0d11}
+figure.inln img{width:100%;aspect-ratio:16/10;max-height:440px;object-fit:cover;display:block}
+figure.inln--fit img{object-fit:contain;background:#0a0c11}
+figure.inln figcaption{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:var(--mute);
+  padding:9px 12px;border-top:1px solid var(--line-2);text-transform:uppercase}
+
+@media(max-width:1180px){
+  .feat{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wrow{grid-template-columns:80px minmax(0,1fr) 150px;gap:22px}
+}
+@media(max-width:900px){
+  .feat{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .fcard{aspect-ratio:auto;min-height:320px}
+  .fcard__body b{font-size:17px}
+  .fcard__body p{font-size:11.5px}
+  .wrow{grid-template-columns:52px minmax(0,1fr);gap:14px}
+  .wrow__thumb{display:none}
+  figure.inln img{aspect-ratio:4/3;max-height:none}
+}
+
 </style>
 
 </head>
@@ -258,10 +343,9 @@ button{font-family:inherit}
 
 <main class="main">
   <figure class="lead rv"><img src="../assets/img/jellyfish/01.webp" alt="仿生海蜇机器人 · 实拍" fetchpriority="high" decoding="async"><figcaption>仿生海蜇机器人 · 实拍</figcaption></figure>
-  <section class="sec rv"><div class="sec__head"><h2>Overview</h2><span>01 / 04</span></div><div class="prose"><p>结构上用一个连续旋转的舵机驱动偏心轮，偏心轮通过中心滑块带动六组径向连杆，让桨叶同步完成收缩与舒张。单动力源天然解决了多执行端的同步问题，机械结构也保持简单。</p><p>这一版按八片桨叶、四个舵机的支架出图：叶板、双耳滑块、U 形扁导轨、舵机导向支架、紧凑曲柄、舵盘、铜柱、海蜇头孔位与上下侧板，共 20 多个零件，SolidWorks 里做装配体总装，打印后逐件装。</p><p>二代的重点不在多一个功能，而在于让机器人自己感知：换带编码器电机，加六轴 IMU 作为“机械感觉器官”，ESP32-S3 同时承担 IMU 读取、感觉脉冲编码、脉冲神经网络实时计算与节律生成，让外界水动力扰动变成搏动节律的调节。</p><p>整机用 MicroSD 以约 100 Hz 记录原始 IMU、扰动特征、感觉神经元脉冲、节律状态与 PWM，HC-12 只回传低频状态，避免无线链路干扰实时控制。</p></div></section>
-<section class="sec rv"><div class="sec__head"><h2>Design</h2><span>02 / 04</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>同步问题的机械解法</h4><p>偏心轮 + 中心滑块 + 径向连杆：一个电机同时驱动所有桨叶，收缩与舒张的相位天然一致。</p></div></li><li><span class="idx">02</span><div><h4>可调的不是机构而是节律</h4><p>二代沿用同一套传动，只改变电机在一个搏动周期内的速度曲线，就能得到不同的收缩速度、舒张速度与周期。</p></div></li><li><span class="idx">03</span><div><h4>感觉—脉冲—节律闭环</h4><p>IMU 的机械刺激 → 脉冲编码 → 脉冲神经网络 → PWM，链路上每一级都落盘，事后可以把“扰动如何变成动作”完整重建。</p></div></li><li><span class="idx">04</span><div><h4>结构件是可迭代的</h4><p>支架有修订版对比图与装配说明，方便换舵机、换导轨后重新出图打印。</p></div></li></ul></section>
-<section class="sec rv"><div class="sec__head"><h2>Docs</h2><span>03 / 04</span></div><ul class="docs docs--wide"><li>工程项目详细研究计划 · Hyper-MML<span>研究计划正文，含设计标准与实时判定要求</span></li><li>基于海蜇神经网络启发的神经形态脉冲控制<span>二代研究命题与技术架构</span></li><li>舵机支架装配说明<span>修订版支架的装配要点</span></li></ul></section>
-<section class="sec rv"><div class="sec__head"><h2>Gallery</h2><span>04 / 04</span></div><div class="gal"><figure><img src="../assets/img/jellyfish/02.webp" alt="桨叶与连杆的装配细节" loading="lazy" decoding="async" width="1500" height="1000"><figcaption>桨叶与连杆的装配细节</figcaption></figure><figure><img src="../assets/img/jellyfish/03.webp" alt="俯视角度下的八叶布局" loading="lazy" decoding="async" width="1500" height="1000"><figcaption>俯视角度下的八叶布局</figcaption></figure><figure><img src="../assets/img/jellyfish/04.webp" alt="打印件与舵机安装" loading="lazy" decoding="async" width="1500" height="1000"><figcaption>打印件与舵机安装</figcaption></figure><figure><img src="../assets/img/jellyfish/05.webp" alt="水中的搏动状态" loading="lazy" decoding="async" width="1500" height="1000"><figcaption>水中的搏动状态</figcaption></figure><figure><img src="../assets/img/jellyfish/06.webp" alt="支架修订前后的对比" loading="lazy" decoding="async" width="1500" height="1000"><figcaption>支架修订前后的对比</figcaption></figure></div></section>
+  <section class="sec rv"><div class="sec__head"><h2>Overview</h2><span>01 / 03</span></div><div class="prose"><p>结构上用一个连续旋转的舵机驱动偏心轮，偏心轮通过中心滑块带动六组径向连杆，让桨叶同步完成收缩与舒张。单动力源天然解决了多执行端的同步问题，机械结构也保持简单。</p><figure class="inln"><img src="../assets/img/jellyfish/02.webp" alt="桨叶与连杆的装配细节" decoding="async"><figcaption>桨叶与连杆的装配细节</figcaption></figure><p>这一版按八片桨叶、四个舵机的支架出图：叶板、双耳滑块、U 形扁导轨、舵机导向支架、紧凑曲柄、舵盘、铜柱、海蜇头孔位与上下侧板，共 20 多个零件，SolidWorks 里做装配体总装，打印后逐件装。</p><figure class="inln"><img src="../assets/img/jellyfish/04.webp" alt="打印件与舵机安装" loading="lazy" decoding="async"><figcaption>打印件与舵机安装</figcaption></figure><p>二代的重点不在多一个功能，而在于让机器人自己感知：换带编码器电机，加六轴 IMU 作为“机械感觉器官”，ESP32-S3 同时承担 IMU 读取、感觉脉冲编码、脉冲神经网络实时计算与节律生成，让外界水动力扰动变成搏动节律的调节。</p><figure class="inln"><img src="../assets/img/jellyfish/05.webp" alt="水中的搏动状态" loading="lazy" decoding="async"><figcaption>水中的搏动状态</figcaption></figure><p>整机用 MicroSD 以约 100 Hz 记录原始 IMU、扰动特征、感觉神经元脉冲、节律状态与 PWM，HC-12 只回传低频状态，避免无线链路干扰实时控制。</p><figure class="inln inln--fit"><img src="../assets/img/jellyfish/06.webp" alt="支架修订前后的对比" loading="lazy" decoding="async"><figcaption>支架修订前后的对比</figcaption></figure><figure class="inln"><img src="../assets/img/jellyfish/03.webp" alt="俯视角度下的八叶布局" decoding="async"><figcaption>俯视角度下的八叶布局</figcaption></figure></div></section>
+<section class="sec rv"><div class="sec__head"><h2>Design</h2><span>02 / 03</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>同步问题的机械解法</h4><p>偏心轮 + 中心滑块 + 径向连杆：一个电机同时驱动所有桨叶，收缩与舒张的相位天然一致。</p></div></li><li><span class="idx">02</span><div><h4>可调的不是机构而是节律</h4><p>二代沿用同一套传动，只改变电机在一个搏动周期内的速度曲线，就能得到不同的收缩速度、舒张速度与周期。</p></div></li><li><span class="idx">03</span><div><h4>感觉—脉冲—节律闭环</h4><p>IMU 的机械刺激 → 脉冲编码 → 脉冲神经网络 → PWM，链路上每一级都落盘，事后可以把“扰动如何变成动作”完整重建。</p></div></li><li><span class="idx">04</span><div><h4>结构件是可迭代的</h4><p>支架有修订版对比图与装配说明，方便换舵机、换导轨后重新出图打印。</p></div></li></ul></section>
+<section class="sec rv"><div class="sec__head"><h2>Docs</h2><span>03 / 03</span></div><ul class="docs docs--wide"><li>工程项目详细研究计划 · Hyper-MML<span>研究计划正文，含设计标准与实时判定要求</span></li><li>基于海蜇神经网络启发的神经形态脉冲控制<span>二代研究命题与技术架构</span></li><li>舵机支架装配说明<span>修订版支架的装配要点</span></li></ul></section>
   <p class="note rv">研究资料另含一段直走实拍视频，体积较大未入库。</p>
   <div class="pager">
   <a href="xiuzhen-game.html"><span>← 上一个</span><b>九道修真 · 游戏设计文档</b></a>
@@ -277,18 +361,21 @@ button{font-family:inherit}
 <script>(function(){
   'use strict';
 
-  /* ---------- 方向筛选 ---------- */
+  /* ---------- 方向筛选（卡片 + 行式索引同时生效） ---------- */
   var chips = Array.prototype.slice.call(document.querySelectorAll('.filters button'));
-  var rows = Array.prototype.slice.call(document.querySelectorAll('.rows .row'));
+  var items = Array.prototype.slice.call(document.querySelectorAll('.feat .fcard, .wrows .wrow'));
+  var rows = Array.prototype.slice.call(document.querySelectorAll('.wrows .wrow'));
+  var featWrap = document.getElementById('feat');
   var countEl = document.getElementById('count');
   function applyFilter(cat){
-    var n = 0;
-    rows.forEach(function(r){
-      var hit = cat === '全部' || r.getAttribute('data-cat') === cat;
-      r.style.display = hit ? '' : 'none';
-      if(hit) n++;
+    var n = 0, cards = 0;
+    items.forEach(function(el){
+      var hit = cat === '全部' || el.getAttribute('data-cat') === cat;
+      el.style.display = hit ? '' : 'none';
+      if(hit){ n++; if(el.classList.contains('fcard')) cards++; }
     });
-    if(countEl) countEl.textContent = n;
+    if(featWrap) featWrap.style.display = cards ? '' : 'none';
+    if(countEl) countEl.textContent = rows.filter(function(r){ return r.style.display !== 'none'; }).length;
   }
   chips.forEach(function(c){
     c.addEventListener('click', function(){
@@ -297,38 +384,6 @@ button{font-family:inherit}
       applyFilter(c.getAttribute('data-cat'));
     });
   });
-
-  /* ---------- 悬停缩略图 ---------- */
-  var pv = document.querySelector('.preview');
-  if(pv && window.matchMedia('(hover:hover)').matches){
-    var pvImg = pv.querySelector('img');
-    var pvCap = pv.querySelector('figcaption');
-    var visible = false;
-    rows.forEach(function(r){
-      var src = r.getAttribute('data-img');
-      if(!src) return;
-      r.addEventListener('mouseenter', function(){
-        pvImg.src = src;
-        pvCap.textContent = r.getAttribute('data-cap') || '';
-        visible = true;
-        pv.classList.add('on');
-      });
-      r.addEventListener('mouseleave', function(){
-        visible = false;
-        pv.classList.remove('on');
-      });
-    });
-    document.addEventListener('mousemove', function(e){
-      if(!visible) return;
-      var w = 250, gap = 22;
-      var x = e.clientX + gap;
-      if(x + w > window.innerWidth - 16) x = e.clientX - w - gap;
-      var y = e.clientY - 80;
-      y = Math.max(16, Math.min(y, window.innerHeight - 220));
-      pv.style.left = x + 'px';
-      pv.style.top = y + 'px';
-    });
-  }
 
   /* ---------- 目录高亮 ---------- */
   var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
@@ -371,7 +426,7 @@ button{font-family:inherit}
   lb.innerHTML = '<figure style="margin:0"><img alt=""><figcaption></figcaption></figure>';
   document.body.appendChild(lb);
   var lbImg = lb.querySelector('img'), lbCap = lb.querySelector('figcaption');
-  document.querySelectorAll('.gal figure, .lead').forEach(function(fig){
+  document.querySelectorAll('.gal figure, .lead, figure.inln').forEach(function(fig){
     var img = fig.querySelector('img');
     if(!img) return;
     fig.addEventListener('click', function(){

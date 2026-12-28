@@ -1,18 +1,21 @@
 (function(){
   'use strict';
 
-  /* ---------- 方向筛选 ---------- */
+  /* ---------- 方向筛选（卡片 + 行式索引同时生效） ---------- */
   var chips = Array.prototype.slice.call(document.querySelectorAll('.filters button'));
-  var rows = Array.prototype.slice.call(document.querySelectorAll('.rows .row'));
+  var items = Array.prototype.slice.call(document.querySelectorAll('.feat .fcard, .wrows .wrow'));
+  var rows = Array.prototype.slice.call(document.querySelectorAll('.wrows .wrow'));
+  var featWrap = document.getElementById('feat');
   var countEl = document.getElementById('count');
   function applyFilter(cat){
-    var n = 0;
-    rows.forEach(function(r){
-      var hit = cat === '全部' || r.getAttribute('data-cat') === cat;
-      r.style.display = hit ? '' : 'none';
-      if(hit) n++;
+    var n = 0, cards = 0;
+    items.forEach(function(el){
+      var hit = cat === '全部' || el.getAttribute('data-cat') === cat;
+      el.style.display = hit ? '' : 'none';
+      if(hit){ n++; if(el.classList.contains('fcard')) cards++; }
     });
-    if(countEl) countEl.textContent = n;
+    if(featWrap) featWrap.style.display = cards ? '' : 'none';
+    if(countEl) countEl.textContent = rows.filter(function(r){ return r.style.display !== 'none'; }).length;
   }
   chips.forEach(function(c){
     c.addEventListener('click', function(){
@@ -21,38 +24,6 @@
       applyFilter(c.getAttribute('data-cat'));
     });
   });
-
-  /* ---------- 悬停缩略图 ---------- */
-  var pv = document.querySelector('.preview');
-  if(pv && window.matchMedia('(hover:hover)').matches){
-    var pvImg = pv.querySelector('img');
-    var pvCap = pv.querySelector('figcaption');
-    var visible = false;
-    rows.forEach(function(r){
-      var src = r.getAttribute('data-img');
-      if(!src) return;
-      r.addEventListener('mouseenter', function(){
-        pvImg.src = src;
-        pvCap.textContent = r.getAttribute('data-cap') || '';
-        visible = true;
-        pv.classList.add('on');
-      });
-      r.addEventListener('mouseleave', function(){
-        visible = false;
-        pv.classList.remove('on');
-      });
-    });
-    document.addEventListener('mousemove', function(e){
-      if(!visible) return;
-      var w = 250, gap = 22;
-      var x = e.clientX + gap;
-      if(x + w > window.innerWidth - 16) x = e.clientX - w - gap;
-      var y = e.clientY - 80;
-      y = Math.max(16, Math.min(y, window.innerHeight - 220));
-      pv.style.left = x + 'px';
-      pv.style.top = y + 'px';
-    });
-  }
 
   /* ---------- 目录高亮 ---------- */
   var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
@@ -95,7 +66,7 @@
   lb.innerHTML = '<figure style="margin:0"><img alt=""><figcaption></figcaption></figure>';
   document.body.appendChild(lb);
   var lbImg = lb.querySelector('img'), lbCap = lb.querySelector('figcaption');
-  document.querySelectorAll('.gal figure, .lead').forEach(function(fig){
+  document.querySelectorAll('.gal figure, .lead, figure.inln').forEach(function(fig){
     var img = fig.querySelector('img');
     if(!img) return;
     fig.addEventListener('click', function(){
