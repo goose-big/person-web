@@ -183,10 +183,10 @@ a{color:inherit;text-decoration:none}
 .subhd span{font-family:var(--mono);font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:#2b2f36}
 .subhd i{font-style:normal;font-family:var(--mono);font-size:12.5px;letter-spacing:.07em;color:var(--mute)}
 .wrows{display:block}
-.wrow{display:grid;grid-template-columns:136px minmax(0,1fr) 272px;gap:48px;align-items:start;
+.wrow{display:grid;grid-template-columns:320px 132px minmax(0,1fr);gap:40px;align-items:start;
   padding:36px 0;border-bottom:1px solid var(--line-2);transition:background .3s}
 .wrow:hover{background:#f7f9fc}
-.wrow__meta{display:grid;gap:7px;padding-top:6px;font-family:var(--mono);font-size:12px;
+.wrow__meta{display:grid;gap:7px;padding-top:4px;font-family:var(--mono);font-size:12px;
   letter-spacing:.11em;color:#8a9099}
 .wrow__meta i{font-style:normal;font-size:14.5px;color:#2f343b}
 .wrow__body b{display:flex;align-items:baseline;gap:11px;font-size:26px;font-weight:600;
@@ -311,7 +311,7 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 @media(max-width:1120px){
   .page{padding:0 32px}
   .feat{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .wrow{grid-template-columns:100px minmax(0,1fr) 190px;gap:28px}
+  .wrow{grid-template-columns:220px 96px minmax(0,1fr);gap:24px}
   .dirs{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:860px){
@@ -372,18 +372,6 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
   <section class="sec" id="overview">
     <div class="sec__head"><h2>Overview</h2><span>01 / 03</span></div>
     <p class="brief__text">这里放的是<b>做完并且能跑</b>的东西：仿生机器人、嵌入式硬件、感知与算法的实验，以及几个纯离线的工具。每一项都留下了可复现的代码、实测数据与调试记录。</p>
-    <div class="brief">
-      <div class="stats">
-        <div class="stat"><b>20</b><span>个项目</span></div>
-        <div class="stat"><b>76</b><span>个代码文件</span></div>
-        <div class="stat"><b>34</b><span>张现场图</span></div>
-        <div class="stat"><b>4</b><span>个方向</span></div>
-      </div>
-      <div class="card-pale">
-        <span class="pill">Focus</span>
-        <div><b>从传感器到闭环</b><p>机构、电路、固件、算法、前端工具串成一条线；每个项目都写明做到哪、卡在哪。</p></div>
-      </div>
-    </div>
   </section>
 
   <section class="sec" id="works">
@@ -432,165 +420,165 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 </a></div>
     <p class="subhd"><span>All work</span><i>20 个项目 · 按编号</i></p>
     <div class="wrows"><a class="wrow rv" data-cat="机器人" href="projects/jellyfish.html">
+  <span class="wrow__thumb"><img src="assets/img/jellyfish/01.webp" alt="仿生海蜇机器人" decoding="async"></span>
   <span class="wrow__meta"><i>01</i><em>2026</em></span>
   <span class="wrow__body">
     <b>仿生海蜇机器人<i>↗</i></b>
     <em class="wrow__desc">偏心轮 + 中心滑块带动径向连杆，一个动力源让多片桨叶同步搏动；二代加入 IMU 感觉输入与脉冲神经网络。</em>
     <span class="wrow__tags"><span>仿生机构</span><span>SolidWorks</span><span>ESP32-S3</span><span>SNN</span></span>
   </span>
-  <span class="wrow__thumb"><img src="assets/img/jellyfish/01.webp" alt="仿生海蜇机器人" decoding="async"></span>
 </a><a class="wrow rv" data-cat="机器人" href="projects/crab.html">
+  <span class="wrow__thumb"><img src="assets/img/crab/01.webp" alt="仿生螃蟹" decoding="async"></span>
   <span class="wrow__meta"><i>02</i><em>2026</em></span>
   <span class="wrow__body">
     <b>仿生螃蟹<i>↗</i></b>
     <em class="wrow__desc">32 个舵机（4 总线 + 28 PWM）驱动的八足仿生螃蟹，三关节腿 + 独立钳部，参数走 ini，遥控走摇杆。</em>
     <span class="wrow__tags"><span>多舵机</span><span>UART 桥接</span><span>结构设计</span><span>供电</span></span>
   </span>
-  <span class="wrow__thumb"><img src="assets/img/crab/01.webp" alt="仿生螃蟹" decoding="async"></span>
 </a><a class="wrow rv" data-cat="机器人" href="projects/climbing-robot.html">
+  <span class="wrow__thumb"><img src="assets/img/climbing-robot/01.webp" alt="四足攀爬机器人 + 三自由度机械臂" decoding="async"></span>
   <span class="wrow__meta"><i>03</i><em>2026</em></span>
   <span class="wrow__body">
     <b>四足攀爬机器人 + 三自由度机械臂<i>↗</i></b>
     <em class="wrow__desc">12 个 Lobot 总线舵机、八路薄膜压力、JY61P 姿态、ESP-NOW 遥控与 Wi-Fi 网页控制，跑在 FreeRTOS 多任务框架上。</em>
     <span class="wrow__tags"><span>FreeRTOS</span><span>运动学 FK/IK</span><span>ESP-NOW</span><span>压力阵列</span></span>
   </span>
-  <span class="wrow__thumb"><img src="assets/img/climbing-robot/01.webp" alt="四足攀爬机器人 + 三自由度机械臂" decoding="async"></span>
 </a><a class="wrow rv" data-cat="机器人" href="projects/snake-ball.html">
+  <span class="wrow__thumb"></span>
   <span class="wrow__meta"><i>04</i><em>2026</em></span>
   <span class="wrow__body">
     <b>全向球蛇形机器人<i>↗</i></b>
     <em class="wrow__desc">球内平衡车 + 电位器测角 + 远程开关；控制板当中转站，把角度数据分发给一排小球。</em>
     <span class="wrow__tags"><span>球形机器人</span><span>电位器</span><span>ADC</span><span>低功耗</span></span>
   </span>
-  <span class="wrow__thumb"></span>
 </a><a class="wrow rv" data-cat="机器人" href="projects/hc12-river-car.html">
+  <span class="wrow__thumb"></span>
   <span class="wrow__meta"><i>05</i><em>2026</em></span>
   <span class="wrow__body">
     <b>HC-12 遥控小车（河道监测）<i>↗</i></b>
     <em class="wrow__desc">两片 ESP32 + HC-12 做出一条可靠的低速无线链路：指令带序号与校验、收不到就重发，回程带水质遥测。</em>
     <span class="wrow__tags"><span>HC-12</span><span>串口协议</span><span>ACK 重传</span><span>L298N</span></span>
   </span>
-  <span class="wrow__thumb"></span>
 </a><a class="wrow rv" data-cat="机器人" href="projects/shell-filter.html">
+  <span class="wrow__thumb"></span>
   <span class="wrow__meta"><i>06</i><em>2026</em></span>
   <span class="wrow__body">
     <b>仿双贝壳类滤水结构<i>↗</i></b>
     <em class="wrow__desc">模仿双壳贝类进水—滤食—排水的流路，做一套可演示的滤水结构；控制侧留了 ESP32 网页控制固件。</em>
     <span class="wrow__tags"><span>仿生</span><span>流体结构</span><span>ESP32</span><span>网页控制</span></span>
   </span>
-  <span class="wrow__thumb"></span>
 </a><a class="wrow rv" data-cat="嵌入式硬件" href="projects/one-hand-keyboard.html">
+  <span class="wrow__thumb"><img src="assets/img/one-hand-keyboard/01.webp" alt="单手和弦键盘" decoding="async"></span>
   <span class="wrow__meta"><i>07</i><em>2026</em></span>
   <span class="wrow__body">
     <b>单手和弦键盘<i>↗</i></b>
     <em class="wrow__desc">12 个核心键做声母 + 韵母并击，最多四键同时按下出一个音节；同一块板子还带轨迹球与左右键。</em>
     <span class="wrow__tags"><span>BLE HID</span><span>和弦输入</span><span>ESP32-S3</span><span>ADNS9800</span></span>
   </span>
-  <span class="wrow__thumb"><img src="assets/img/one-hand-keyboard/01.webp" alt="单手和弦键盘" decoding="async"></span>
 </a><a class="wrow rv" data-cat="嵌入式硬件" href="projects/macro-keypad.html">
+  <span class="wrow__thumb"></span>
   <span class="wrow__meta"><i>08</i><em>2026</em></span>
   <span class="wrow__body">
     <b>BLE 小键盘<i>↗</i></b>
     <em class="wrow__desc">扫描、灯效、HID、存储四层分开的小键盘，键位参数存在 NVS，配置在浏览器页面里改。</em>
     <span class="wrow__tags"><span>BLE</span><span>NVS</span><span>模块化</span><span>配置页</span></span>
   </span>
-  <span class="wrow__thumb"></span>
 </a><a class="wrow rv" data-cat="嵌入式硬件" href="projects/eink-tag.html">
+  <span class="wrow__thumb"><img src="assets/img/eink-tag/01.webp" alt="4.2 寸三色墨水屏价签" decoding="async"></span>
   <span class="wrow__meta"><i>09</i><em>2026</em></span>
   <span class="wrow__body">
     <b>4.2 寸三色墨水屏价签<i>↗</i></b>
     <em class="wrow__desc">400×300 黑白红墨水屏，MicroPython 驱动 SSD1683，上电自显 + 闪屏自检，一条命令完成刷写。</em>
     <span class="wrow__tags"><span>墨水屏</span><span>MicroPython</span><span>SSD1683</span><span>SPI</span></span>
   </span>
-  <span class="wrow__thumb"><img src="assets/img/eink-tag/01.webp" alt="4.2 寸三色墨水屏价签" decoding="async"></span>
 </a><a class="wrow rv" data-cat="嵌入式硬件" href="projects/driver-lib.html">
+  <span class="wrow__thumb"></span>
   <span class="wrow__meta"><i>10</i><em>2024 — 2026</em></span>
   <span class="wrow__body">
     <b>驱动与库函数集<i>↗</i></b>
     <em class="wrow__desc">从各个项目里沉淀下来的一套驱动：软件 I2C、OLED、MPU6050、TB6612、按键与 LED、DHT11、BLE HID 栈、HC-12 收发对。</em>
     <span class="wrow__tags"><span>驱动</span><span>软件 I2C</span><span>字库</span><span>HID 栈</span></span>
   </span>
-  <span class="wrow__thumb"></span>
 </a><a class="wrow rv" data-cat="数据与算法" href="projects/eeg-platform.html">
+  <span class="wrow__thumb"></span>
   <span class="wrow__meta"><i>11</i><em>2026</em></span>
   <span class="wrow__body">
     <b>16 通道脑电采集与实验平台<i>↗</i></b>
     <em class="wrow__desc">ESP32-S3 + 双 LH001 前端，16 通道 250 Hz，Wi-Fi 传电脑；主平台加插件跑任务，实验方案各自迭代。</em>
     <span class="wrow__tags"><span>EEG</span><span>LH001</span><span>插件架构</span><span>信号质量</span></span>
   </span>
-  <span class="wrow__thumb"></span>
 </a><a class="wrow rv" data-cat="数据与算法" href="projects/eid-exo.html">
+  <span class="wrow__thumb"><img src="assets/img/eid-exo/01.webp" alt="延迟感知相位提前 EID 外骨骼" decoding="async"></span>
   <span class="wrow__meta"><i>12</i><em>2026</em></span>
   <span class="wrow__body">
     <b>延迟感知相位提前 EID 外骨骼<i>↗</i></b>
     <em class="wrow__desc">补的不只是幅值，而是时间：把闭环延迟折成相位负担 Λ = ωτ，只预测控制系统真正需要的短时未来扰动。</em>
     <span class="wrow__tags"><span>EID</span><span>震颤抑制</span><span>相位预测</span><span>Simulink</span></span>
   </span>
-  <span class="wrow__thumb"><img src="assets/img/eid-exo/01.webp" alt="延迟感知相位提前 EID 外骨骼" decoding="async"></span>
 </a><a class="wrow rv" data-cat="数据与算法" href="projects/bms-6s.html">
+  <span class="wrow__thumb"><img src="assets/img/bms-6s/01.webp" alt="6S 锂电池多参数监测与温升预报" decoding="async"></span>
   <span class="wrow__meta"><i>13</i><em>2026</em></span>
   <span class="wrow__body">
     <b>6S 锂电池多参数监测与温升预报<i>↗</i></b>
     <em class="wrow__desc">把快充 BMS 拆成“决策约束层 + 功率执行层”，在低压缩比平台上做状态监测—健康评估—风险预测—协同控制。</em>
     <span class="wrow__tags"><span>BMS</span><span>SOH 估计</span><span>缩比平台</span><span>Fusion 360</span></span>
   </span>
-  <span class="wrow__thumb"><img src="assets/img/bms-6s/01.webp" alt="6S 锂电池多参数监测与温升预报" decoding="async"></span>
 </a><a class="wrow rv" data-cat="数据与算法" href="projects/odor-e-nose.html">
+  <span class="wrow__thumb"><img src="assets/img/odor-e-nose/01.webp" alt="气味指纹电子鼻" decoding="async"></span>
   <span class="wrow__meta"><i>14</i><em>2026</em></span>
   <span class="wrow__body">
     <b>气味指纹电子鼻<i>↗</i></b>
     <em class="wrow__desc">把粪便气味当作动物健康的外显代理：多传感器阵列做高维响应，用“气味指纹”而非单一浓度判断状态。</em>
     <span class="wrow__tags"><span>电子鼻</span><span>模式识别</span><span>传感器阵列</span><span>非侵入</span></span>
   </span>
-  <span class="wrow__thumb"><img src="assets/img/odor-e-nose/01.webp" alt="气味指纹电子鼻" decoding="async"></span>
 </a><a class="wrow rv" data-cat="数据与算法" href="projects/tano-mercury.html">
+  <span class="wrow__thumb"><img src="assets/img/tano-mercury/01.webp" alt="模块化履带机器人 · 汞迁移与鱼类风险" decoding="async"></span>
   <span class="wrow__meta"><i>15</i><em>2026</em></span>
   <span class="wrow__body">
     <b>模块化履带机器人 · 汞迁移与鱼类风险<i>↗</i></b>
     <em class="wrow__desc">三块 ESP32-S3 分工的履带车：把水质与土壤探头送到人不好走的岸边，同时用公开数据训练鱼体汞风险模型。</em>
     <span class="wrow__tags"><span>履带底盘</span><span>HC-12</span><span>多探头</span><span>XGBoost</span></span>
   </span>
-  <span class="wrow__thumb"><img src="assets/img/tano-mercury/01.webp" alt="模块化履带机器人 · 汞迁移与鱼类风险" decoding="async"></span>
 </a><a class="wrow rv" data-cat="数据与算法" href="projects/avalanche-radar.html">
+  <span class="wrow__thumb"><img src="assets/img/avalanche-radar/01.webp" alt="双雷达雪山模型与雪崩风险" decoding="async"></span>
   <span class="wrow__meta"><i>16</i><em>2026</em></span>
   <span class="wrow__body">
     <b>双雷达雪山模型与雪崩风险<i>↗</i></b>
     <em class="wrow__desc">室内刨冰雪山验证：激光雷达扫雪面、毫米波穿雪到地，配准后逐点算厚度与坡度，再按五因子加权出风险。</em>
     <span class="wrow__tags"><span>LiDAR</span><span>毫米波</span><span>点云配准</span><span>风险评估</span></span>
   </span>
-  <span class="wrow__thumb"><img src="assets/img/avalanche-radar/01.webp" alt="双雷达雪山模型与雪崩风险" decoding="async"></span>
 </a><a class="wrow rv" data-cat="工具与软件" href="projects/campus-lms.html">
+  <span class="wrow__thumb"></span>
   <span class="wrow__meta"><i>17</i><em>2026</em></span>
   <span class="wrow__body">
     <b>校园课业通<i>↗</i></b>
     <em class="wrow__desc">管理员 / 教师 / 学生三角色打通的作业闭环原型：发布、提交、批阅、退回重交，桌面工作台 + 移动端卡片。</em>
     <span class="wrow__tags"><span>原生 JS</span><span>SPA</span><span>localStorage</span><span>响应式</span></span>
   </span>
-  <span class="wrow__thumb"></span>
 </a><a class="wrow rv" data-cat="工具与软件" href="projects/web-builder.html">
+  <span class="wrow__thumb"></span>
   <span class="wrow__meta"><i>18</i><em>2026</em></span>
   <span class="wrow__body">
     <b>离线网页生成工具<i>↗</i></b>
     <em class="wrow__desc">单文件、零依赖、不联网：按关键词和板块实例生成静态网页，板块可拖动复制，图片直接粘贴，配色圆角随手改。</em>
     <span class="wrow__tags"><span>单文件</span><span>纯前端</span><span>零依赖</span><span>模板</span></span>
   </span>
-  <span class="wrow__thumb"></span>
 </a><a class="wrow rv" data-cat="工具与软件" href="projects/ppt-tool.html">
+  <span class="wrow__thumb"></span>
   <span class="wrow__meta"><i>19</i><em>2026</em></span>
   <span class="wrow__body">
     <b>离线 PPT 生成工具<i>↗</i></b>
     <em class="wrow__desc">写大纲就是写 PPT：# 页标题、- 要点、&gt; 备注、[imgN] 插图，右侧实时预览，选好配色一键导出 .pptx。</em>
     <span class="wrow__tags"><span>PptxGenJS</span><span>离线</span><span>大纲驱动</span><span>实时预览</span></span>
   </span>
-  <span class="wrow__thumb"></span>
 </a><a class="wrow rv" data-cat="工具与软件" href="projects/xiuzhen-game.html">
+  <span class="wrow__thumb"></span>
   <span class="wrow__meta"><i>20</i><em>2026</em></span>
   <span class="wrow__body">
     <b>九道修真 · 游戏设计文档<i>↗</i></b>
     <em class="wrow__desc">2D 单机修仙：九大本源大道 + 相性矩阵决定取舍，门派与散修二选一，回合制战斗与外观异变。</em>
     <span class="wrow__tags"><span>游戏设计</span><span>系统设计</span><span>数值平衡</span><span>文档</span></span>
   </span>
-  <span class="wrow__thumb"></span>
 </a></div>
   </section>
 
