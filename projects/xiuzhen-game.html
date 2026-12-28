@@ -353,6 +353,60 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
   .pager{grid-template-columns:1fr}
   .pager .next{text-align:left}
 }
+
+/* ---------------- 三维模型查看器 ---------------- */
+.phero{margin:0 0 4px}
+.viewer{position:relative;aspect-ratio:16/9;border:1px solid var(--line);border-radius:22px;
+  overflow:hidden;background:radial-gradient(120% 130% at 28% 18%,#ffffff 0%,#f1f4f8 52%,#e4eaf1 100%);
+  box-shadow:0 30px 70px -55px rgba(15,23,42,.5)}
+.viewer__stage{position:absolute;inset:0}
+.viewer__stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.viewer__stage canvas:active{cursor:grabbing}
+.viewer__poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  transition:opacity .32s ease;filter:saturate(.98)}
+.viewer.is-ready .viewer__poster{opacity:0}
+.viewer__load{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);
+  font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#94A0AE}
+.viewer.is-ready .viewer__load,.viewer.is-fail .viewer__load{display:none}
+.viewer__badge{position:absolute;top:18px;left:20px;z-index:3;font-family:var(--mono);font-size:11px;
+  letter-spacing:.16em;text-transform:uppercase;color:#2b2f36;background:rgba(255,255,255,.86);
+  border:1px solid var(--line);backdrop-filter:blur(8px);padding:7px 13px;border-radius:999px}
+.viewer__hint{position:absolute;bottom:18px;left:20px;z-index:3;font-family:var(--mono);font-size:12px;
+  letter-spacing:.05em;color:#6d7581;background:rgba(255,255,255,.8);padding:6px 12px;border-radius:999px}
+.viewer__reset{position:absolute;bottom:14px;right:16px;z-index:3;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:.08em;color:#3b414a;background:rgba(255,255,255,.9);border:1px solid var(--line);
+  padding:7px 13px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
+.viewer__reset:hover{background:#0b0d10;color:#fff;border-color:#0b0d10}
+.pcap{margin:14px 0 0;font-family:var(--mono);font-size:12.5px;letter-spacing:.05em;color:#8a9099}
+
+/* ---------------- 详情页图 ---------------- */
+.pshot{margin:40px 0}
+.pshot img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line);
+  background:#f2f4f7}
+.pshot figcaption{margin-top:13px;font-size:14.5px;line-height:1.6;color:#8a9099}
+.pshot--photo img{aspect-ratio:16/9;object-fit:cover}
+.pshot--crop img{max-height:560px;object-fit:cover;object-position:center}
+
+/* ---------------- 详情页小节 ---------------- */
+.sec__head h2 i{font-style:normal;margin-left:12px;font-family:var(--sans);font-size:13px;
+  letter-spacing:.08em;color:var(--mute)}
+.kv--wide{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px}
+.kv--wide div{grid-template-columns:132px minmax(0,1fr);gap:18px;padding:14px 0;
+  border-bottom:1px solid var(--line-2);align-items:baseline}
+.kv--wide dt{padding-top:2px}
+.kv--wide dd{font-size:17px}
+@media(max-width:1120px){.kv--wide{grid-template-columns:1fr;gap:0}}
+
+/* 模块与型号表 */
+.mods{width:100%;border-collapse:collapse;margin:0 0 34px}
+.mods th,.mods td{text-align:left;vertical-align:top;padding:14px 18px 14px 0;
+  border-bottom:1px solid var(--line-2);font-size:16.5px;line-height:1.7}
+.mods thead th{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:11px}
+.mods tbody th{width:34%;font-weight:600;color:var(--ink);padding-right:26px}
+.mods td{color:#3f434a}
+@media(max-width:860px){.mods tbody th{width:42%}.mods th,.mods td{font-size:15.5px;padding:12px 12px 12px 0}}
+
 </style>
 
 </head>
@@ -366,17 +420,16 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
     <p class="en">Single-player cultivation RPG design</p>
     <p class="hdr__lede">2D 单机修仙：九大本源大道 + 相性矩阵决定取舍，门派与散修二选一，回合制战斗与外观异变。</p>
     <div class="tags"><span>游戏设计</span><span>系统设计</span><span>数值平衡</span><span>文档</span></div>
-    <div class="meta2">
-      <div><h3>Specs</h3><dl class="kv"><div><dt>类型</dt><dd>2D 单机武侠修仙 RPG</dd></div><div><dt>参考</dt><dd>暴走英雄坛</dd></div><div><dt>核心</dt><dd>九大本源大道 + 相性矩阵</dd></div><div><dt>战斗</dt><dd>回合制 + 克制</dd></div><div><dt>状态</dt><dd>设计文档阶段</dd></div></dl></div>
-      <div><h3>Stack</h3><div class="stacklist"><span>游戏设计</span><span>系统设计</span><span>数值平衡</span><span>Excel</span><span>Word</span></div></div>
-    </div>
   </div>
 </header>
 
+
 <main class="main">
-  <section class="sec rv"><div class="sec__head"><h2>Overview</h2><span>01 / 03</span></div><div class="prose"><p>一句话定位：2D 单机武侠修仙游戏，开局自选种族与修行路线，在“门派拜师”与“散修奇遇”双路线里自由选择，围绕九大本源大道修习、组合功法、跨道取舍，形成差异化的成长与战斗体验，战斗手感参考《暴走英雄坛》。</p><p>核心循环是“抉择—积累—验证—再抉择”：每一次修行选择都会改变后面的选项空间，而不是线性堆数值。</p><p>三条设计支柱：自由但有限制的修行（任意大道可修，但受相性增益与压制约束，构筑必须有取舍）；路线分化明显（门派拿正统资源与独有武学，散修拿自由与奇遇，二者不可兼得）；可视化成长反馈（修炼大道带来角色外观的渐进异变，让养成肉眼可见）。</p><p>系统层面写全了骨架：种族与属性体系、境界阶梯与成长曲线、九道档案与跨道相性矩阵（含负面代价机制）、门派考核与叛门规则、功法数据结构、回合制战斗流程与克制、奇遇事件池与福缘、隐藏道解锁，以及反最优解的平衡策略与数值校验方法。</p><p>文档的价值在于把零散设定固化成结构化规范：凡是补充的设计都标【设计补充】，凡是建议数值都标【待调参】，作者原设定一字不改。</p></div></section>
-<section class="sec rv"><div class="sec__head"><h2>Design</h2><span>02 / 03</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>九道相性矩阵</h4><p>跨道修炼有增益也有压制，甚至带负面代价，逼出真正的构筑取舍。</p></div></li><li><span class="idx">02</span><div><h4>双路线不可兼得</h4><p>门派与散修不是难度选项，是两套资源与叙事。</p></div></li><li><span class="idx">03</span><div><h4>外观即进度</h4><p>大道修到一定阶段，角色外观随之异变，成长看得见。</p></div></li><li><span class="idx">04</span><div><h4>反最优解</h4><p>明确写了要避免单一路线通吃，并给出数值校验方法。</p></div></li></ul></section>
-<section class="sec rv"><div class="sec__head"><h2>Docs</h2><span>03 / 03</span></div><ul class="docs docs--wide"><li>游戏设计文档（开发参考版）<span>14 章完整设计规范</span></li><li>开发速查表<span>系统与数值速查（xlsx / docx）</span></li><li>游戏设定<span>原始设定表</span></li></ul></section>
+  <section class="sec rv"><div class="sec__head"><h2>Overview<i>概览</i></h2><span>01 / 05</span></div><div class="prose"><p>一句话定位：2D 单机武侠修仙游戏，开局自选种族与修行路线，在“门派拜师”与“散修奇遇”双路线里自由选择，围绕九大本源大道修习、组合功法、跨道取舍，形成差异化的成长与战斗体验，战斗手感参考《暴走英雄坛》。</p><p>核心循环是“抉择—积累—验证—再抉择”：每一次修行选择都会改变后面的选项空间，而不是线性堆数值。</p><p>三条设计支柱：自由但有限制的修行（任意大道可修，但受相性增益与压制约束，构筑必须有取舍）；路线分化明显（门派拿正统资源与独有武学，散修拿自由与奇遇，二者不可兼得）；可视化成长反馈（修炼大道带来角色外观的渐进异变，让养成肉眼可见）。</p><p>系统层面写全了骨架：种族与属性体系、境界阶梯与成长曲线、九道档案与跨道相性矩阵（含负面代价机制）、门派考核与叛门规则、功法数据结构、回合制战斗流程与克制、奇遇事件池与福缘、隐藏道解锁，以及反最优解的平衡策略与数值校验方法。</p><p>文档的价值在于把零散设定固化成结构化规范：凡是补充的设计都标【设计补充】，凡是建议数值都标【待调参】，作者原设定一字不改。</p></div></section>
+<section class="sec rv"><div class="sec__head"><h2>Approach<i>技术路线</i></h2><span>02 / 05</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>九道相性矩阵</h4><p>跨道修炼有增益也有压制，甚至带负面代价，逼出真正的构筑取舍。</p></div></li><li><span class="idx">02</span><div><h4>双路线不可兼得</h4><p>门派与散修不是难度选项，是两套资源与叙事。</p></div></li><li><span class="idx">03</span><div><h4>外观即进度</h4><p>大道修到一定阶段，角色外观随之异变，成长看得见。</p></div></li><li><span class="idx">04</span><div><h4>反最优解</h4><p>明确写了要避免单一路线通吃，并给出数值校验方法。</p></div></li></ul></section>
+<section class="sec rv"><div class="sec__head"><h2>Modules<i>模块与选型</i></h2><span>03 / 05</span></div><table class="mods"><thead><tr><th>型号 / 模块</th><th>在这台机器上的作用</th></tr></thead><tbody><tr><th>九大本源大道 + 相性矩阵</th><td>修习路线不是线性树，而是按相性组合决定上限</td></tr><tr><th>回合制 + 克制</th><td>战斗按回合结算，属性克制影响伤害与命中</td></tr><tr><th>骰子由代码判定</th><td>随机数在代码里掷，结果再交给叙事层，避免模型自己编结果</td></tr><tr><th>数值表（Excel）</th><td>成长曲线、掉落与难度曲线先在表里调平，再写进设计文档</td></tr></tbody></table><dl class="kv kv--wide"><div><dt>类型</dt><dd>2D 单机武侠修仙 RPG</dd></div><div><dt>参考</dt><dd>暴走英雄坛</dd></div><div><dt>核心</dt><dd>九大本源大道 + 相性矩阵</dd></div><div><dt>战斗</dt><dd>回合制 + 克制</dd></div><div><dt>状态</dt><dd>设计文档阶段</dd></div></dl><div class="stacklist"><span>游戏设计</span><span>系统设计</span><span>数值平衡</span><span>Excel</span><span>Word</span></div></section>
+<section class="sec rv"><div class="sec__head"><h2>Result<i>实现效果</i></h2><span>04 / 05</span></div><div class="prose"><p>目前是设计文档阶段：系统骨架、相性矩阵、战斗回合流程与数值口径都写清楚了，目标是把《暴走英雄坛》那种单机武侠修仙的体验复刻成可实现的系统。</p></div></section>
+<section class="sec rv"><div class="sec__head"><h2>Docs / Code<i>文档与源码</i></h2><span>05 / 05</span></div><ul class="docs docs--wide"><li>游戏设计文档（开发参考版）<span>14 章完整设计规范</span></li><li>开发速查表<span>系统与数值速查（xlsx / docx）</span></li><li>游戏设定<span>原始设定表</span></li></ul></section>
   <p class="note rv">当前只有设计与数值文档，尚无代码实现。</p>
   <div class="pager">
   <a href="ppt-tool.html"><span>← 上一个</span><b>离线 PPT 生成工具</b></a>
@@ -479,5 +532,6 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
   setTimeout(function(){ document.querySelectorAll('.rv:not(.in)').forEach(function(el){ el.classList.add('in'); }); }, 1200);
 })();
 </script>
+
 </body>
 </html>

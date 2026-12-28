@@ -353,6 +353,60 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
   .pager{grid-template-columns:1fr}
   .pager .next{text-align:left}
 }
+
+/* ---------------- 三维模型查看器 ---------------- */
+.phero{margin:0 0 4px}
+.viewer{position:relative;aspect-ratio:16/9;border:1px solid var(--line);border-radius:22px;
+  overflow:hidden;background:radial-gradient(120% 130% at 28% 18%,#ffffff 0%,#f1f4f8 52%,#e4eaf1 100%);
+  box-shadow:0 30px 70px -55px rgba(15,23,42,.5)}
+.viewer__stage{position:absolute;inset:0}
+.viewer__stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.viewer__stage canvas:active{cursor:grabbing}
+.viewer__poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  transition:opacity .32s ease;filter:saturate(.98)}
+.viewer.is-ready .viewer__poster{opacity:0}
+.viewer__load{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);
+  font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#94A0AE}
+.viewer.is-ready .viewer__load,.viewer.is-fail .viewer__load{display:none}
+.viewer__badge{position:absolute;top:18px;left:20px;z-index:3;font-family:var(--mono);font-size:11px;
+  letter-spacing:.16em;text-transform:uppercase;color:#2b2f36;background:rgba(255,255,255,.86);
+  border:1px solid var(--line);backdrop-filter:blur(8px);padding:7px 13px;border-radius:999px}
+.viewer__hint{position:absolute;bottom:18px;left:20px;z-index:3;font-family:var(--mono);font-size:12px;
+  letter-spacing:.05em;color:#6d7581;background:rgba(255,255,255,.8);padding:6px 12px;border-radius:999px}
+.viewer__reset{position:absolute;bottom:14px;right:16px;z-index:3;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:.08em;color:#3b414a;background:rgba(255,255,255,.9);border:1px solid var(--line);
+  padding:7px 13px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
+.viewer__reset:hover{background:#0b0d10;color:#fff;border-color:#0b0d10}
+.pcap{margin:14px 0 0;font-family:var(--mono);font-size:12.5px;letter-spacing:.05em;color:#8a9099}
+
+/* ---------------- 详情页图 ---------------- */
+.pshot{margin:40px 0}
+.pshot img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line);
+  background:#f2f4f7}
+.pshot figcaption{margin-top:13px;font-size:14.5px;line-height:1.6;color:#8a9099}
+.pshot--photo img{aspect-ratio:16/9;object-fit:cover}
+.pshot--crop img{max-height:560px;object-fit:cover;object-position:center}
+
+/* ---------------- 详情页小节 ---------------- */
+.sec__head h2 i{font-style:normal;margin-left:12px;font-family:var(--sans);font-size:13px;
+  letter-spacing:.08em;color:var(--mute)}
+.kv--wide{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px}
+.kv--wide div{grid-template-columns:132px minmax(0,1fr);gap:18px;padding:14px 0;
+  border-bottom:1px solid var(--line-2);align-items:baseline}
+.kv--wide dt{padding-top:2px}
+.kv--wide dd{font-size:17px}
+@media(max-width:1120px){.kv--wide{grid-template-columns:1fr;gap:0}}
+
+/* 模块与型号表 */
+.mods{width:100%;border-collapse:collapse;margin:0 0 34px}
+.mods th,.mods td{text-align:left;vertical-align:top;padding:14px 18px 14px 0;
+  border-bottom:1px solid var(--line-2);font-size:16.5px;line-height:1.7}
+.mods thead th{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:11px}
+.mods tbody th{width:34%;font-weight:600;color:var(--ink);padding-right:26px}
+.mods td{color:#3f434a}
+@media(max-width:860px){.mods tbody th{width:42%}.mods th,.mods td{font-size:15.5px;padding:12px 12px 12px 0}}
+
 </style>
 
 </head>
@@ -366,18 +420,17 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
     <p class="en">Quadruped climbing robot with 3-DOF arm</p>
     <p class="hdr__lede">12 个 Lobot 总线舵机、八路薄膜压力、JY61P 姿态、ESP-NOW 遥控与 Wi-Fi 网页控制，跑在 FreeRTOS 多任务框架上。</p>
     <div class="tags"><span>FreeRTOS</span><span>运动学 FK/IK</span><span>ESP-NOW</span><span>压力阵列</span></div>
-    <div class="meta2">
-      <div><h3>Specs</h3><dl class="kv"><div><dt>腿 / 舵机</dt><dd>4 腿 × 3 自由度 = 12 个总线舵机</dd></div><div><dt>压力</dt><dd>8 路薄膜 · 50 ms 周期</dd></div><div><dt>姿态</dt><dd>JY61P（I2C）</dd></div><div><dt>遥控</dt><dd>ESP-NOW + Wi-Fi 网页</dd></div><div><dt>框架</dt><dd>FreeRTOS 多任务 + 队列</dd></div></dl></div>
-      <div><h3>Stack</h3><div class="stacklist"><span>ESP32-S3</span><span>FreeRTOS</span><span>Lobot 总线舵机</span><span>ADC1</span><span>ESP-NOW</span><span>SolidWorks</span></div></div>
-    </div>
   </div>
 </header>
+<div class="phero"><figure class="pshot pshot--crop" style="margin:0"><img src="../assets/img/climbing-robot/04.webp" alt="整机联调" fetchpriority="high" decoding="async"><figcaption>整机联调</figcaption></figure></div>
 
 <main class="main">
-  <section class="sec rv"><div class="sec__head"><h2>Overview</h2><span>01 / 04</span></div><div class="prose"><p>集训阶段把从机构到代码的整条链路走了一遍：欠驱动足部设计、二维 DXF 出图、3D 打印、焊接线束、舵机装配、单腿调试、整机总装。四条腿标为 LF / LB / RF / RB，每条腿三个自由度，共 12 个 Lobot 总线舵机。</p><p>代码侧的核心是单腿运动学：ClimberKinematics 里写正解与逆解，把足端空间位置换成三个关节角；LobotServoController 负责总线舵机的帧封装与下发；ESP32-S3 用多串口分别接总线、遥控与调试口。</p><p>传感器这一层做了两件事：八路薄膜压力分布在四条腿上（每条腿两个），走 ADC1 的 GPIO1/2/4/5/6/7/8/9（刻意避开 GPIO3），50 ms 采一轮、每通道 8 次平均，再做五点中值滤波与一维 Kalman；JY61P 走 I2C 读姿态，用来判断机身倾角。</p><p>遥控有两条链路：ESP-NOW 点对点，和 Wi-Fi 网页控制。整机跑在 FreeRTOS 上，采集、通信、控制分成独立任务，用队列传数据。</p><p>报告里也写清了边界：步态目前还是开环，压力和 IMU 的数据虽然已经采到、滤好、入队，但还没有闭进控制环；压力标定 0–3.3 V 线性映射到 0–2000 g 只是占位参数，正式用必须先做零点与满量程标定。</p></div></section>
-<section class="sec rv"><div class="sec__head"><h2>Design</h2><span>02 / 04</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>单腿接口统一</h4><p>正解 / 逆解封装成一套接口，四条腿共用，步态规划只跟足端坐标打交道。</p></div></li><li><span class="idx">02</span><div><h4>避坑式的引脚分配</h4><p>八路压力全放 ADC1 且跳过 GPIO3，避免与其它通道冲突。</p></div></li><li><span class="idx">03</span><div><h4>信号链条完整</h4><p>8 次平均 → 五点中值 → 一维 Kalman，三级处理后才进队列。</p></div></li><li><span class="idx">04</span><div><h4>通信双冗余</h4><p>ESP-NOW 低延迟，Wi-Fi 网页作为调试与备用通道。</p></div></li><li><span class="idx">05</span><div><h4>边界写得明白</h4><p>开环步态、占位标定，都明确标成待补的实测项，而不是当成已完成。</p></div></li></ul></section>
-<section class="sec rv"><div class="sec__head"><h2>Docs</h2><span>03 / 04</span></div><ul class="docs docs--wide"><li>集训阶段工程项目总结报告<span>机构、运动学、传感、通信与完成度边界</span></li><li>提交清单及说明<span>交接材料核对表</span></li><li>采购清单<span>物料与型号</span></li></ul></section>
-<section class="sec rv"><div class="sec__head"><h2>Code</h2><span>04 / 04</span></div><details class="file"><summary class="file__bar"><span class="file__name">FKIK_FreeRTOS.ino</span><span class="file__note">主程序：任务划分、步态与指令调度</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &quot;ClimberKinematics.h&quot;
+  <section class="sec rv"><div class="sec__head"><h2>Overview<i>概览</i></h2><span>01 / 06</span></div><div class="prose"><p>集训阶段把从机构到代码的整条链路走了一遍：欠驱动足部设计、二维 DXF 出图、3D 打印、焊接线束、舵机装配、单腿调试、整机总装。四条腿标为 LF / LB / RF / RB，每条腿三个自由度，共 12 个 Lobot 总线舵机。</p><figure class="pshot"><img src="../assets/img/climbing-robot/01.webp" alt="腿单元装配特写" loading="lazy" decoding="async"><figcaption>腿单元装配特写</figcaption></figure><p>代码侧的核心是单腿运动学：ClimberKinematics 里写正解与逆解，把足端空间位置换成三个关节角；LobotServoController 负责总线舵机的帧封装与下发；ESP32-S3 用多串口分别接总线、遥控与调试口。</p><figure class="pshot"><img src="../assets/img/climbing-robot/02.webp" alt="机械臂总装_12.jpg" loading="lazy" decoding="async"><figcaption>机械臂总装_12.jpg</figcaption></figure><p>传感器这一层做了两件事：八路薄膜压力分布在四条腿上（每条腿两个），走 ADC1 的 GPIO1/2/4/5/6/7/8/9（刻意避开 GPIO3），50 ms 采一轮、每通道 8 次平均，再做五点中值滤波与一维 Kalman；JY61P 走 I2C 读姿态，用来判断机身倾角。</p><p>遥控有两条链路：ESP-NOW 点对点，和 Wi-Fi 网页控制。整机跑在 FreeRTOS 上，采集、通信、控制分成独立任务，用队列传数据。</p><figure class="pshot"><img src="../assets/img/climbing-robot/03.webp" alt="四足整机" loading="lazy" decoding="async"><figcaption>四足整机</figcaption></figure><p>报告里也写清了边界：步态目前还是开环，压力和 IMU 的数据虽然已经采到、滤好、入队，但还没有闭进控制环；压力标定 0–3.3 V 线性映射到 0–2000 g 只是占位参数，正式用必须先做零点与满量程标定。</p></div></section>
+<section class="sec rv"><div class="sec__head"><h2>Approach<i>技术路线</i></h2><span>02 / 06</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>单腿接口统一</h4><p>正解 / 逆解封装成一套接口，四条腿共用，步态规划只跟足端坐标打交道。</p></div></li><li><span class="idx">02</span><div><h4>避坑式的引脚分配</h4><p>八路压力全放 ADC1 且跳过 GPIO3，避免与其它通道冲突。</p></div></li><li><span class="idx">03</span><div><h4>信号链条完整</h4><p>8 次平均 → 五点中值 → 一维 Kalman，三级处理后才进队列。</p></div></li><li><span class="idx">04</span><div><h4>通信双冗余</h4><p>ESP-NOW 低延迟，Wi-Fi 网页作为调试与备用通道。</p></div></li><li><span class="idx">05</span><div><h4>边界写得明白</h4><p>开环步态、占位标定，都明确标成待补的实测项，而不是当成已完成。</p></div></li></ul><figure class="pshot"><img src="../assets/img/climbing-robot/05.webp" alt="运动学推导的现场记录" loading="lazy" decoding="async"><figcaption>运动学推导的现场记录</figcaption></figure><figure class="pshot"><img src="../assets/img/climbing-robot/06.webp" alt="零件打印" loading="lazy" decoding="async"><figcaption>零件打印</figcaption></figure></section>
+<section class="sec rv"><div class="sec__head"><h2>Modules<i>模块与选型</i></h2><span>03 / 06</span></div><table class="mods"><thead><tr><th>型号 / 模块</th><th>在这台机器上的作用</th></tr></thead><tbody><tr><th>4 × Lobot 总线舵机（每条腿 3 个，共 12 个）</th><td>UART 9600 8-N-1，帧头两个 0x55，little-endian，单帧最多控 32 个 ID</td></tr><tr><th>ESP32-S3</th><td>三串口分工：舵机总线、遥控/调试、网页服务；FreeRTOS 多任务 + 队列解耦</td></tr><tr><th>8 路薄膜压力传感器</th><td>每条腿两片，走 ADC1 的 GPIO1/2/4/5/6/7/8/9，刻意避开 GPIO3 以躲开通道冲突</td></tr><tr><th>JY61P 姿态传感器</th><td>I2C，7 位地址 0x50，SDA=GPIO41、SCL=GPIO42，200 ms 周期出加速度/角速度/欧拉角</td></tr><tr><th>ESP-NOW + Wi-Fi 网页</th><td>近距离遥控链路与网页控制服务并存，便于台架阶段直接看状态</td></tr><tr><th>K230（视觉端）</th><td>通过 UART 与主控通信，为后续视觉引导留接口</td></tr></tbody></table><dl class="kv kv--wide"><div><dt>腿 / 舵机</dt><dd>4 腿 × 3 自由度 = 12 个总线舵机</dd></div><div><dt>压力</dt><dd>8 路薄膜 · 50 ms 周期</dd></div><div><dt>姿态</dt><dd>JY61P（I2C）</dd></div><div><dt>遥控</dt><dd>ESP-NOW + Wi-Fi 网页</dd></div><div><dt>框架</dt><dd>FreeRTOS 多任务 + 队列</dd></div></dl><div class="stacklist"><span>ESP32-S3</span><span>FreeRTOS</span><span>Lobot 总线舵机</span><span>ADC1</span><span>ESP-NOW</span><span>SolidWorks</span></div></section>
+<section class="sec rv"><div class="sec__head"><h2>Circuit / PCB<i>电路与 PCB</i></h2><span>04 / 06</span></div><div class="prose"><p>板级方案围绕“把散线收进一块载板”来做：舵机总线、八路压力输入、IMU 的 I2C 与调试串口都集中到板端连接器上，减少杜邦线在运动中的松动；两版 Gerber 已归档（PCB1，8 月 19 日与 8 月 20 日各一版），对应载板在布线阶段的两次修订。</p><p>走线与供电按“执行与采集分开”的原则处理：舵机供电与逻辑供电分开走，避免大电流换向时把 ADC 参考拉低；八路压力输入各带独立滤波与分压，采集端先做 8 次平均，再做五点中值滤波和一维 Kalman，把接触抖动压下去。串口一律交叉连接并共地，上电前先查供电、再逐个验证舵机 ID，最后才整机联调。</p></div></section>
+<section class="sec rv"><div class="sec__head"><h2>Result<i>实现效果</i></h2><span>05 / 06</span></div><div class="prose"><p>三自由度单腿运动学、四足舵机编号与控制映射、Lobot 总线通信、ESP32-S3 多串口、ESP-NOW 遥控、Wi-Fi 网页控制、八路压力采集、JY61P 读取与 FreeRTOS 多任务框架都已代码化并模块化整理，具备低速台架测试条件。</p><p>边界也写清楚了：步态仍是开环，压力和 IMU 只做到采集、滤波、入队；0～3.3 V 映射 0～2000 g 是占位标定，正式攀爬前必须用装机后的零点与满量程重标；舵机中位、方向、最小/最大位置与 deviation 还需要一张统一标定表。</p></div></section>
+<section class="sec rv"><div class="sec__head"><h2>Docs / Code<i>文档与源码</i></h2><span>06 / 06</span></div><ul class="docs docs--wide"><li>集训阶段工程项目总结报告<span>机构、运动学、传感、通信与完成度边界</span></li><li>提交清单及说明<span>交接材料核对表</span></li><li>采购清单<span>物料与型号</span></li></ul><details class="file"><summary class="file__bar"><span class="file__name">FKIK_FreeRTOS.ino</span><span class="file__note">主程序：任务划分、步态与指令调度</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &quot;ClimberKinematics.h&quot;
 #include &quot;ESP32NOW_Receiver.h&quot;
 // #include &quot;ESP32ADC1Voltage.h&quot;
 // #include &quot;JY61P_Sensor.h&quot;
@@ -3248,5 +3301,6 @@ while True:
   setTimeout(function(){ document.querySelectorAll('.rv:not(.in)').forEach(function(el){ el.classList.add('in'); }); }, 1200);
 })();
 </script>
+
 </body>
 </html>

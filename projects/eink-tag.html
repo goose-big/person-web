@@ -353,6 +353,60 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
   .pager{grid-template-columns:1fr}
   .pager .next{text-align:left}
 }
+
+/* ---------------- 三维模型查看器 ---------------- */
+.phero{margin:0 0 4px}
+.viewer{position:relative;aspect-ratio:16/9;border:1px solid var(--line);border-radius:22px;
+  overflow:hidden;background:radial-gradient(120% 130% at 28% 18%,#ffffff 0%,#f1f4f8 52%,#e4eaf1 100%);
+  box-shadow:0 30px 70px -55px rgba(15,23,42,.5)}
+.viewer__stage{position:absolute;inset:0}
+.viewer__stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.viewer__stage canvas:active{cursor:grabbing}
+.viewer__poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  transition:opacity .32s ease;filter:saturate(.98)}
+.viewer.is-ready .viewer__poster{opacity:0}
+.viewer__load{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);
+  font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#94A0AE}
+.viewer.is-ready .viewer__load,.viewer.is-fail .viewer__load{display:none}
+.viewer__badge{position:absolute;top:18px;left:20px;z-index:3;font-family:var(--mono);font-size:11px;
+  letter-spacing:.16em;text-transform:uppercase;color:#2b2f36;background:rgba(255,255,255,.86);
+  border:1px solid var(--line);backdrop-filter:blur(8px);padding:7px 13px;border-radius:999px}
+.viewer__hint{position:absolute;bottom:18px;left:20px;z-index:3;font-family:var(--mono);font-size:12px;
+  letter-spacing:.05em;color:#6d7581;background:rgba(255,255,255,.8);padding:6px 12px;border-radius:999px}
+.viewer__reset{position:absolute;bottom:14px;right:16px;z-index:3;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:.08em;color:#3b414a;background:rgba(255,255,255,.9);border:1px solid var(--line);
+  padding:7px 13px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
+.viewer__reset:hover{background:#0b0d10;color:#fff;border-color:#0b0d10}
+.pcap{margin:14px 0 0;font-family:var(--mono);font-size:12.5px;letter-spacing:.05em;color:#8a9099}
+
+/* ---------------- 详情页图 ---------------- */
+.pshot{margin:40px 0}
+.pshot img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line);
+  background:#f2f4f7}
+.pshot figcaption{margin-top:13px;font-size:14.5px;line-height:1.6;color:#8a9099}
+.pshot--photo img{aspect-ratio:16/9;object-fit:cover}
+.pshot--crop img{max-height:560px;object-fit:cover;object-position:center}
+
+/* ---------------- 详情页小节 ---------------- */
+.sec__head h2 i{font-style:normal;margin-left:12px;font-family:var(--sans);font-size:13px;
+  letter-spacing:.08em;color:var(--mute)}
+.kv--wide{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px}
+.kv--wide div{grid-template-columns:132px minmax(0,1fr);gap:18px;padding:14px 0;
+  border-bottom:1px solid var(--line-2);align-items:baseline}
+.kv--wide dt{padding-top:2px}
+.kv--wide dd{font-size:17px}
+@media(max-width:1120px){.kv--wide{grid-template-columns:1fr;gap:0}}
+
+/* 模块与型号表 */
+.mods{width:100%;border-collapse:collapse;margin:0 0 34px}
+.mods th,.mods td{text-align:left;vertical-align:top;padding:14px 18px 14px 0;
+  border-bottom:1px solid var(--line-2);font-size:16.5px;line-height:1.7}
+.mods thead th{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:11px}
+.mods tbody th{width:34%;font-weight:600;color:var(--ink);padding-right:26px}
+.mods td{color:#3f434a}
+@media(max-width:860px){.mods tbody th{width:42%}.mods th,.mods td{font-size:15.5px;padding:12px 12px 12px 0}}
+
 </style>
 
 </head>
@@ -366,18 +420,16 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
     <p class="en">Tri-color e-paper tag · ESP32-C3 + MicroPython</p>
     <p class="hdr__lede">400×300 黑白红墨水屏，MicroPython 驱动 SSD1683，上电自显 + 闪屏自检，一条命令完成刷写。</p>
     <div class="tags"><span>墨水屏</span><span>MicroPython</span><span>SSD1683</span><span>SPI</span></div>
-    <div class="meta2">
-      <div><h3>Specs</h3><dl class="kv"><div><dt>屏幕</dt><dd>4.2&quot; 三色 400×300</dd></div><div><dt>控制器</dt><dd>SSD1683</dd></div><div><dt>主控</dt><dd>ESP32-C3</dd></div><div><dt>运行时</dt><dd>MicroPython v1.29+</dd></div><div><dt>接口</dt><dd>8 针 SPI</dd></div></dl></div>
-      <div><h3>Stack</h3><div class="stacklist"><span>ESP32-C3</span><span>MicroPython</span><span>SSD1683</span><span>SPI</span><span>mpremote</span></div></div>
-    </div>
   </div>
 </header>
+<div class="phero"><figure class="pshot pshot--crop" style="margin:0"><img src="../assets/img/eink-tag/01.webp" alt="刷写步骤图解" fetchpriority="high" decoding="async"><figcaption>刷写步骤图解</figcaption></figure></div>
 
 <main class="main">
-  <section class="sec rv"><div class="sec__head"><h2>Overview</h2><span>01 / 04</span></div><div class="prose"><p>硬件是 4.2 寸三色（黑白红）墨水屏 GDEY042298 / GDEY042Z98，400×300，SSD1683 控制器，8 针 SPI 驱动板；主控 ESP32-C3，跑 MicroPython。</p><p>驱动 epd42.py 用软件 SPI 实现，引脚参数写在类里，换接线只改一处。三色屏的难点是“两个平面”：一帧图要拆成黑平面与红平面，各 15000 字节，转换在 PC 端用 convert_tri_color.py 做，设备上只负责把 raw 帧推上屏。</p><p>上电流程是可验证的：先显示感谢画面，停 3 秒，黑白黑闪 3 次，再回到画面保持。闪屏不是装饰，是确认刷新的完整性；如果只有闪屏没有字，说明帧文件没传全。</p><p>刷写用 mpremote：flash.py 一条命令把 main.py、epd42.py 和 frames42 全部推上去，也给了逐条 cp 的手动方式。换屏或换 FPC 方向时，改 flip_y / mirror_x 就能纠正朝向。</p></div></section>
-<section class="sec rv"><div class="sec__head"><h2>Design</h2><span>02 / 04</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>三色拆平面</h4><p>黑 / 红各一个平面，raw 固定 15000 B，格式确定后设备端不用再做图像处理。</p></div></li><li><span class="idx">02</span><div><h4>一键刷写</h4><p>flash.py 封装 mpremote，一个人也能在几分钟内把新屏点亮。</p></div></li><li><span class="idx">03</span><div><h4>自检式开机</h4><p>闪屏 3 次是刷新完整性的可视判据。</p></div></li><li><span class="idx">04</span><div><h4>故障可对照</h4><p>无反应 / 只有闪屏 / 刷新过快 / 方向颠倒，各有对应检查项。</p></div></li></ul></section>
-<section class="sec rv"><div class="sec__head"><h2>Docs</h2><span>03 / 04</span></div><ul class="docs docs--wide"><li>README（接线、刷写、验证标准、故障排查）<span>随包说明文档</span></li></ul></section>
-<section class="sec rv"><div class="sec__head"><h2>Code</h2><span>04 / 04</span></div><details class="file"><summary class="file__bar"><span class="file__name">epd42.py</span><span class="file__note">SSD1683 三色屏驱动</span><button class="file__copy" type="button">复制</button></summary><pre><code># -*- coding: utf-8 -*-
+  <section class="sec rv"><div class="sec__head"><h2>Overview<i>概览</i></h2><span>01 / 05</span></div><div class="prose"><p>硬件是 4.2 寸三色（黑白红）墨水屏 GDEY042298 / GDEY042Z98，400×300，SSD1683 控制器，8 针 SPI 驱动板；主控 ESP32-C3，跑 MicroPython。</p><figure class="pshot"><img src="../assets/img/eink-tag/02.webp" alt="接线与原理说明" loading="lazy" decoding="async"><figcaption>接线与原理说明</figcaption></figure><p>驱动 epd42.py 用软件 SPI 实现，引脚参数写在类里，换接线只改一处。三色屏的难点是“两个平面”：一帧图要拆成黑平面与红平面，各 15000 字节，转换在 PC 端用 convert_tri_color.py 做，设备上只负责把 raw 帧推上屏。</p><p>上电流程是可验证的：先显示感谢画面，停 3 秒，黑白黑闪 3 次，再回到画面保持。闪屏不是装饰，是确认刷新的完整性；如果只有闪屏没有字，说明帧文件没传全。</p><p>刷写用 mpremote：flash.py 一条命令把 main.py、epd42.py 和 frames42 全部推上去，也给了逐条 cp 的手动方式。换屏或换 FPC 方向时，改 flip_y / mirror_x 就能纠正朝向。</p></div></section>
+<section class="sec rv"><div class="sec__head"><h2>Approach<i>技术路线</i></h2><span>02 / 05</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>三色拆平面</h4><p>黑 / 红各一个平面，raw 固定 15000 B，格式确定后设备端不用再做图像处理。</p></div></li><li><span class="idx">02</span><div><h4>一键刷写</h4><p>flash.py 封装 mpremote，一个人也能在几分钟内把新屏点亮。</p></div></li><li><span class="idx">03</span><div><h4>自检式开机</h4><p>闪屏 3 次是刷新完整性的可视判据。</p></div></li><li><span class="idx">04</span><div><h4>故障可对照</h4><p>无反应 / 只有闪屏 / 刷新过快 / 方向颠倒，各有对应检查项。</p></div></li></ul></section>
+<section class="sec rv"><div class="sec__head"><h2>Modules<i>模块与选型</i></h2><span>03 / 05</span></div><table class="mods"><thead><tr><th>型号 / 模块</th><th>在这台机器上的作用</th></tr></thead><tbody><tr><th>4.2 寸三色墨水屏（400×300）</th><td>黑/白/红三色，刷新一次成像，断电保持</td></tr><tr><th>SSD1683</th><td>屏驱动控制器，SPI 8 针接口，需要按三色分平面送数据</td></tr><tr><th>ESP32-C3</th><td>主控，负责图像转换、分平面刷新与刷写流程</td></tr><tr><th>MicroPython v1.29+</th><td>运行时，epd42.py 封装驱动，main.py 跑业务</td></tr><tr><th>mpremote / flash.py</th><td>一键刷写与串口验证</td></tr></tbody></table><dl class="kv kv--wide"><div><dt>屏幕</dt><dd>4.2&quot; 三色 400×300</dd></div><div><dt>控制器</dt><dd>SSD1683</dd></div><div><dt>主控</dt><dd>ESP32-C3</dd></div><div><dt>运行时</dt><dd>MicroPython v1.29+</dd></div><div><dt>接口</dt><dd>8 针 SPI</dd></div></dl><div class="stacklist"><span>ESP32-C3</span><span>MicroPython</span><span>SSD1683</span><span>SPI</span><span>mpremote</span></div></section>
+<section class="sec rv"><div class="sec__head"><h2>Result<i>实现效果</i></h2><span>04 / 05</span></div><div class="prose"><p>刷写流程被拆成可复现的步骤：装 Python 与 esptool → 接 USB 认串口 → 运行 flash.py → 复位后自动进入程序；README 里把文字方向、3 秒停留、闪屏、最终保持这些验收点都列了出来。</p><p>三色不是简单换图：convert_tri_color.py 先把任意图片拆成黑/红两个位平面，再按 SSD1683 的写入顺序送，否则会出现整屏泛红或残影。</p></div></section>
+<section class="sec rv"><div class="sec__head"><h2>Docs / Code<i>文档与源码</i></h2><span>05 / 05</span></div><ul class="docs docs--wide"><li>README（接线、刷写、验证标准、故障排查）<span>随包说明文档</span></li></ul><details class="file"><summary class="file__bar"><span class="file__name">epd42.py</span><span class="file__note">SSD1683 三色屏驱动</span><button class="file__copy" type="button">复制</button></summary><pre><code># -*- coding: utf-8 -*-
 &quot;&quot;&quot;4.2 寸三色墨水屏 MicroPython 驱动 (GDEY042298 / GDEY042Z98, 400x300, SSD1683)
 初始化序列参考 Waveshare epd4in2b_V2 新芯片流程 (与 GxEPD2_420c 一致)。
 接线: CS=7 RST=2 DC=1 SCK=4 SDA=6 BUSY=10 (ESP32-C3-MINI-1 PRO Mini)
@@ -744,5 +796,6 @@ if __name__ == &quot;__main__&quot;:
   setTimeout(function(){ document.querySelectorAll('.rv:not(.in)').forEach(function(el){ el.classList.add('in'); }); }, 1200);
 })();
 </script>
+
 </body>
 </html>

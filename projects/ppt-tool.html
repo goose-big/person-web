@@ -353,6 +353,60 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
   .pager{grid-template-columns:1fr}
   .pager .next{text-align:left}
 }
+
+/* ---------------- 三维模型查看器 ---------------- */
+.phero{margin:0 0 4px}
+.viewer{position:relative;aspect-ratio:16/9;border:1px solid var(--line);border-radius:22px;
+  overflow:hidden;background:radial-gradient(120% 130% at 28% 18%,#ffffff 0%,#f1f4f8 52%,#e4eaf1 100%);
+  box-shadow:0 30px 70px -55px rgba(15,23,42,.5)}
+.viewer__stage{position:absolute;inset:0}
+.viewer__stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.viewer__stage canvas:active{cursor:grabbing}
+.viewer__poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  transition:opacity .32s ease;filter:saturate(.98)}
+.viewer.is-ready .viewer__poster{opacity:0}
+.viewer__load{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);
+  font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#94A0AE}
+.viewer.is-ready .viewer__load,.viewer.is-fail .viewer__load{display:none}
+.viewer__badge{position:absolute;top:18px;left:20px;z-index:3;font-family:var(--mono);font-size:11px;
+  letter-spacing:.16em;text-transform:uppercase;color:#2b2f36;background:rgba(255,255,255,.86);
+  border:1px solid var(--line);backdrop-filter:blur(8px);padding:7px 13px;border-radius:999px}
+.viewer__hint{position:absolute;bottom:18px;left:20px;z-index:3;font-family:var(--mono);font-size:12px;
+  letter-spacing:.05em;color:#6d7581;background:rgba(255,255,255,.8);padding:6px 12px;border-radius:999px}
+.viewer__reset{position:absolute;bottom:14px;right:16px;z-index:3;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:.08em;color:#3b414a;background:rgba(255,255,255,.9);border:1px solid var(--line);
+  padding:7px 13px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
+.viewer__reset:hover{background:#0b0d10;color:#fff;border-color:#0b0d10}
+.pcap{margin:14px 0 0;font-family:var(--mono);font-size:12.5px;letter-spacing:.05em;color:#8a9099}
+
+/* ---------------- 详情页图 ---------------- */
+.pshot{margin:40px 0}
+.pshot img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line);
+  background:#f2f4f7}
+.pshot figcaption{margin-top:13px;font-size:14.5px;line-height:1.6;color:#8a9099}
+.pshot--photo img{aspect-ratio:16/9;object-fit:cover}
+.pshot--crop img{max-height:560px;object-fit:cover;object-position:center}
+
+/* ---------------- 详情页小节 ---------------- */
+.sec__head h2 i{font-style:normal;margin-left:12px;font-family:var(--sans);font-size:13px;
+  letter-spacing:.08em;color:var(--mute)}
+.kv--wide{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px}
+.kv--wide div{grid-template-columns:132px minmax(0,1fr);gap:18px;padding:14px 0;
+  border-bottom:1px solid var(--line-2);align-items:baseline}
+.kv--wide dt{padding-top:2px}
+.kv--wide dd{font-size:17px}
+@media(max-width:1120px){.kv--wide{grid-template-columns:1fr;gap:0}}
+
+/* 模块与型号表 */
+.mods{width:100%;border-collapse:collapse;margin:0 0 34px}
+.mods th,.mods td{text-align:left;vertical-align:top;padding:14px 18px 14px 0;
+  border-bottom:1px solid var(--line-2);font-size:16.5px;line-height:1.7}
+.mods thead th{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:11px}
+.mods tbody th{width:34%;font-weight:600;color:var(--ink);padding-right:26px}
+.mods td{color:#3f434a}
+@media(max-width:860px){.mods tbody th{width:42%}.mods th,.mods td{font-size:15.5px;padding:12px 12px 12px 0}}
+
 </style>
 
 </head>
@@ -366,18 +420,16 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
     <p class="en">Offline deck builder from outline</p>
     <p class="hdr__lede">写大纲就是写 PPT：# 页标题、- 要点、&gt; 备注、[imgN] 插图，右侧实时预览，选好配色一键导出 .pptx。</p>
     <div class="tags"><span>PptxGenJS</span><span>离线</span><span>大纲驱动</span><span>实时预览</span></div>
-    <div class="meta2">
-      <div><h3>Specs</h3><dl class="kv"><div><dt>输出</dt><dd>.pptx</dd></div><div><dt>配色</dt><dd>5 套</dd></div><div><dt>比例</dt><dd>16:9 / 4:3</dd></div><div><dt>引擎</dt><dd>PptxGenJS 3.12（本地）</dd></div><div><dt>依赖</dt><dd>浏览器即可，无需联网</dd></div></dl></div>
-      <div><h3>Stack</h3><div class="stacklist"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>PptxGenJS</span></div></div>
-    </div>
   </div>
 </header>
 
+
 <main class="main">
-  <section class="sec rv"><div class="sec__head"><h2>Overview</h2><span>01 / 04</span></div><div class="prose"><p>把做 PPT 的动作换成写大纲。纯文本规则很简单：一行 `# 页标题` 就是新的一页，`- 要点` 是一级要点，行首空两格再写 `-` 是二级要点，`&gt; 备注` 写进演讲者备注（放映时观众看不到），单独一行 `[img1]` 把图片库里的第 1 张图插到该页右侧。</p><p>右侧是实时预览，改一个字就能看到成品的样子；最后一页标题写“谢谢”“感谢”“Thank”会自动排成结尾页。</p><p>生成靠 PptxGenJS 3.12——它被打包在 vendor 目录里，所以整件事完全离线，不联网也能出文件。5 套配色（商务蓝 / 简约白 / 科技深色 / 党政红 / 清新绿）点一下即时换，画布可选 16:9 或 4:3。</p><p>保存地址这件事讲得很实在：浏览器不允许网页直接写任意路径，所以给了三条路——先选文件夹再生成（最接近自定义路径，选择会被记住）、不选则弹系统“另存为”、浏览器不支持时退回普通下载。</p><p>图片支持三种加入方式：截图后直接 Ctrl+V（最快）、一次选多张文件、从文件夹拖进来。图片编号 img1、img2…，跟着大纲一起存在本机，关掉再打开还在。</p></div></section>
-<section class="sec rv"><div class="sec__head"><h2>Design</h2><span>02 / 04</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>大纲即幻灯片</h4><p>写字的功夫就是排版的功夫，不需要拖控件。</p></div></li><li><span class="idx">02</span><div><h4>离线到底</h4><p>PptxGenJS 打包本地，没有 CDN、没有上传。</p></div></li><li><span class="idx">03</span><div><h4>自动缩排</h4><p>内容越多字号越小，文本框溢出时继续缩，避免手动调。</p></div></li><li><span class="idx">04</span><div><h4>图片三种入口</h4><p>粘贴、选文件、拖拽，选最快的那个。</p></div></li></ul></section>
-<section class="sec rv"><div class="sec__head"><h2>Docs</h2><span>03 / 04</span></div><ul class="docs docs--wide"><li>使用说明<span>三步生成、保存地址说明、图片、FAQ</span></li></ul></section>
-<section class="sec rv"><div class="sec__head"><h2>Code</h2><span>04 / 04</span></div><details class="file"><summary class="file__bar"><span class="file__name">index.html</span><span class="file__note">界面骨架</span><button class="file__copy" type="button">复制</button></summary><pre><code>&lt;!DOCTYPE html&gt;
+  <section class="sec rv"><div class="sec__head"><h2>Overview<i>概览</i></h2><span>01 / 05</span></div><div class="prose"><p>把做 PPT 的动作换成写大纲。纯文本规则很简单：一行 `# 页标题` 就是新的一页，`- 要点` 是一级要点，行首空两格再写 `-` 是二级要点，`&gt; 备注` 写进演讲者备注（放映时观众看不到），单独一行 `[img1]` 把图片库里的第 1 张图插到该页右侧。</p><p>右侧是实时预览，改一个字就能看到成品的样子；最后一页标题写“谢谢”“感谢”“Thank”会自动排成结尾页。</p><p>生成靠 PptxGenJS 3.12——它被打包在 vendor 目录里，所以整件事完全离线，不联网也能出文件。5 套配色（商务蓝 / 简约白 / 科技深色 / 党政红 / 清新绿）点一下即时换，画布可选 16:9 或 4:3。</p><p>保存地址这件事讲得很实在：浏览器不允许网页直接写任意路径，所以给了三条路——先选文件夹再生成（最接近自定义路径，选择会被记住）、不选则弹系统“另存为”、浏览器不支持时退回普通下载。</p><p>图片支持三种加入方式：截图后直接 Ctrl+V（最快）、一次选多张文件、从文件夹拖进来。图片编号 img1、img2…，跟着大纲一起存在本机，关掉再打开还在。</p></div></section>
+<section class="sec rv"><div class="sec__head"><h2>Approach<i>技术路线</i></h2><span>02 / 05</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>大纲即幻灯片</h4><p>写字的功夫就是排版的功夫，不需要拖控件。</p></div></li><li><span class="idx">02</span><div><h4>离线到底</h4><p>PptxGenJS 打包本地，没有 CDN、没有上传。</p></div></li><li><span class="idx">03</span><div><h4>自动缩排</h4><p>内容越多字号越小，文本框溢出时继续缩，避免手动调。</p></div></li><li><span class="idx">04</span><div><h4>图片三种入口</h4><p>粘贴、选文件、拖拽，选最快的那个。</p></div></li></ul></section>
+<section class="sec rv"><div class="sec__head"><h2>Modules<i>模块与选型</i></h2><span>03 / 05</span></div><table class="mods"><thead><tr><th>型号 / 模块</th><th>在这台机器上的作用</th></tr></thead><tbody><tr><th>PptxGenJS 3.12（本地引入）</th><td>在浏览器里直接生成 .pptx，不需要 Office</td></tr><tr><th>5 套配色 / 16:9 与 4:3</th><td>版式与配色参数化，换主题不用重排版</td></tr><tr><th>单文件 + 内置脚本</th><td>断网可用，生成的文件本地下载</td></tr></tbody></table><dl class="kv kv--wide"><div><dt>输出</dt><dd>.pptx</dd></div><div><dt>配色</dt><dd>5 套</dd></div><div><dt>比例</dt><dd>16:9 / 4:3</dd></div><div><dt>引擎</dt><dd>PptxGenJS 3.12（本地）</dd></div><div><dt>依赖</dt><dd>浏览器即可，无需联网</dd></div></dl><div class="stacklist"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>PptxGenJS</span></div></section>
+<section class="sec rv"><div class="sec__head"><h2>Result<i>实现效果</i></h2><span>04 / 05</span></div><div class="prose"><p>和网页生成工具是一对：一个出 HTML、一个出 pptx，共同点是零依赖、零联网；使用说明写在同目录的 txt 里，交给别人也能直接上手。</p></div></section>
+<section class="sec rv"><div class="sec__head"><h2>Docs / Code<i>文档与源码</i></h2><span>05 / 05</span></div><ul class="docs docs--wide"><li>使用说明<span>三步生成、保存地址说明、图片、FAQ</span></li></ul><details class="file"><summary class="file__bar"><span class="file__name">index.html</span><span class="file__note">界面骨架</span><button class="file__copy" type="button">复制</button></summary><pre><code>&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;zh-CN&quot;&gt;
 &lt;head&gt;
 &lt;meta charset=&quot;utf-8&quot;&gt;
@@ -2241,5 +2293,6 @@ A: 目前只输出 .pptx。在 PowerPoint / WPS 里打开后，可以再“另�
   setTimeout(function(){ document.querySelectorAll('.rv:not(.in)').forEach(function(el){ el.classList.add('in'); }); }, 1200);
 })();
 </script>
+
 </body>
 </html>

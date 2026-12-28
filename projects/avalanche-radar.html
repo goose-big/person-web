@@ -353,6 +353,60 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
   .pager{grid-template-columns:1fr}
   .pager .next{text-align:left}
 }
+
+/* ---------------- 三维模型查看器 ---------------- */
+.phero{margin:0 0 4px}
+.viewer{position:relative;aspect-ratio:16/9;border:1px solid var(--line);border-radius:22px;
+  overflow:hidden;background:radial-gradient(120% 130% at 28% 18%,#ffffff 0%,#f1f4f8 52%,#e4eaf1 100%);
+  box-shadow:0 30px 70px -55px rgba(15,23,42,.5)}
+.viewer__stage{position:absolute;inset:0}
+.viewer__stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.viewer__stage canvas:active{cursor:grabbing}
+.viewer__poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  transition:opacity .32s ease;filter:saturate(.98)}
+.viewer.is-ready .viewer__poster{opacity:0}
+.viewer__load{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);
+  font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#94A0AE}
+.viewer.is-ready .viewer__load,.viewer.is-fail .viewer__load{display:none}
+.viewer__badge{position:absolute;top:18px;left:20px;z-index:3;font-family:var(--mono);font-size:11px;
+  letter-spacing:.16em;text-transform:uppercase;color:#2b2f36;background:rgba(255,255,255,.86);
+  border:1px solid var(--line);backdrop-filter:blur(8px);padding:7px 13px;border-radius:999px}
+.viewer__hint{position:absolute;bottom:18px;left:20px;z-index:3;font-family:var(--mono);font-size:12px;
+  letter-spacing:.05em;color:#6d7581;background:rgba(255,255,255,.8);padding:6px 12px;border-radius:999px}
+.viewer__reset{position:absolute;bottom:14px;right:16px;z-index:3;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:.08em;color:#3b414a;background:rgba(255,255,255,.9);border:1px solid var(--line);
+  padding:7px 13px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
+.viewer__reset:hover{background:#0b0d10;color:#fff;border-color:#0b0d10}
+.pcap{margin:14px 0 0;font-family:var(--mono);font-size:12.5px;letter-spacing:.05em;color:#8a9099}
+
+/* ---------------- 详情页图 ---------------- */
+.pshot{margin:40px 0}
+.pshot img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line);
+  background:#f2f4f7}
+.pshot figcaption{margin-top:13px;font-size:14.5px;line-height:1.6;color:#8a9099}
+.pshot--photo img{aspect-ratio:16/9;object-fit:cover}
+.pshot--crop img{max-height:560px;object-fit:cover;object-position:center}
+
+/* ---------------- 详情页小节 ---------------- */
+.sec__head h2 i{font-style:normal;margin-left:12px;font-family:var(--sans);font-size:13px;
+  letter-spacing:.08em;color:var(--mute)}
+.kv--wide{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px}
+.kv--wide div{grid-template-columns:132px minmax(0,1fr);gap:18px;padding:14px 0;
+  border-bottom:1px solid var(--line-2);align-items:baseline}
+.kv--wide dt{padding-top:2px}
+.kv--wide dd{font-size:17px}
+@media(max-width:1120px){.kv--wide{grid-template-columns:1fr;gap:0}}
+
+/* 模块与型号表 */
+.mods{width:100%;border-collapse:collapse;margin:0 0 34px}
+.mods th,.mods td{text-align:left;vertical-align:top;padding:14px 18px 14px 0;
+  border-bottom:1px solid var(--line-2);font-size:16.5px;line-height:1.7}
+.mods thead th{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:11px}
+.mods tbody th{width:34%;font-weight:600;color:var(--ink);padding-right:26px}
+.mods td{color:#3f434a}
+@media(max-width:860px){.mods tbody th{width:42%}.mods th,.mods td{font-size:15.5px;padding:12px 12px 12px 0}}
+
 </style>
 
 </head>
@@ -366,18 +420,16 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
     <p class="en">Dual-radar snow model &amp; avalanche risk</p>
     <p class="hdr__lede">室内刨冰雪山验证：激光雷达扫雪面、毫米波穿雪到地，配准后逐点算厚度与坡度，再按五因子加权出风险。</p>
     <div class="tags"><span>LiDAR</span><span>毫米波</span><span>点云配准</span><span>风险评估</span></div>
-    <div class="meta2">
-      <div><h3>Specs</h3><dl class="kv"><div><dt>模型</dt><dd>刨冰雪山 · 雪厚 5 / 10 cm</dd></div><div><dt>点云</dt><dd>两路各 94 685 点，范围对齐</dd></div><div><dt>厚度</dt><dd>0.001 ~ 0.187 m</dd></div><div><dt>坡度</dt><dd>kNN(k=15) + SVD 局部法向</dd></div><div><dt>风险</dt><dd>五因子 Min-Max 加权</dd></div><div><dt>平台</dt><dd>ROS · Linux</dd></div></dl></div>
-      <div><h3>Stack</h3><div class="stacklist"><span>Python</span><span>MATLAB</span><span>ROS</span><span>点云处理</span><span>SVD / PCA</span></div></div>
-    </div>
   </div>
 </header>
+<div class="phero"><figure class="pshot pshot--crop" style="margin:0"><img src="../assets/img/avalanche-radar/01.webp" alt="scatter_comparison.png" fetchpriority="high" decoding="async"><figcaption>scatter_comparison.png</figcaption></figure></div>
 
 <main class="main">
-  <section class="sec rv"><div class="sec__head"><h2>Overview</h2><span>01 / 04</span></div><div class="prose"><p>这是“面向雪崩检测的多模态感知与语义上色空中平台”的地面验证环节。真实高山雪坡成本高、风险大，所以在室内用刨冰做简化雪山模型（左低右高，左测雪厚约 5 cm，右侧约 10 cm），先验证双雷达的配准、测厚与风险计算能不能跑通。</p><p>分工很清楚：激光雷达拿雪面高精度三维几何（含空间坐标、离地高度与危险标记），毫米波雷达的电磁波能穿透浅层积雪到达雪—地界面，提供地面基准。两路先时间同步、再空间标定。</p><p>预处理要解决两件事：聚类剔除桌面背景等无关点，毫米波做插值补全与高斯平滑。处理后两套数据的坐标范围完全对齐（X −0.243~0.270 m，Y −0.250~0.249 m），各 94685 个测点；毫米波稳定落在近地面层（Z −0.051~−0.019 m，均值 −0.032 m），激光雷达 Z 为 −0.050~0.151 m。</p><p>厚度就是两者在 Z 轴上的差：h_i = z_lidar,i − z_mmwave,i，实测范围 0.001~0.187 m。坡度角用 k 近邻的局部主成分：建 cKDTree，每个点取 k = 15 个最近邻，对邻域做 SVD，取最小奇异值对应的右奇异向量当法向，θ_i = arccos(|n_i,z|) × 180/π。</p><p>最后是五因子加权模型：危险标记、雪层厚度、激光雷达高度、雷达穿透深度、坡度角，五项 Min-Max 归一化到 [0,1] 后加权求和，把风险以可解释的形式映射回真实雪面。</p></div></section>
-<section class="sec rv"><div class="sec__head"><h2>Design</h2><span>02 / 04</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>两种物理量互补</h4><p>一个测界面、一个测表面，差值才是雪层厚度——这是双雷达真正的理由。</p></div></li><li><span class="idx">02</span><div><h4>先对齐再计算</h4><p>同步、标定、剔背景、补全平滑，四步做完才允许逐点相减。</p></div></li><li><span class="idx">03</span><div><h4>PCA 求坡</h4><p>kNN + SVD 得到局部法向，比直接对高度场求差分更抗噪。</p></div></li><li><span class="idx">04</span><div><h4>五因子可解释</h4><p>每一项都有物理含义与权重，能指给现场看风险来自哪里。</p></div></li></ul></section>
-<section class="sec rv"><div class="sec__head"><h2>Docs</h2><span>03 / 04</span></div><ul class="docs docs--wide"><li>雷达检测雪山模型实验报告<span>模型制备、采集、预处理与评估方法</span></li><li>多类型雪山模型实验报告（含实物图）<span>多模型对比</span></li><li>Multi-Model Avalanche Risk Assessment (EN)<span>英文稿</span></li><li>UAV 论文图版布局<span>配图与版式</span></li></ul></section>
-<section class="sec rv"><div class="sec__head"><h2>Code</h2><span>04 / 04</span></div><details class="file"><summary class="file__bar"><span class="file__name">complete.py</span><span class="file__note">补全与主流程</span><button class="file__copy" type="button">复制</button></summary><pre><code>&quot;&quot;&quot;
+  <section class="sec rv"><div class="sec__head"><h2>Overview<i>概览</i></h2><span>01 / 05</span></div><div class="prose"><p>这是“面向雪崩检测的多模态感知与语义上色空中平台”的地面验证环节。真实高山雪坡成本高、风险大，所以在室内用刨冰做简化雪山模型（左低右高，左测雪厚约 5 cm，右侧约 10 cm），先验证双雷达的配准、测厚与风险计算能不能跑通。</p><figure class="pshot"><img src="../assets/img/avalanche-radar/02.webp" alt="第一种雪山模型的对比结果" loading="lazy" decoding="async"><figcaption>第一种雪山模型的对比结果</figcaption></figure><p>分工很清楚：激光雷达拿雪面高精度三维几何（含空间坐标、离地高度与危险标记），毫米波雷达的电磁波能穿透浅层积雪到达雪—地界面，提供地面基准。两路先时间同步、再空间标定。</p><p>预处理要解决两件事：聚类剔除桌面背景等无关点，毫米波做插值补全与高斯平滑。处理后两套数据的坐标范围完全对齐（X −0.243~0.270 m，Y −0.250~0.249 m），各 94685 个测点；毫米波稳定落在近地面层（Z −0.051~−0.019 m，均值 −0.032 m），激光雷达 Z 为 −0.050~0.151 m。</p><p>厚度就是两者在 Z 轴上的差：h_i = z_lidar,i − z_mmwave,i，实测范围 0.001~0.187 m。坡度角用 k 近邻的局部主成分：建 cKDTree，每个点取 k = 15 个最近邻，对邻域做 SVD，取最小奇异值对应的右奇异向量当法向，θ_i = arccos(|n_i,z|) × 180/π。</p><p>最后是五因子加权模型：危险标记、雪层厚度、激光雷达高度、雷达穿透深度、坡度角，五项 Min-Max 归一化到 [0,1] 后加权求和，把风险以可解释的形式映射回真实雪面。</p></div></section>
+<section class="sec rv"><div class="sec__head"><h2>Approach<i>技术路线</i></h2><span>02 / 05</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>两种物理量互补</h4><p>一个测界面、一个测表面，差值才是雪层厚度——这是双雷达真正的理由。</p></div></li><li><span class="idx">02</span><div><h4>先对齐再计算</h4><p>同步、标定、剔背景、补全平滑，四步做完才允许逐点相减。</p></div></li><li><span class="idx">03</span><div><h4>PCA 求坡</h4><p>kNN + SVD 得到局部法向，比直接对高度场求差分更抗噪。</p></div></li><li><span class="idx">04</span><div><h4>五因子可解释</h4><p>每一项都有物理含义与权重，能指给现场看风险来自哪里。</p></div></li></ul><figure class="pshot"><img src="../assets/img/avalanche-radar/03.webp" alt="模型与采集场景" loading="lazy" decoding="async"><figcaption>模型与采集场景</figcaption></figure></section>
+<section class="sec rv"><div class="sec__head"><h2>Modules<i>模块与选型</i></h2><span>03 / 05</span></div><table class="mods"><thead><tr><th>型号 / 模块</th><th>在这台机器上的作用</th></tr></thead><tbody><tr><th>两路激光雷达</th><td>对同一雪山模型做双视角扫描，各 94 685 点</td></tr><tr><th>ROS / Linux</th><td>采集与点云流转，话题级的坐标对齐</td></tr><tr><th>点云配准</th><td>把两路点云统一到同一坐标系后再算厚度</td></tr><tr><th>kNN(k=15) + SVD 局部法向</th><td>估计局部坡度，避免全局平面拟合抹掉起伏</td></tr><tr><th>五因子 Min-Max 加权</th><td>坡度、厚度、曲率、粗糙度、坡向组合成风险图</td></tr><tr><th>刨冰雪山模型（雪厚 5 / 10 cm）</th><td>可控变量的实验对象，两种雪厚各做一组</td></tr></tbody></table><dl class="kv kv--wide"><div><dt>模型</dt><dd>刨冰雪山 · 雪厚 5 / 10 cm</dd></div><div><dt>点云</dt><dd>两路各 94 685 点，范围对齐</dd></div><div><dt>厚度</dt><dd>0.001 ~ 0.187 m</dd></div><div><dt>坡度</dt><dd>kNN(k=15) + SVD 局部法向</dd></div><div><dt>风险</dt><dd>五因子 Min-Max 加权</dd></div><div><dt>平台</dt><dd>ROS · Linux</dd></div></dl><div class="stacklist"><span>Python</span><span>MATLAB</span><span>ROS</span><span>点云处理</span><span>SVD / PCA</span></div></section>
+<section class="sec rv"><div class="sec__head"><h2>Result<i>实现效果</i></h2><span>04 / 05</span></div><div class="prose"><p>结果是可对照的：配准后的双雷达点云覆盖同一片坡面，厚度分布落在 0.001～0.187 m，说明这套方法能分辨厘米级积雪差异，而不是只画出大致轮廓。</p><p>风险图不是拍脑袋加权：五个因子先各自 Min-Max 归一化再按权重叠加，权重变了图会变，因此论文里把每张对比图的权重与雪厚条件都标了出来。</p></div></section>
+<section class="sec rv"><div class="sec__head"><h2>Docs / Code<i>文档与源码</i></h2><span>05 / 05</span></div><ul class="docs docs--wide"><li>雷达检测雪山模型实验报告<span>模型制备、采集、预处理与评估方法</span></li><li>多类型雪山模型实验报告（含实物图）<span>多模型对比</span></li><li>Multi-Model Avalanche Risk Assessment (EN)<span>英文稿</span></li><li>UAV 论文图版布局<span>配图与版式</span></li></ul><details class="file"><summary class="file__bar"><span class="file__name">complete.py</span><span class="file__note">补全与主流程</span><button class="file__copy" type="button">复制</button></summary><pre><code>&quot;&quot;&quot;
 complete_mmwave.py
 ==================
 读取 lidar_model2.csv 和 mmwave_model2.csv，
@@ -1524,5 +1576,6 @@ fprintf(&#x27;\nAll plots complete!\n&#x27;);</code></pre></details></section>
   setTimeout(function(){ document.querySelectorAll('.rv:not(.in)').forEach(function(el){ el.classList.add('in'); }); }, 1200);
 })();
 </script>
+
 </body>
 </html>

@@ -353,6 +353,60 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
   .pager{grid-template-columns:1fr}
   .pager .next{text-align:left}
 }
+
+/* ---------------- 三维模型查看器 ---------------- */
+.phero{margin:0 0 4px}
+.viewer{position:relative;aspect-ratio:16/9;border:1px solid var(--line);border-radius:22px;
+  overflow:hidden;background:radial-gradient(120% 130% at 28% 18%,#ffffff 0%,#f1f4f8 52%,#e4eaf1 100%);
+  box-shadow:0 30px 70px -55px rgba(15,23,42,.5)}
+.viewer__stage{position:absolute;inset:0}
+.viewer__stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.viewer__stage canvas:active{cursor:grabbing}
+.viewer__poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  transition:opacity .32s ease;filter:saturate(.98)}
+.viewer.is-ready .viewer__poster{opacity:0}
+.viewer__load{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);
+  font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#94A0AE}
+.viewer.is-ready .viewer__load,.viewer.is-fail .viewer__load{display:none}
+.viewer__badge{position:absolute;top:18px;left:20px;z-index:3;font-family:var(--mono);font-size:11px;
+  letter-spacing:.16em;text-transform:uppercase;color:#2b2f36;background:rgba(255,255,255,.86);
+  border:1px solid var(--line);backdrop-filter:blur(8px);padding:7px 13px;border-radius:999px}
+.viewer__hint{position:absolute;bottom:18px;left:20px;z-index:3;font-family:var(--mono);font-size:12px;
+  letter-spacing:.05em;color:#6d7581;background:rgba(255,255,255,.8);padding:6px 12px;border-radius:999px}
+.viewer__reset{position:absolute;bottom:14px;right:16px;z-index:3;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:.08em;color:#3b414a;background:rgba(255,255,255,.9);border:1px solid var(--line);
+  padding:7px 13px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
+.viewer__reset:hover{background:#0b0d10;color:#fff;border-color:#0b0d10}
+.pcap{margin:14px 0 0;font-family:var(--mono);font-size:12.5px;letter-spacing:.05em;color:#8a9099}
+
+/* ---------------- 详情页图 ---------------- */
+.pshot{margin:40px 0}
+.pshot img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line);
+  background:#f2f4f7}
+.pshot figcaption{margin-top:13px;font-size:14.5px;line-height:1.6;color:#8a9099}
+.pshot--photo img{aspect-ratio:16/9;object-fit:cover}
+.pshot--crop img{max-height:560px;object-fit:cover;object-position:center}
+
+/* ---------------- 详情页小节 ---------------- */
+.sec__head h2 i{font-style:normal;margin-left:12px;font-family:var(--sans);font-size:13px;
+  letter-spacing:.08em;color:var(--mute)}
+.kv--wide{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px}
+.kv--wide div{grid-template-columns:132px minmax(0,1fr);gap:18px;padding:14px 0;
+  border-bottom:1px solid var(--line-2);align-items:baseline}
+.kv--wide dt{padding-top:2px}
+.kv--wide dd{font-size:17px}
+@media(max-width:1120px){.kv--wide{grid-template-columns:1fr;gap:0}}
+
+/* 模块与型号表 */
+.mods{width:100%;border-collapse:collapse;margin:0 0 34px}
+.mods th,.mods td{text-align:left;vertical-align:top;padding:14px 18px 14px 0;
+  border-bottom:1px solid var(--line-2);font-size:16.5px;line-height:1.7}
+.mods thead th{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:11px}
+.mods tbody th{width:34%;font-weight:600;color:var(--ink);padding-right:26px}
+.mods td{color:#3f434a}
+@media(max-width:860px){.mods tbody th{width:42%}.mods th,.mods td{font-size:15.5px;padding:12px 12px 12px 0}}
+
 </style>
 <meta name="theme-color" content="#ffffff">
 
@@ -379,7 +433,7 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
     <div class="filters"><button data-cat="全部" aria-pressed="true">全部</button><button data-cat="机器人" aria-pressed="false">机器人</button><button data-cat="嵌入式硬件" aria-pressed="false">嵌入式硬件</button><button data-cat="数据与算法" aria-pressed="false">数据与算法</button><button data-cat="工具与软件" aria-pressed="false">工具与软件</button></div>
     <div class="feat" id="feat"><a class="fcard rv" data-cat="机器人" href="projects/jellyfish.html">
   <span class="fcard__media">
-    <img class="fcard__bg" src="assets/img/jellyfish/01.webp" alt="仿生海蜇机器人" fetchpriority="high" decoding="async">
+    <img class="fcard__bg" src="assets/img/jellyfish/05.webp" alt="仿生海蜇机器人" fetchpriority="high" decoding="async">
   </span>
   <span class="fcard__body">
     <span class="fcard__top"><i>01</i><em>Robotics</em></span>
@@ -389,7 +443,7 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
   </span>
 </a><a class="fcard rv" data-cat="机器人" href="projects/climbing-robot.html">
   <span class="fcard__media">
-    <img class="fcard__bg" src="assets/img/climbing-robot/01.webp" alt="四足攀爬机器人 + 三自由度机械臂" fetchpriority="high" decoding="async">
+    <img class="fcard__bg" src="assets/img/climbing-robot/04.webp" alt="四足攀爬机器人 + 三自由度机械臂" fetchpriority="high" decoding="async">
   </span>
   <span class="fcard__body">
     <span class="fcard__top"><i>03</i><em>Robotics</em></span>
@@ -409,7 +463,7 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
   </span>
 </a><a class="fcard rv" data-cat="数据与算法" href="projects/odor-e-nose.html">
   <span class="fcard__media">
-    <img class="fcard__bg" src="assets/img/odor-e-nose/01.webp" alt="气味指纹电子鼻" fetchpriority="high" decoding="async">
+    <img class="fcard__bg" src="assets/img/odor-e-nose/00.webp" alt="气味指纹电子鼻" fetchpriority="high" decoding="async">
   </span>
   <span class="fcard__body">
     <span class="fcard__top"><i>14</i><em>Algorithm</em></span>
@@ -420,7 +474,7 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 </a></div>
     <p class="subhd"><span>All work</span><i>20 个项目 · 按编号</i></p>
     <div class="wrows"><a class="wrow rv" data-cat="机器人" href="projects/jellyfish.html">
-  <span class="wrow__thumb"><img src="assets/img/jellyfish/01.webp" alt="仿生海蜇机器人" decoding="async"></span>
+  <span class="wrow__thumb"><img src="assets/img/jellyfish/05.webp" alt="仿生海蜇机器人" decoding="async"></span>
   <span class="wrow__meta"><i>01</i><em>2026</em></span>
   <span class="wrow__body">
     <b>仿生海蜇机器人<i>↗</i></b>
@@ -428,7 +482,7 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
     <span class="wrow__tags"><span>仿生机构</span><span>SolidWorks</span><span>ESP32-S3</span><span>SNN</span></span>
   </span>
 </a><a class="wrow rv" data-cat="机器人" href="projects/crab.html">
-  <span class="wrow__thumb"><img src="assets/img/crab/01.webp" alt="仿生螃蟹" decoding="async"></span>
+  <span class="wrow__thumb"><img src="assets/img/crab/02.webp" alt="仿生螃蟹" decoding="async"></span>
   <span class="wrow__meta"><i>02</i><em>2026</em></span>
   <span class="wrow__body">
     <b>仿生螃蟹<i>↗</i></b>
@@ -436,7 +490,7 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
     <span class="wrow__tags"><span>多舵机</span><span>UART 桥接</span><span>结构设计</span><span>供电</span></span>
   </span>
 </a><a class="wrow rv" data-cat="机器人" href="projects/climbing-robot.html">
-  <span class="wrow__thumb"><img src="assets/img/climbing-robot/01.webp" alt="四足攀爬机器人 + 三自由度机械臂" decoding="async"></span>
+  <span class="wrow__thumb"><img src="assets/img/climbing-robot/04.webp" alt="四足攀爬机器人 + 三自由度机械臂" decoding="async"></span>
   <span class="wrow__meta"><i>03</i><em>2026</em></span>
   <span class="wrow__body">
     <b>四足攀爬机器人 + 三自由度机械臂<i>↗</i></b>
@@ -524,7 +578,7 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
     <span class="wrow__tags"><span>BMS</span><span>SOH 估计</span><span>缩比平台</span><span>Fusion 360</span></span>
   </span>
 </a><a class="wrow rv" data-cat="数据与算法" href="projects/odor-e-nose.html">
-  <span class="wrow__thumb"><img src="assets/img/odor-e-nose/01.webp" alt="气味指纹电子鼻" decoding="async"></span>
+  <span class="wrow__thumb"><img src="assets/img/odor-e-nose/00.webp" alt="气味指纹电子鼻" decoding="async"></span>
   <span class="wrow__meta"><i>14</i><em>2026</em></span>
   <span class="wrow__body">
     <b>气味指纹电子鼻<i>↗</i></b>
@@ -684,5 +738,6 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
   setTimeout(function(){ document.querySelectorAll('.rv:not(.in)').forEach(function(el){ el.classList.add('in'); }); }, 1200);
 })();
 </script>
+
 </body>
 </html>

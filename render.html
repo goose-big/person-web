@@ -1,0 +1,42 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;height:100%;background:#f4f6f9}
+#s{position:fixed;inset:0}
+</style></head>
+<body><div id="s"></div>
+<script src="assets/js/three.min.js"></script>
+<script src="assets/js/GLTFLoader.js"></script>
+<script>
+var q = new URLSearchParams(location.search);
+var src = q.get('m') || 'assets/model/crab.glb';
+var holder = document.getElementById('s');
+var renderer = new THREE.WebGLRenderer({antialias:true, alpha:false, preserveDrawingBuffer:true});
+renderer.setPixelRatio(1);
+renderer.setSize(holder.clientWidth, holder.clientHeight, false);
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.setClearColor(0xf4f6f9, 1);
+holder.appendChild(renderer.domElement);
+var scene = new THREE.Scene();
+var camera = new THREE.PerspectiveCamera(30, holder.clientWidth/holder.clientHeight, 1, 5000);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xccd5e0, 0.22));
+var key = new THREE.DirectionalLight(0xffffff, 0.46); key.position.set(-1.2, 1.6, 1.2); scene.add(key);
+var fill = new THREE.DirectionalLight(0xdfe7f2, 0.14); fill.position.set(1.4, 0.6, 1.0); scene.add(fill);
+var rim = new THREE.DirectionalLight(0xbcd0ff, 0.08); rim.position.set(0.2, -1.0, -1.4); scene.add(rim);
+var PAL = [0x64768c, 0x5a6c81, 0x73869b, 0x51637a];
+new THREE.GLTFLoader().load(src, function(gltf){
+  var m = gltf.scene, i = 0;
+  m.traverse(function(o){ if(!o.isMesh) return;
+    o.material = new THREE.MeshLambertMaterial({color: PAL[i++ % PAL.length]}); o.geometry.computeVertexNormals(); });
+  var box = new THREE.Box3().setFromObject(m);
+  var center = box.getCenter(new THREE.Vector3());
+  m.position.sub(center);
+  scene.add(m);
+  var r = box.getBoundingSphere(new THREE.Sphere()).radius;
+  var vF = camera.fov*Math.PI/180, hF = 2*Math.atan(Math.tan(vF/2)*camera.aspect);
+  var d = Math.max(r/Math.sin(vF/2), r/Math.sin(hF/2)) * 1.12;
+  camera.position.copy(new THREE.Vector3(0.55,0.42,0.86).normalize().multiplyScalar(d));
+  camera.lookAt(0,0,0);
+  renderer.render(scene, camera);
+  document.title = 'ready';
+});
+</script></body></html>

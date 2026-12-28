@@ -353,6 +353,60 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
   .pager{grid-template-columns:1fr}
   .pager .next{text-align:left}
 }
+
+/* ---------------- 三维模型查看器 ---------------- */
+.phero{margin:0 0 4px}
+.viewer{position:relative;aspect-ratio:16/9;border:1px solid var(--line);border-radius:22px;
+  overflow:hidden;background:radial-gradient(120% 130% at 28% 18%,#ffffff 0%,#f1f4f8 52%,#e4eaf1 100%);
+  box-shadow:0 30px 70px -55px rgba(15,23,42,.5)}
+.viewer__stage{position:absolute;inset:0}
+.viewer__stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.viewer__stage canvas:active{cursor:grabbing}
+.viewer__poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  transition:opacity .32s ease;filter:saturate(.98)}
+.viewer.is-ready .viewer__poster{opacity:0}
+.viewer__load{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);
+  font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#94A0AE}
+.viewer.is-ready .viewer__load,.viewer.is-fail .viewer__load{display:none}
+.viewer__badge{position:absolute;top:18px;left:20px;z-index:3;font-family:var(--mono);font-size:11px;
+  letter-spacing:.16em;text-transform:uppercase;color:#2b2f36;background:rgba(255,255,255,.86);
+  border:1px solid var(--line);backdrop-filter:blur(8px);padding:7px 13px;border-radius:999px}
+.viewer__hint{position:absolute;bottom:18px;left:20px;z-index:3;font-family:var(--mono);font-size:12px;
+  letter-spacing:.05em;color:#6d7581;background:rgba(255,255,255,.8);padding:6px 12px;border-radius:999px}
+.viewer__reset{position:absolute;bottom:14px;right:16px;z-index:3;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:.08em;color:#3b414a;background:rgba(255,255,255,.9);border:1px solid var(--line);
+  padding:7px 13px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
+.viewer__reset:hover{background:#0b0d10;color:#fff;border-color:#0b0d10}
+.pcap{margin:14px 0 0;font-family:var(--mono);font-size:12.5px;letter-spacing:.05em;color:#8a9099}
+
+/* ---------------- 详情页图 ---------------- */
+.pshot{margin:40px 0}
+.pshot img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line);
+  background:#f2f4f7}
+.pshot figcaption{margin-top:13px;font-size:14.5px;line-height:1.6;color:#8a9099}
+.pshot--photo img{aspect-ratio:16/9;object-fit:cover}
+.pshot--crop img{max-height:560px;object-fit:cover;object-position:center}
+
+/* ---------------- 详情页小节 ---------------- */
+.sec__head h2 i{font-style:normal;margin-left:12px;font-family:var(--sans);font-size:13px;
+  letter-spacing:.08em;color:var(--mute)}
+.kv--wide{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px}
+.kv--wide div{grid-template-columns:132px minmax(0,1fr);gap:18px;padding:14px 0;
+  border-bottom:1px solid var(--line-2);align-items:baseline}
+.kv--wide dt{padding-top:2px}
+.kv--wide dd{font-size:17px}
+@media(max-width:1120px){.kv--wide{grid-template-columns:1fr;gap:0}}
+
+/* 模块与型号表 */
+.mods{width:100%;border-collapse:collapse;margin:0 0 34px}
+.mods th,.mods td{text-align:left;vertical-align:top;padding:14px 18px 14px 0;
+  border-bottom:1px solid var(--line-2);font-size:16.5px;line-height:1.7}
+.mods thead th{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:11px}
+.mods tbody th{width:34%;font-weight:600;color:var(--ink);padding-right:26px}
+.mods td{color:#3f434a}
+@media(max-width:860px){.mods tbody th{width:42%}.mods th,.mods td{font-size:15.5px;padding:12px 12px 12px 0}}
+
 </style>
 
 </head>
@@ -366,17 +420,16 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
     <p class="en">Offline page builder</p>
     <p class="hdr__lede">单文件、零依赖、不联网：按关键词和板块实例生成静态网页，板块可拖动复制，图片直接粘贴，配色圆角随手改。</p>
     <div class="tags"><span>单文件</span><span>纯前端</span><span>零依赖</span><span>模板</span></div>
-    <div class="meta2">
-      <div><h3>Specs</h3><dl class="kv"><div><dt>形态</dt><dd>单文件 HTML</dd></div><div><dt>依赖</dt><dd>0</dd></div><div><dt>网络</dt><dd>完全离线</dd></div><div><dt>输出</dt><dd>静态 HTML</dd></div><div><dt>模板</dt><dd>汇报 · 数据展示 · 博客</dd></div></dl></div>
-      <div><h3>Stack</h3><div class="stacklist"><span>HTML</span><span>CSS</span><span>JavaScript</span></div></div>
-    </div>
   </div>
 </header>
 
+
 <main class="main">
-  <section class="sec rv"><div class="sec__head"><h2>Overview</h2><span>01 / 03</span></div><div class="prose"><p>需求很硬：只有一个 HTML 文件，不联网、不装任何东西、不上传任何内容，双击就能生成网页。所有逻辑都在浏览器里跑。</p><p>交互模型是“板块实例”：一个页面由若干板块组成，板块可以拖动排序、复制，图片直接 Ctrl+V 粘贴进来就能用，不必先存文件再选路径。</p><p>可调的东西都摊在面板上：板块数量、颜色、位置、圆角或方角、内容与背景填充方式；内置汇报、数据展示、个人博客等模板，选一个改内容比从空白开始快得多。</p><p>导出是纯静态 HTML——生成的文件不带任何脚本依赖，扔到任意服务器或 GitHub Pages 都能开。保存地址可以选择，也可以交给浏览器下载。</p></div></section>
-<section class="sec rv"><div class="sec__head"><h2>Design</h2><span>02 / 03</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>单文件交付</h4><p>一个 .html 就是全部，拷到 U 盘、发微信都能用。</p></div></li><li><span class="idx">02</span><div><h4>粘贴即用图</h4><p>不用管理素材目录，图片在文档里。</p></div></li><li><span class="idx">03</span><div><h4>板块级编辑</h4><p>拖动、复制、删除都在板块粒度上，不碰代码。</p></div></li><li><span class="idx">04</span><div><h4>导出即静态</h4><p>产物没有依赖，直接可部署。</p></div></li></ul></section>
-<section class="sec rv"><div class="sec__head"><h2>Code</h2><span>03 / 03</span></div><div class="filedl"><span>网页生成工具.html · 完整工具（单文件） · 130 KB</span><a href="../assets/code/web-builder/网页生成工具.html" download>下载 ↗</a></div><details class="file"><summary class="file__bar"><span class="file__name">示例网页.html</span><span class="file__note">用工具生成的示例产物</span><button class="file__copy" type="button">复制</button></summary><pre><code>&lt;!doctype html&gt;
+  <section class="sec rv"><div class="sec__head"><h2>Overview<i>概览</i></h2><span>01 / 05</span></div><div class="prose"><p>需求很硬：只有一个 HTML 文件，不联网、不装任何东西、不上传任何内容，双击就能生成网页。所有逻辑都在浏览器里跑。</p><p>交互模型是“板块实例”：一个页面由若干板块组成，板块可以拖动排序、复制，图片直接 Ctrl+V 粘贴进来就能用，不必先存文件再选路径。</p><p>可调的东西都摊在面板上：板块数量、颜色、位置、圆角或方角、内容与背景填充方式；内置汇报、数据展示、个人博客等模板，选一个改内容比从空白开始快得多。</p><p>导出是纯静态 HTML——生成的文件不带任何脚本依赖，扔到任意服务器或 GitHub Pages 都能开。保存地址可以选择，也可以交给浏览器下载。</p></div></section>
+<section class="sec rv"><div class="sec__head"><h2>Approach<i>技术路线</i></h2><span>02 / 05</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>单文件交付</h4><p>一个 .html 就是全部，拷到 U 盘、发微信都能用。</p></div></li><li><span class="idx">02</span><div><h4>粘贴即用图</h4><p>不用管理素材目录，图片在文档里。</p></div></li><li><span class="idx">03</span><div><h4>板块级编辑</h4><p>拖动、复制、删除都在板块粒度上，不碰代码。</p></div></li><li><span class="idx">04</span><div><h4>导出即静态</h4><p>产物没有依赖，直接可部署。</p></div></li></ul></section>
+<section class="sec rv"><div class="sec__head"><h2>Modules<i>模块与选型</i></h2><span>03 / 05</span></div><table class="mods"><thead><tr><th>型号 / 模块</th><th>在这台机器上的作用</th></tr></thead><tbody><tr><th>单文件 HTML</th><td>整个工具就是一个 .html，双击即开，不需要安装任何运行时</td></tr><tr><th>区块拼装</th><td>导航、内容容器、交互反馈、辅助功能等板块可拖拽、可复制粘贴图片</td></tr><tr><th>样式参数</th><td>板块数量、颜色、位置、圆角/方角、内容与背景图填充都在面板里调</td></tr><tr><th>模板</th><td>汇报、数据展示、个人博客三套骨架，起手不用从空白页开始</td></tr></tbody></table><dl class="kv kv--wide"><div><dt>形态</dt><dd>单文件 HTML</dd></div><div><dt>依赖</dt><dd>0</dd></div><div><dt>网络</dt><dd>完全离线</dd></div><div><dt>输出</dt><dd>静态 HTML</dd></div><div><dt>模板</dt><dd>汇报 · 数据展示 · 博客</dd></div></dl><div class="stacklist"><span>HTML</span><span>CSS</span><span>JavaScript</span></div></section>
+<section class="sec rv"><div class="sec__head"><h2>Result<i>实现效果</i></h2><span>04 / 05</span></div><div class="prose"><p>输出的是纯静态 HTML：生成完直接拿去部署，不依赖这套工具本身；图片以 base64 或相对路径填充，把文件拷走也能打开。</p><p>完全离线是硬约束：全程不联网、不调 AI，所有计算都在浏览器里完成，适合机房或无网环境。</p></div></section>
+<section class="sec rv"><div class="sec__head"><h2>Source<i>源码</i></h2><span>05 / 05</span></div><div class="filedl"><span>网页生成工具.html · 完整工具（单文件） · 130 KB</span><a href="../assets/code/web-builder/网页生成工具.html" download>下载 ↗</a></div><details class="file"><summary class="file__bar"><span class="file__name">示例网页.html</span><span class="file__note">用工具生成的示例产物</span><button class="file__copy" type="button">复制</button></summary><pre><code>&lt;!doctype html&gt;
 &lt;html lang=&quot;zh-CN&quot;&gt;
 &lt;head&gt;
 &lt;meta charset=&quot;utf-8&quot;&gt;
@@ -545,5 +598,6 @@ footer .dis{margin-top:8px;color:#939bad}
   setTimeout(function(){ document.querySelectorAll('.rv:not(.in)').forEach(function(el){ el.classList.add('in'); }); }, 1200);
 })();
 </script>
+
 </body>
 </html>

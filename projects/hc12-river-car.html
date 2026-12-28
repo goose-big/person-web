@@ -353,6 +353,60 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
   .pager{grid-template-columns:1fr}
   .pager .next{text-align:left}
 }
+
+/* ---------------- 三维模型查看器 ---------------- */
+.phero{margin:0 0 4px}
+.viewer{position:relative;aspect-ratio:16/9;border:1px solid var(--line);border-radius:22px;
+  overflow:hidden;background:radial-gradient(120% 130% at 28% 18%,#ffffff 0%,#f1f4f8 52%,#e4eaf1 100%);
+  box-shadow:0 30px 70px -55px rgba(15,23,42,.5)}
+.viewer__stage{position:absolute;inset:0}
+.viewer__stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.viewer__stage canvas:active{cursor:grabbing}
+.viewer__poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  transition:opacity .32s ease;filter:saturate(.98)}
+.viewer.is-ready .viewer__poster{opacity:0}
+.viewer__load{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);
+  font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#94A0AE}
+.viewer.is-ready .viewer__load,.viewer.is-fail .viewer__load{display:none}
+.viewer__badge{position:absolute;top:18px;left:20px;z-index:3;font-family:var(--mono);font-size:11px;
+  letter-spacing:.16em;text-transform:uppercase;color:#2b2f36;background:rgba(255,255,255,.86);
+  border:1px solid var(--line);backdrop-filter:blur(8px);padding:7px 13px;border-radius:999px}
+.viewer__hint{position:absolute;bottom:18px;left:20px;z-index:3;font-family:var(--mono);font-size:12px;
+  letter-spacing:.05em;color:#6d7581;background:rgba(255,255,255,.8);padding:6px 12px;border-radius:999px}
+.viewer__reset{position:absolute;bottom:14px;right:16px;z-index:3;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:.08em;color:#3b414a;background:rgba(255,255,255,.9);border:1px solid var(--line);
+  padding:7px 13px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
+.viewer__reset:hover{background:#0b0d10;color:#fff;border-color:#0b0d10}
+.pcap{margin:14px 0 0;font-family:var(--mono);font-size:12.5px;letter-spacing:.05em;color:#8a9099}
+
+/* ---------------- 详情页图 ---------------- */
+.pshot{margin:40px 0}
+.pshot img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line);
+  background:#f2f4f7}
+.pshot figcaption{margin-top:13px;font-size:14.5px;line-height:1.6;color:#8a9099}
+.pshot--photo img{aspect-ratio:16/9;object-fit:cover}
+.pshot--crop img{max-height:560px;object-fit:cover;object-position:center}
+
+/* ---------------- 详情页小节 ---------------- */
+.sec__head h2 i{font-style:normal;margin-left:12px;font-family:var(--sans);font-size:13px;
+  letter-spacing:.08em;color:var(--mute)}
+.kv--wide{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px}
+.kv--wide div{grid-template-columns:132px minmax(0,1fr);gap:18px;padding:14px 0;
+  border-bottom:1px solid var(--line-2);align-items:baseline}
+.kv--wide dt{padding-top:2px}
+.kv--wide dd{font-size:17px}
+@media(max-width:1120px){.kv--wide{grid-template-columns:1fr;gap:0}}
+
+/* 模块与型号表 */
+.mods{width:100%;border-collapse:collapse;margin:0 0 34px}
+.mods th,.mods td{text-align:left;vertical-align:top;padding:14px 18px 14px 0;
+  border-bottom:1px solid var(--line-2);font-size:16.5px;line-height:1.7}
+.mods thead th{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:11px}
+.mods tbody th{width:34%;font-weight:600;color:var(--ink);padding-right:26px}
+.mods td{color:#3f434a}
+@media(max-width:860px){.mods tbody th{width:42%}.mods th,.mods td{font-size:15.5px;padding:12px 12px 12px 0}}
+
 </style>
 
 </head>
@@ -366,18 +420,16 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
     <p class="en">Remote car over HC-12 / telemetry link</p>
     <p class="hdr__lede">两片 ESP32 + HC-12 做出一条可靠的低速无线链路：指令带序号与校验、收不到就重发，回程带水质遥测。</p>
     <div class="tags"><span>HC-12</span><span>串口协议</span><span>ACK 重传</span><span>L298N</span></div>
-    <div class="meta2">
-      <div><h3>Specs</h3><dl class="kv"><div><dt>无线</dt><dd>HC-12 · 9600 8N1</dd></div><div><dt>指令帧</dt><dd>0xD6 + 序号 + id + 参数 + CRC8</dd></div><div><dt>回程</dt><dd>0xB7 遥测 / ACK</dd></div><div><dt>执行</dt><dd>3 舵机 + L298N 电机</dd></div><div><dt>遥测项</dt><dd>pH · TDS · 溶解氧 · 温度 · 微塑料</dd></div></dl></div>
-      <div><h3>Stack</h3><div class="stacklist"><span>ESP32</span><span>HC-12</span><span>CRC-8</span><span>L298N</span><span>舵机</span></div></div>
-    </div>
   </div>
 </header>
 
+
 <main class="main">
-  <section class="sec rv"><div class="sec__head"><h2>Overview</h2><span>01 / 04</span></div><div class="prose"><p>链路两端各一片 ESP32，中间是 HC-12 透传模块（9600 波特）。透传本身不管可靠性，所以协议自己写：指令帧 0xD6 开头，含递增序号、指令 id、参数与校验字节；接收端解析后回 0xB7 + 0xFE 的 ACK，把原始序号回带。</p><p>发送端维护 pending 指令，超过重试时间就重发，最多 10 次；同样的指令在 3 秒内重复到达只执行一次，避免重发导致动作叠加。链路空闲 5.2 秒会打印“未收到有效传感器帧”。</p><p>回程是遥测帧：pH、溶解氧、温度（各一位小数）、TDS（10 位）、微塑料标志位与温度有效性标志。发送端按字节移位拼出 TDS，再把数值打到串口。</p><p>小车端三个舵机（左、右、第三轴）加 L298N 驱动电机，指令表从 FWD / LEFT / RIGHT / STOP 到 MFWD / MREV 以及 MSPD+速度值；遥测帧会连发多份提高到达率。</p><p>目录名叫“手势小车”，实际固件是一台面向河道水质监测的遥控平台：把探头数据带回来，比把车开出去更难。</p></div></section>
-<section class="sec rv"><div class="sec__head"><h2>Design</h2><span>02 / 04</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>校验而不是相信</h4><p>每个字节都过一遍 CRC-8（多项式 0x07），错一帧就丢，不猜。</p></div></li><li><span class="idx">02</span><div><h4>重发但不重复执行</h4><p>序号 + 3 秒窗口去重，指令既不会丢，也不会叠加。</p></div></li><li><span class="idx">03</span><div><h4>遥测有冗余</h4><p>回程一帧连发多份，间隔加随机抖动，躲开周期性碰撞。</p></div></li><li><span class="idx">04</span><div><h4>失效可观测</h4><p>传感器未就绪、超时未收帧都会在串口说清楚，而不是静默。</p></div></li></ul></section>
-<section class="sec rv"><div class="sec__head"><h2>Docs</h2><span>03 / 04</span></div><ul class="docs docs--wide"><li>无线链路与协议要点<span>见代码注释：帧格式、去重窗口、重试上限</span></li></ul></section>
-<section class="sec rv"><div class="sec__head"><h2>Code</h2><span>04 / 04</span></div><details class="file" open><summary class="file__bar"><span class="file__name">send_hc12_river.ino</span><span class="file__note">发送端：指令排队、重发、遥测解析</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &lt;Arduino.h&gt;
+  <section class="sec rv"><div class="sec__head"><h2>Overview<i>概览</i></h2><span>01 / 05</span></div><div class="prose"><p>链路两端各一片 ESP32，中间是 HC-12 透传模块（9600 波特）。透传本身不管可靠性，所以协议自己写：指令帧 0xD6 开头，含递增序号、指令 id、参数与校验字节；接收端解析后回 0xB7 + 0xFE 的 ACK，把原始序号回带。</p><p>发送端维护 pending 指令，超过重试时间就重发，最多 10 次；同样的指令在 3 秒内重复到达只执行一次，避免重发导致动作叠加。链路空闲 5.2 秒会打印“未收到有效传感器帧”。</p><p>回程是遥测帧：pH、溶解氧、温度（各一位小数）、TDS（10 位）、微塑料标志位与温度有效性标志。发送端按字节移位拼出 TDS，再把数值打到串口。</p><p>小车端三个舵机（左、右、第三轴）加 L298N 驱动电机，指令表从 FWD / LEFT / RIGHT / STOP 到 MFWD / MREV 以及 MSPD+速度值；遥测帧会连发多份提高到达率。</p><p>目录名叫“手势小车”，实际固件是一台面向河道水质监测的遥控平台：把探头数据带回来，比把车开出去更难。</p></div></section>
+<section class="sec rv"><div class="sec__head"><h2>Approach<i>技术路线</i></h2><span>02 / 05</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>校验而不是相信</h4><p>每个字节都过一遍 CRC-8（多项式 0x07），错一帧就丢，不猜。</p></div></li><li><span class="idx">02</span><div><h4>重发但不重复执行</h4><p>序号 + 3 秒窗口去重，指令既不会丢，也不会叠加。</p></div></li><li><span class="idx">03</span><div><h4>遥测有冗余</h4><p>回程一帧连发多份，间隔加随机抖动，躲开周期性碰撞。</p></div></li><li><span class="idx">04</span><div><h4>失效可观测</h4><p>传感器未就绪、超时未收帧都会在串口说清楚，而不是静默。</p></div></li></ul></section>
+<section class="sec rv"><div class="sec__head"><h2>Modules<i>模块与选型</i></h2><span>03 / 05</span></div><table class="mods"><thead><tr><th>型号 / 模块</th><th>在这台机器上的作用</th></tr></thead><tbody><tr><th>HC-12（433 MHz）</th><td>9600 8-N-1 透传，遥控与遥测共用一条链路，靠帧类型区分方向</td></tr><tr><th>指令帧 0xD6 / 遥测帧 0xB7</th><td>帧头 + 序号 + id + 参数 + CRC-8，序号用于丢弃重包，CRC 用于丢错帧</td></tr><tr><th>L298N</th><td>双路电机驱动，负责行进与转向</td></tr><tr><th>3 × 舵机</th><td>采样机构的姿态调整（下探、摆动、回收）</td></tr><tr><th>pH / TDS / 溶解氧 / 温度 / 微塑料</th><td>河道断面的水质与微塑料取样指标，回程遥测按通道打包</td></tr></tbody></table><dl class="kv kv--wide"><div><dt>无线</dt><dd>HC-12 · 9600 8N1</dd></div><div><dt>指令帧</dt><dd>0xD6 + 序号 + id + 参数 + CRC8</dd></div><div><dt>回程</dt><dd>0xB7 遥测 / ACK</dd></div><div><dt>执行</dt><dd>3 舵机 + L298N 电机</dd></div><div><dt>遥测项</dt><dd>pH · TDS · 溶解氧 · 温度 · 微塑料</dd></div></dl><div class="stacklist"><span>ESP32</span><span>HC-12</span><span>CRC-8</span><span>L298N</span><span>舵机</span></div></section>
+<section class="sec rv"><div class="sec__head"><h2>Result<i>实现效果</i></h2><span>04 / 05</span></div><div class="prose"><p>链路层先解决“发得出去、收得回来”：发送端按 0xD6 组帧，接收端按 id 分发到电机与舵机，遥测用 0xB7 回传并按序号对齐，CRC-8 不过直接丢帧重发，避免把错数据当水质读数。</p><p>把无线协议写进固件而不是靠现成遥控器，好处是同一套代码既能在岸边手控，也能接脚本做定点采样；后续换成河道监测的自动航线时，指令格式不用改。</p></div></section>
+<section class="sec rv"><div class="sec__head"><h2>Docs / Code<i>文档与源码</i></h2><span>05 / 05</span></div><ul class="docs docs--wide"><li>无线链路与协议要点<span>见代码注释：帧格式、去重窗口、重试上限</span></li></ul><details class="file" open><summary class="file__bar"><span class="file__name">send_hc12_river.ino</span><span class="file__note">发送端：指令排队、重发、遥测解析</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &lt;Arduino.h&gt;
 #define HC12_RX 17
 #define HC12_TX 18
 
@@ -1076,5 +1128,6 @@ void loop(){
   setTimeout(function(){ document.querySelectorAll('.rv:not(.in)').forEach(function(el){ el.classList.add('in'); }); }, 1200);
 })();
 </script>
+
 </body>
 </html>

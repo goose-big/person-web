@@ -353,6 +353,60 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
   .pager{grid-template-columns:1fr}
   .pager .next{text-align:left}
 }
+
+/* ---------------- 三维模型查看器 ---------------- */
+.phero{margin:0 0 4px}
+.viewer{position:relative;aspect-ratio:16/9;border:1px solid var(--line);border-radius:22px;
+  overflow:hidden;background:radial-gradient(120% 130% at 28% 18%,#ffffff 0%,#f1f4f8 52%,#e4eaf1 100%);
+  box-shadow:0 30px 70px -55px rgba(15,23,42,.5)}
+.viewer__stage{position:absolute;inset:0}
+.viewer__stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.viewer__stage canvas:active{cursor:grabbing}
+.viewer__poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  transition:opacity .32s ease;filter:saturate(.98)}
+.viewer.is-ready .viewer__poster{opacity:0}
+.viewer__load{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);
+  font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#94A0AE}
+.viewer.is-ready .viewer__load,.viewer.is-fail .viewer__load{display:none}
+.viewer__badge{position:absolute;top:18px;left:20px;z-index:3;font-family:var(--mono);font-size:11px;
+  letter-spacing:.16em;text-transform:uppercase;color:#2b2f36;background:rgba(255,255,255,.86);
+  border:1px solid var(--line);backdrop-filter:blur(8px);padding:7px 13px;border-radius:999px}
+.viewer__hint{position:absolute;bottom:18px;left:20px;z-index:3;font-family:var(--mono);font-size:12px;
+  letter-spacing:.05em;color:#6d7581;background:rgba(255,255,255,.8);padding:6px 12px;border-radius:999px}
+.viewer__reset{position:absolute;bottom:14px;right:16px;z-index:3;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:.08em;color:#3b414a;background:rgba(255,255,255,.9);border:1px solid var(--line);
+  padding:7px 13px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
+.viewer__reset:hover{background:#0b0d10;color:#fff;border-color:#0b0d10}
+.pcap{margin:14px 0 0;font-family:var(--mono);font-size:12.5px;letter-spacing:.05em;color:#8a9099}
+
+/* ---------------- 详情页图 ---------------- */
+.pshot{margin:40px 0}
+.pshot img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line);
+  background:#f2f4f7}
+.pshot figcaption{margin-top:13px;font-size:14.5px;line-height:1.6;color:#8a9099}
+.pshot--photo img{aspect-ratio:16/9;object-fit:cover}
+.pshot--crop img{max-height:560px;object-fit:cover;object-position:center}
+
+/* ---------------- 详情页小节 ---------------- */
+.sec__head h2 i{font-style:normal;margin-left:12px;font-family:var(--sans);font-size:13px;
+  letter-spacing:.08em;color:var(--mute)}
+.kv--wide{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px}
+.kv--wide div{grid-template-columns:132px minmax(0,1fr);gap:18px;padding:14px 0;
+  border-bottom:1px solid var(--line-2);align-items:baseline}
+.kv--wide dt{padding-top:2px}
+.kv--wide dd{font-size:17px}
+@media(max-width:1120px){.kv--wide{grid-template-columns:1fr;gap:0}}
+
+/* 模块与型号表 */
+.mods{width:100%;border-collapse:collapse;margin:0 0 34px}
+.mods th,.mods td{text-align:left;vertical-align:top;padding:14px 18px 14px 0;
+  border-bottom:1px solid var(--line-2);font-size:16.5px;line-height:1.7}
+.mods thead th{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:11px}
+.mods tbody th{width:34%;font-weight:600;color:var(--ink);padding-right:26px}
+.mods td{color:#3f434a}
+@media(max-width:860px){.mods tbody th{width:42%}.mods th,.mods td{font-size:15.5px;padding:12px 12px 12px 0}}
+
 </style>
 
 </head>
@@ -366,18 +420,16 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
     <p class="en">Omnidirectional ball robot array</p>
     <p class="hdr__lede">球内平衡车 + 电位器测角 + 远程开关；控制板当中转站，把角度数据分发给一排小球。</p>
     <div class="tags"><span>球形机器人</span><span>电位器</span><span>ADC</span><span>低功耗</span></div>
-    <div class="meta2">
-      <div><h3>Specs</h3><dl class="kv"><div><dt>形态</dt><dd>球内平衡车 + 多球串联</dd></div><div><dt>测角</dt><dd>电位器 + ADC</dd></div><div><dt>拓扑</dt><dd>控制板中转，角度数据分发</dd></div><div><dt>待机</dt><dd>远程开关 5–10 mA</dd></div></dl></div>
-      <div><h3>Stack</h3><div class="stacklist"><span>Arduino</span><span>平衡车</span><span>ADC</span><span>电位器</span><span>3D 打印</span></div></div>
-    </div>
   </div>
 </header>
 
+
 <main class="main">
-  <section class="sec rv"><div class="sec__head"><h2>Overview</h2><span>01 / 04</span></div><div class="prose"><p>结构是“球中球”：外壳球体里放一台平衡车，靠内部机构的重心变化让球滚动；一条连接结构把多个球串起来，形成可弯折的“蛇”。</p><p>调试初期内部一直甩动停不下来，排查后是原始 PWM 值给得太大，超过机构的可控范围；把 PWM 降下来，小球就能稳定运动。这是整个项目里最有价值的一次定位。</p><p>控制上加了电位器并打通 ADC 读取，用实测角度替代开环估角；控制板作为中转站，把收到的角度数据分发给各台小车，让每个球按不同角度调整姿态。</p><p>续航上选型并加装了远程开关，静态工作电流 5–10 mA，不开壳也能断电，解决了装置装好之后没法关机的尴尬。</p><p>后续要做的是：重做一颗机械结构有问题的小球、改电位器底座的打印件、把远程开关全部装完，再做整机测试与爬坡实验。</p></div></section>
-<section class="sec rv"><div class="sec__head"><h2>Design</h2><span>02 / 04</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>先修控制再谈功能</h4><p>PWM 上限直接决定机构能不能稳住，降幅比加算法更有效。</p></div></li><li><span class="idx">02</span><div><h4>角度闭环的起点</h4><p>电位器 + ADC 让每个球知道自己的真实姿态，才有了“按不同角度调整”的前提。</p></div></li><li><span class="idx">03</span><div><h4>静态功耗</h4><p>远程开关把待机电流压到 5–10 mA，是能长期放着的前提。</p></div></li></ul></section>
-<section class="sec rv"><div class="sec__head"><h2>Docs</h2><span>03 / 04</span></div><ul class="docs docs--wide"><li>Samuel 项目推进进度<span>本次修改点、测试与后续工作</span></li><li>全向球蛇形机器人优化及维修进度<span>结构与维修记录</span></li></ul></section>
-<section class="sec rv"><div class="sec__head"><h2>Code</h2><span>04 / 04</span></div><details class="file" open><summary class="file__bar"><span class="file__name">3daicong.ino</span><span class="file__note">小球运行主程序</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &lt;esp_now.h&gt;
+  <section class="sec rv"><div class="sec__head"><h2>Overview<i>概览</i></h2><span>01 / 05</span></div><div class="prose"><p>结构是“球中球”：外壳球体里放一台平衡车，靠内部机构的重心变化让球滚动；一条连接结构把多个球串起来，形成可弯折的“蛇”。</p><p>调试初期内部一直甩动停不下来，排查后是原始 PWM 值给得太大，超过机构的可控范围；把 PWM 降下来，小球就能稳定运动。这是整个项目里最有价值的一次定位。</p><p>控制上加了电位器并打通 ADC 读取，用实测角度替代开环估角；控制板作为中转站，把收到的角度数据分发给各台小车，让每个球按不同角度调整姿态。</p><p>续航上选型并加装了远程开关，静态工作电流 5–10 mA，不开壳也能断电，解决了装置装好之后没法关机的尴尬。</p><p>后续要做的是：重做一颗机械结构有问题的小球、改电位器底座的打印件、把远程开关全部装完，再做整机测试与爬坡实验。</p></div></section>
+<section class="sec rv"><div class="sec__head"><h2>Approach<i>技术路线</i></h2><span>02 / 05</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>先修控制再谈功能</h4><p>PWM 上限直接决定机构能不能稳住，降幅比加算法更有效。</p></div></li><li><span class="idx">02</span><div><h4>角度闭环的起点</h4><p>电位器 + ADC 让每个球知道自己的真实姿态，才有了“按不同角度调整”的前提。</p></div></li><li><span class="idx">03</span><div><h4>静态功耗</h4><p>远程开关把待机电流压到 5–10 mA，是能长期放着的前提。</p></div></li></ul></section>
+<section class="sec rv"><div class="sec__head"><h2>Modules<i>模块与选型</i></h2><span>03 / 05</span></div><table class="mods"><thead><tr><th>型号 / 模块</th><th>在这台机器上的作用</th></tr></thead><tbody><tr><th>平衡车主控（球内）</th><td>球内小车负责姿态与前进，球壳滚动即整体位移</td></tr><tr><th>电位器 + ADC</th><td>把球与球之间的相对转角变成电压，替代编码器做低成本测角</td></tr><tr><th>控制板（中转）</th><td>汇总各路角度数据再分发，避免每个球各自组网</td></tr><tr><th>MOS 远程开关</th><td>待机 5–10 mA，可远程上下电，适合多球串联后统一管理</td></tr><tr><th>3D 打印球壳与腿件</th><td>腿撑、钢珠固定、连接件、电位器底座一套打印件</td></tr></tbody></table><dl class="kv kv--wide"><div><dt>形态</dt><dd>球内平衡车 + 多球串联</dd></div><div><dt>测角</dt><dd>电位器 + ADC</dd></div><div><dt>拓扑</dt><dd>控制板中转，角度数据分发</dd></div><div><dt>待机</dt><dd>远程开关 5–10 mA</dd></div></dl><div class="stacklist"><span>Arduino</span><span>平衡车</span><span>ADC</span><span>电位器</span><span>3D 打印</span></div></section>
+<section class="sec rv"><div class="sec__head"><h2>Result<i>实现效果</i></h2><span>04 / 05</span></div><div class="prose"><p>单球验证的是“球内平衡车带动球壳滚动”的可行性，以及用电位器读相对转角的精度是否够用；多球串联时，角度数据不再各球独立处理，而是集中到控制板统一分发，链路更短、时序更可控。</p><p>维修性也是这一版的重点：腿件、钢珠固定、电位器底座都拆成独立打印件，坏了单换一件，不用重做整个球。</p></div></section>
+<section class="sec rv"><div class="sec__head"><h2>Docs / Code<i>文档与源码</i></h2><span>05 / 05</span></div><ul class="docs docs--wide"><li>Samuel 项目推进进度<span>本次修改点、测试与后续工作</span></li><li>全向球蛇形机器人优化及维修进度<span>结构与维修记录</span></li></ul><details class="file" open><summary class="file__bar"><span class="file__name">3daicong.ino</span><span class="file__note">小球运行主程序</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &lt;esp_now.h&gt;
 #include &lt;WiFi.h&gt;
 
 #define STBY  22
@@ -854,5 +906,6 @@ void loop() {
   setTimeout(function(){ document.querySelectorAll('.rv:not(.in)').forEach(function(el){ el.classList.add('in'); }); }, 1200);
 })();
 </script>
+
 </body>
 </html>
