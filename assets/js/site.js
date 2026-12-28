@@ -26,7 +26,7 @@
   });
 
   /* ---------- 目录高亮 ---------- */
-  var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.nav a')).filter(function(a){
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.bar__nav a')).filter(function(a){
     return (a.getAttribute('href') || '').charAt(0) === '#';
   });
   if(tocLinks.length && 'IntersectionObserver' in window){

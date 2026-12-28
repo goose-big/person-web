@@ -27,8 +27,8 @@
   --sans:"Inter","SF Pro Display","SF Pro Text","Helvetica Neue","Segoe UI",
     "PingFang SC","MiSans","HarmonyOS Sans SC","vivo Sans","Source Han Sans SC",
     "Noto Sans SC","Microsoft YaHei",sans-serif;
-  --max:1720px;
-  --pad:clamp(22px,3.6vw,72px);
+  --max:1240px;
+  --pad:clamp(22px,4.2vw,56px);
 }
 *{box-sizing:border-box}
 html{font-size:18px;-webkit-text-size-adjust:100%}
@@ -44,7 +44,7 @@ a{color:inherit;text-decoration:none}
 .page{max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
 
 /* ---------------- 页头 ---------------- */
-.hdr{padding:104px 0 58px;border-bottom:1px solid var(--line)}
+.hdr{padding:84px 0 56px;border-bottom:1px solid var(--line)}
 .hdr__in{max-width:1240px}
 .kicker{margin:0 0 26px;font-family:var(--mono);font-size:12.5px;letter-spacing:.2em;
   text-transform:uppercase;color:var(--mute)}
@@ -83,6 +83,36 @@ a{color:inherit;text-decoration:none}
 .tags{display:flex;flex-wrap:wrap;gap:9px;margin-top:28px}
 .tags span{font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:#3f444c;
   border:1px solid var(--line);background:#fafbfc;padding:7px 13px;border-radius:999px}
+
+
+/* ---------------- 全站页眉 ---------------- */
+.bar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.88);
+  -webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px);
+  border-bottom:1px solid var(--line)}
+.bar__in{max-width:var(--max);margin:0 auto;padding:0 var(--pad);min-height:66px;
+  display:flex;align-items:center;gap:34px}
+.bar__brand{display:flex;align-items:baseline;gap:11px;font-size:17.5px;font-weight:600;
+  letter-spacing:-.012em;color:var(--ink);white-space:nowrap}
+.bar__brand i{font-style:normal;font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--mute)}
+.bar__nav{display:flex;align-items:center;gap:28px;margin-left:auto;
+  font-family:var(--mono);font-size:13.5px;letter-spacing:.05em}
+.bar__nav a{color:var(--mute);transition:color .22s}
+.bar__nav a:hover{color:var(--ink)}
+.bar__nav a.on{color:var(--ink)}
+.bar__nav .ext{color:var(--dim)}
+.bar__nav .ext:hover{color:var(--accent)}
+.bar__sp{flex:0 0 28px}
+
+/* 详情页：窄一档的阅读容器 */
+.bar--read .bar__in{max-width:var(--max)}
+.page--read{max-width:var(--max)}
+.page--read .hdr{padding:72px 0 44px}
+.page--read .main{padding:46px 0 40px}
+.page--read .hdr__in{max-width:none}
+.page--read .hdr h1{font-size:clamp(44px,4.4vw,68px)}
+.page--read .prose p{max-width:74ch}
+.page--read .brief__text{max-width:none}
 
 /* ---------------- 主体 ---------------- */
 .main{padding:68px 0 40px}
@@ -292,6 +322,11 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
   .hdr__lede{font-size:18.5px}
   .kicker{font-size:11.5px}
   .nav{gap:10px 20px;font-size:12.5px}
+  .bar__in{min-height:58px;gap:16px}
+  .bar__brand{font-size:16px}
+  .bar__brand i{display:none}
+  .bar__nav{gap:16px;font-size:11.5px}
+  .bar__nav .ext:last-child{display:none}
   .nav__sp{display:none}
   .main{padding:44px 0 30px}
   .brief{grid-template-columns:1fr}
@@ -322,10 +357,10 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 
 </head>
 <body class="">
-<div class="page">
+<header class="bar bar--read"><div class="bar__in"><a class="bar__brand" href="../index.html">项目档案<i>Project Archive</i></a><nav class="bar__nav"><a href="../index.html">← 全部项目</a><span class="bar__sp"></span><a class="ext" href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">GitHub ↗</a><a class="ext" href="https://github.com/goose-big" target="_blank" rel="noopener">Profile ↗</a></nav></div></header>
+<div class="page page--read">
 <header class="hdr phdr">
   <div class="hdr__in">
-    <a class="backlink" href="../index.html">← 全部项目</a>
     <p class="kicker">11 / 数据与算法 / 2026</p>
     <h1>16 通道脑电采集与实验平台</h1>
     <p class="en">16-ch EEG acquisition &amp; experiment platform</p>
@@ -339,7 +374,6 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 </header>
 
 <main class="main">
-  
   <section class="sec rv"><div class="sec__head"><h2>Overview</h2><span>01 / 04</span></div><div class="prose"><p>硬件以 ESP32-S3 和两片 LH001 模拟前端为核心，16 通道、250 Hz 采样、固定帧格式，通过 Wi-Fi 把数据送到电脑端。PC 平台统一接收，负责电极状态、实时波形、频谱分析、干扰检查、实验流程控制与数据导出。</p><p>这样做的理由是把重复劳动集中掉：采集软件只写一次，后面的工作都放在实验任务和分析方法上，而不是每个课题重写一套上位机。</p><p>平台按任务提供两套 16 通道电极布局：广域布局覆盖额、中央、颞、顶、枕，用于专注、视觉、静息与睡眠研究；运动布局强化 C3、Cz、C4 及相邻区域，兼顾 Pz 等需要顶区电极的注意力实验。启动时选布局，通道编号与电极位置的对应关系一直保留。</p><p>实验程序是“主平台 + 插件”：主平台管 EEG 接收、时钟与会话文件，插件负责呈现提示、控制阶段时长、记录刺激与按键、生成分析结果。已经在用的是数字计数、红球视觉任务、睁闭眼 Alpha、音乐注意力、短时静息、睡眠音乐六个插件。</p><p>进任务之前还有一道质量检查：看各通道有没有饱和、漂移和工频干扰，用睁闭眼、眨眼、咬肌与头部动作辨认常见波形；参考电极、RLD 与输入阻抗也做过离体排查。</p></div></section>
 <section class="sec rv"><div class="sec__head"><h2>Design</h2><span>02 / 04</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>一套平台，多个实验</h4><p>插件切换任务，底层采集不动，实验之间可以并行迭代。</p></div></li><li><span class="idx">02</span><div><h4>两套布局</h4><p>广域布局看全脑节律，运动布局看 C3/Cz/C4，选布局而不是换帽子。</p></div></li><li><span class="idx">03</span><div><h4>先查质量再谈结论</h4><p>饱和、漂移、工频，以及睁闭眼/眨眼/咬肌的波形特征，都是进任务前的必检项。</p></div></li><li><span class="idx">04</span><div><h4>数据可归档</h4><p>统一帧格式 + 会话文件 + 事件标记，后续分析不必再对齐时间。</p></div></li></ul></section>
 <section class="sec rv"><div class="sec__head"><h2>Docs</h2><span>03 / 04</span></div><ul class="docs docs--wide"><li>EEG 研究方向与实验设计进展<span>平台架构与五类实验设计</span></li><li>EEG 数据基础知识与实验分析指南<span>时域/频域、PSD、指标比值与验证方法</span></li><li>生物电信号应用 · LH001 &amp; ESP32 采集工程<span>模拟前端与采集链路</span></li><li>1-硬件 PCB 设计<span>采集板设计说明</span></li></ul></section>
@@ -572,7 +606,7 @@ if __name__ == &quot;__main__&quot;:
   });
 
   /* ---------- 目录高亮 ---------- */
-  var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.nav a')).filter(function(a){
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.bar__nav a')).filter(function(a){
     return (a.getAttribute('href') || '').charAt(0) === '#';
   });
   if(tocLinks.length && 'IntersectionObserver' in window){

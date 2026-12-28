@@ -27,8 +27,8 @@
   --sans:"Inter","SF Pro Display","SF Pro Text","Helvetica Neue","Segoe UI",
     "PingFang SC","MiSans","HarmonyOS Sans SC","vivo Sans","Source Han Sans SC",
     "Noto Sans SC","Microsoft YaHei",sans-serif;
-  --max:1720px;
-  --pad:clamp(22px,3.6vw,72px);
+  --max:1240px;
+  --pad:clamp(22px,4.2vw,56px);
 }
 *{box-sizing:border-box}
 html{font-size:18px;-webkit-text-size-adjust:100%}
@@ -44,7 +44,7 @@ a{color:inherit;text-decoration:none}
 .page{max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
 
 /* ---------------- 页头 ---------------- */
-.hdr{padding:104px 0 58px;border-bottom:1px solid var(--line)}
+.hdr{padding:84px 0 56px;border-bottom:1px solid var(--line)}
 .hdr__in{max-width:1240px}
 .kicker{margin:0 0 26px;font-family:var(--mono);font-size:12.5px;letter-spacing:.2em;
   text-transform:uppercase;color:var(--mute)}
@@ -83,6 +83,36 @@ a{color:inherit;text-decoration:none}
 .tags{display:flex;flex-wrap:wrap;gap:9px;margin-top:28px}
 .tags span{font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:#3f444c;
   border:1px solid var(--line);background:#fafbfc;padding:7px 13px;border-radius:999px}
+
+
+/* ---------------- 全站页眉 ---------------- */
+.bar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.88);
+  -webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px);
+  border-bottom:1px solid var(--line)}
+.bar__in{max-width:var(--max);margin:0 auto;padding:0 var(--pad);min-height:66px;
+  display:flex;align-items:center;gap:34px}
+.bar__brand{display:flex;align-items:baseline;gap:11px;font-size:17.5px;font-weight:600;
+  letter-spacing:-.012em;color:var(--ink);white-space:nowrap}
+.bar__brand i{font-style:normal;font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--mute)}
+.bar__nav{display:flex;align-items:center;gap:28px;margin-left:auto;
+  font-family:var(--mono);font-size:13.5px;letter-spacing:.05em}
+.bar__nav a{color:var(--mute);transition:color .22s}
+.bar__nav a:hover{color:var(--ink)}
+.bar__nav a.on{color:var(--ink)}
+.bar__nav .ext{color:var(--dim)}
+.bar__nav .ext:hover{color:var(--accent)}
+.bar__sp{flex:0 0 28px}
+
+/* 详情页：窄一档的阅读容器 */
+.bar--read .bar__in{max-width:var(--max)}
+.page--read{max-width:var(--max)}
+.page--read .hdr{padding:72px 0 44px}
+.page--read .main{padding:46px 0 40px}
+.page--read .hdr__in{max-width:none}
+.page--read .hdr h1{font-size:clamp(44px,4.4vw,68px)}
+.page--read .prose p{max-width:74ch}
+.page--read .brief__text{max-width:none}
 
 /* ---------------- 主体 ---------------- */
 .main{padding:68px 0 40px}
@@ -292,6 +322,11 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
   .hdr__lede{font-size:18.5px}
   .kicker{font-size:11.5px}
   .nav{gap:10px 20px;font-size:12.5px}
+  .bar__in{min-height:58px;gap:16px}
+  .bar__brand{font-size:16px}
+  .bar__brand i{display:none}
+  .bar__nav{gap:16px;font-size:11.5px}
+  .bar__nav .ext:last-child{display:none}
   .nav__sp{display:none}
   .main{padding:44px 0 30px}
   .brief{grid-template-columns:1fr}
@@ -322,10 +357,10 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 
 </head>
 <body class="">
-<div class="page">
+<header class="bar bar--read"><div class="bar__in"><a class="bar__brand" href="../index.html">项目档案<i>Project Archive</i></a><nav class="bar__nav"><a href="../index.html">← 全部项目</a><span class="bar__sp"></span><a class="ext" href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">GitHub ↗</a><a class="ext" href="https://github.com/goose-big" target="_blank" rel="noopener">Profile ↗</a></nav></div></header>
+<div class="page page--read">
 <header class="hdr phdr">
   <div class="hdr__in">
-    <a class="backlink" href="../index.html">← 全部项目</a>
     <p class="kicker">19 / 工具与软件 / 2026</p>
     <h1>离线 PPT 生成工具</h1>
     <p class="en">Offline deck builder from outline</p>
@@ -339,7 +374,6 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 </header>
 
 <main class="main">
-  
   <section class="sec rv"><div class="sec__head"><h2>Overview</h2><span>01 / 04</span></div><div class="prose"><p>把做 PPT 的动作换成写大纲。纯文本规则很简单：一行 `# 页标题` 就是新的一页，`- 要点` 是一级要点，行首空两格再写 `-` 是二级要点，`&gt; 备注` 写进演讲者备注（放映时观众看不到），单独一行 `[img1]` 把图片库里的第 1 张图插到该页右侧。</p><p>右侧是实时预览，改一个字就能看到成品的样子；最后一页标题写“谢谢”“感谢”“Thank”会自动排成结尾页。</p><p>生成靠 PptxGenJS 3.12——它被打包在 vendor 目录里，所以整件事完全离线，不联网也能出文件。5 套配色（商务蓝 / 简约白 / 科技深色 / 党政红 / 清新绿）点一下即时换，画布可选 16:9 或 4:3。</p><p>保存地址这件事讲得很实在：浏览器不允许网页直接写任意路径，所以给了三条路——先选文件夹再生成（最接近自定义路径，选择会被记住）、不选则弹系统“另存为”、浏览器不支持时退回普通下载。</p><p>图片支持三种加入方式：截图后直接 Ctrl+V（最快）、一次选多张文件、从文件夹拖进来。图片编号 img1、img2…，跟着大纲一起存在本机，关掉再打开还在。</p></div></section>
 <section class="sec rv"><div class="sec__head"><h2>Design</h2><span>02 / 04</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>大纲即幻灯片</h4><p>写字的功夫就是排版的功夫，不需要拖控件。</p></div></li><li><span class="idx">02</span><div><h4>离线到底</h4><p>PptxGenJS 打包本地，没有 CDN、没有上传。</p></div></li><li><span class="idx">03</span><div><h4>自动缩排</h4><p>内容越多字号越小，文本框溢出时继续缩，避免手动调。</p></div></li><li><span class="idx">04</span><div><h4>图片三种入口</h4><p>粘贴、选文件、拖拽，选最快的那个。</p></div></li></ul></section>
 <section class="sec rv"><div class="sec__head"><h2>Docs</h2><span>03 / 04</span></div><ul class="docs docs--wide"><li>使用说明<span>三步生成、保存地址说明、图片、FAQ</span></li></ul></section>
@@ -2144,7 +2178,7 @@ A: 目前只输出 .pptx。在 PowerPoint / WPS 里打开后，可以再“另�
   });
 
   /* ---------- 目录高亮 ---------- */
-  var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.nav a')).filter(function(a){
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.bar__nav a')).filter(function(a){
     return (a.getAttribute('href') || '').charAt(0) === '#';
   });
   if(tocLinks.length && 'IntersectionObserver' in window){

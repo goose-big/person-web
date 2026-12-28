@@ -27,8 +27,8 @@
   --sans:"Inter","SF Pro Display","SF Pro Text","Helvetica Neue","Segoe UI",
     "PingFang SC","MiSans","HarmonyOS Sans SC","vivo Sans","Source Han Sans SC",
     "Noto Sans SC","Microsoft YaHei",sans-serif;
-  --max:1720px;
-  --pad:clamp(22px,3.6vw,72px);
+  --max:1240px;
+  --pad:clamp(22px,4.2vw,56px);
 }
 *{box-sizing:border-box}
 html{font-size:18px;-webkit-text-size-adjust:100%}
@@ -44,7 +44,7 @@ a{color:inherit;text-decoration:none}
 .page{max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
 
 /* ---------------- 页头 ---------------- */
-.hdr{padding:104px 0 58px;border-bottom:1px solid var(--line)}
+.hdr{padding:84px 0 56px;border-bottom:1px solid var(--line)}
 .hdr__in{max-width:1240px}
 .kicker{margin:0 0 26px;font-family:var(--mono);font-size:12.5px;letter-spacing:.2em;
   text-transform:uppercase;color:var(--mute)}
@@ -83,6 +83,36 @@ a{color:inherit;text-decoration:none}
 .tags{display:flex;flex-wrap:wrap;gap:9px;margin-top:28px}
 .tags span{font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:#3f444c;
   border:1px solid var(--line);background:#fafbfc;padding:7px 13px;border-radius:999px}
+
+
+/* ---------------- 全站页眉 ---------------- */
+.bar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.88);
+  -webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px);
+  border-bottom:1px solid var(--line)}
+.bar__in{max-width:var(--max);margin:0 auto;padding:0 var(--pad);min-height:66px;
+  display:flex;align-items:center;gap:34px}
+.bar__brand{display:flex;align-items:baseline;gap:11px;font-size:17.5px;font-weight:600;
+  letter-spacing:-.012em;color:var(--ink);white-space:nowrap}
+.bar__brand i{font-style:normal;font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--mute)}
+.bar__nav{display:flex;align-items:center;gap:28px;margin-left:auto;
+  font-family:var(--mono);font-size:13.5px;letter-spacing:.05em}
+.bar__nav a{color:var(--mute);transition:color .22s}
+.bar__nav a:hover{color:var(--ink)}
+.bar__nav a.on{color:var(--ink)}
+.bar__nav .ext{color:var(--dim)}
+.bar__nav .ext:hover{color:var(--accent)}
+.bar__sp{flex:0 0 28px}
+
+/* 详情页：窄一档的阅读容器 */
+.bar--read .bar__in{max-width:var(--max)}
+.page--read{max-width:var(--max)}
+.page--read .hdr{padding:72px 0 44px}
+.page--read .main{padding:46px 0 40px}
+.page--read .hdr__in{max-width:none}
+.page--read .hdr h1{font-size:clamp(44px,4.4vw,68px)}
+.page--read .prose p{max-width:74ch}
+.page--read .brief__text{max-width:none}
 
 /* ---------------- 主体 ---------------- */
 .main{padding:68px 0 40px}
@@ -292,6 +322,11 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
   .hdr__lede{font-size:18.5px}
   .kicker{font-size:11.5px}
   .nav{gap:10px 20px;font-size:12.5px}
+  .bar__in{min-height:58px;gap:16px}
+  .bar__brand{font-size:16px}
+  .bar__brand i{display:none}
+  .bar__nav{gap:16px;font-size:11.5px}
+  .bar__nav .ext:last-child{display:none}
   .nav__sp{display:none}
   .main{padding:44px 0 30px}
   .brief{grid-template-columns:1fr}
@@ -322,10 +357,10 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 
 </head>
 <body class="">
-<div class="page">
+<header class="bar bar--read"><div class="bar__in"><a class="bar__brand" href="../index.html">项目档案<i>Project Archive</i></a><nav class="bar__nav"><a href="../index.html">← 全部项目</a><span class="bar__sp"></span><a class="ext" href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">GitHub ↗</a><a class="ext" href="https://github.com/goose-big" target="_blank" rel="noopener">Profile ↗</a></nav></div></header>
+<div class="page page--read">
 <header class="hdr phdr">
   <div class="hdr__in">
-    <a class="backlink" href="../index.html">← 全部项目</a>
     <p class="kicker">01 / 机器人 / 2026</p>
     <h1>仿生海蜇机器人</h1>
     <p class="en">Jellyfish-inspired robot / pulsatile propulsion</p>
@@ -339,8 +374,7 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 </header>
 
 <main class="main">
-  <figure class="lead rv"><img src="../assets/img/jellyfish/01.webp" alt="仿生海蜇机器人 · 实拍" fetchpriority="high" decoding="async"><figcaption>仿生海蜇机器人 · 实拍</figcaption></figure>
-  <section class="sec rv"><div class="sec__head"><h2>Overview</h2><span>01 / 03</span></div><div class="prose"><p>结构上用一个连续旋转的舵机驱动偏心轮，偏心轮通过中心滑块带动六组径向连杆，让桨叶同步完成收缩与舒张。单动力源天然解决了多执行端的同步问题，机械结构也保持简单。</p><figure class="inln"><img src="../assets/img/jellyfish/02.webp" alt="桨叶与连杆的装配细节" decoding="async"><figcaption>桨叶与连杆的装配细节</figcaption></figure><p>这一版按八片桨叶、四个舵机的支架出图：叶板、双耳滑块、U 形扁导轨、舵机导向支架、紧凑曲柄、舵盘、铜柱、海蜇头孔位与上下侧板，共 20 多个零件，SolidWorks 里做装配体总装，打印后逐件装。</p><figure class="inln"><img src="../assets/img/jellyfish/04.webp" alt="打印件与舵机安装" loading="lazy" decoding="async"><figcaption>打印件与舵机安装</figcaption></figure><p>二代的重点不在多一个功能，而在于让机器人自己感知：换带编码器电机，加六轴 IMU 作为“机械感觉器官”，ESP32-S3 同时承担 IMU 读取、感觉脉冲编码、脉冲神经网络实时计算与节律生成，让外界水动力扰动变成搏动节律的调节。</p><figure class="inln"><img src="../assets/img/jellyfish/05.webp" alt="水中的搏动状态" loading="lazy" decoding="async"><figcaption>水中的搏动状态</figcaption></figure><p>整机用 MicroSD 以约 100 Hz 记录原始 IMU、扰动特征、感觉神经元脉冲、节律状态与 PWM，HC-12 只回传低频状态，避免无线链路干扰实时控制。</p><figure class="inln inln--fit"><img src="../assets/img/jellyfish/06.webp" alt="支架修订前后的对比" loading="lazy" decoding="async"><figcaption>支架修订前后的对比</figcaption></figure><figure class="inln"><img src="../assets/img/jellyfish/03.webp" alt="俯视角度下的八叶布局" decoding="async"><figcaption>俯视角度下的八叶布局</figcaption></figure></div></section>
+  <section class="sec rv"><div class="sec__head"><h2>Overview</h2><span>01 / 03</span></div><div class="prose"><p>结构上用一个连续旋转的舵机驱动偏心轮，偏心轮通过中心滑块带动六组径向连杆，让桨叶同步完成收缩与舒张。单动力源天然解决了多执行端的同步问题，机械结构也保持简单。</p><p>这一版按八片桨叶、四个舵机的支架出图：叶板、双耳滑块、U 形扁导轨、舵机导向支架、紧凑曲柄、舵盘、铜柱、海蜇头孔位与上下侧板，共 20 多个零件，SolidWorks 里做装配体总装，打印后逐件装。</p><p>二代的重点不在多一个功能，而在于让机器人自己感知：换带编码器电机，加六轴 IMU 作为“机械感觉器官”，ESP32-S3 同时承担 IMU 读取、感觉脉冲编码、脉冲神经网络实时计算与节律生成，让外界水动力扰动变成搏动节律的调节。</p><p>整机用 MicroSD 以约 100 Hz 记录原始 IMU、扰动特征、感觉神经元脉冲、节律状态与 PWM，HC-12 只回传低频状态，避免无线链路干扰实时控制。</p></div></section>
 <section class="sec rv"><div class="sec__head"><h2>Design</h2><span>02 / 03</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>同步问题的机械解法</h4><p>偏心轮 + 中心滑块 + 径向连杆：一个电机同时驱动所有桨叶，收缩与舒张的相位天然一致。</p></div></li><li><span class="idx">02</span><div><h4>可调的不是机构而是节律</h4><p>二代沿用同一套传动，只改变电机在一个搏动周期内的速度曲线，就能得到不同的收缩速度、舒张速度与周期。</p></div></li><li><span class="idx">03</span><div><h4>感觉—脉冲—节律闭环</h4><p>IMU 的机械刺激 → 脉冲编码 → 脉冲神经网络 → PWM，链路上每一级都落盘，事后可以把“扰动如何变成动作”完整重建。</p></div></li><li><span class="idx">04</span><div><h4>结构件是可迭代的</h4><p>支架有修订版对比图与装配说明，方便换舵机、换导轨后重新出图打印。</p></div></li></ul></section>
 <section class="sec rv"><div class="sec__head"><h2>Docs</h2><span>03 / 03</span></div><ul class="docs docs--wide"><li>工程项目详细研究计划 · Hyper-MML<span>研究计划正文，含设计标准与实时判定要求</span></li><li>基于海蜇神经网络启发的神经形态脉冲控制<span>二代研究命题与技术架构</span></li><li>舵机支架装配说明<span>修订版支架的装配要点</span></li></ul></section>
   <p class="note rv">研究资料另含一段直走实拍视频，体积较大未入库。</p>
@@ -382,7 +416,7 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
   });
 
   /* ---------- 目录高亮 ---------- */
-  var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.nav a')).filter(function(a){
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.bar__nav a')).filter(function(a){
     return (a.getAttribute('href') || '').charAt(0) === '#';
   });
   if(tocLinks.length && 'IntersectionObserver' in window){

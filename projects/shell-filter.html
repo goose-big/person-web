@@ -27,8 +27,8 @@
   --sans:"Inter","SF Pro Display","SF Pro Text","Helvetica Neue","Segoe UI",
     "PingFang SC","MiSans","HarmonyOS Sans SC","vivo Sans","Source Han Sans SC",
     "Noto Sans SC","Microsoft YaHei",sans-serif;
-  --max:1720px;
-  --pad:clamp(22px,3.6vw,72px);
+  --max:1240px;
+  --pad:clamp(22px,4.2vw,56px);
 }
 *{box-sizing:border-box}
 html{font-size:18px;-webkit-text-size-adjust:100%}
@@ -44,7 +44,7 @@ a{color:inherit;text-decoration:none}
 .page{max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
 
 /* ---------------- 页头 ---------------- */
-.hdr{padding:104px 0 58px;border-bottom:1px solid var(--line)}
+.hdr{padding:84px 0 56px;border-bottom:1px solid var(--line)}
 .hdr__in{max-width:1240px}
 .kicker{margin:0 0 26px;font-family:var(--mono);font-size:12.5px;letter-spacing:.2em;
   text-transform:uppercase;color:var(--mute)}
@@ -83,6 +83,36 @@ a{color:inherit;text-decoration:none}
 .tags{display:flex;flex-wrap:wrap;gap:9px;margin-top:28px}
 .tags span{font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:#3f444c;
   border:1px solid var(--line);background:#fafbfc;padding:7px 13px;border-radius:999px}
+
+
+/* ---------------- 全站页眉 ---------------- */
+.bar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.88);
+  -webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px);
+  border-bottom:1px solid var(--line)}
+.bar__in{max-width:var(--max);margin:0 auto;padding:0 var(--pad);min-height:66px;
+  display:flex;align-items:center;gap:34px}
+.bar__brand{display:flex;align-items:baseline;gap:11px;font-size:17.5px;font-weight:600;
+  letter-spacing:-.012em;color:var(--ink);white-space:nowrap}
+.bar__brand i{font-style:normal;font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--mute)}
+.bar__nav{display:flex;align-items:center;gap:28px;margin-left:auto;
+  font-family:var(--mono);font-size:13.5px;letter-spacing:.05em}
+.bar__nav a{color:var(--mute);transition:color .22s}
+.bar__nav a:hover{color:var(--ink)}
+.bar__nav a.on{color:var(--ink)}
+.bar__nav .ext{color:var(--dim)}
+.bar__nav .ext:hover{color:var(--accent)}
+.bar__sp{flex:0 0 28px}
+
+/* 详情页：窄一档的阅读容器 */
+.bar--read .bar__in{max-width:var(--max)}
+.page--read{max-width:var(--max)}
+.page--read .hdr{padding:72px 0 44px}
+.page--read .main{padding:46px 0 40px}
+.page--read .hdr__in{max-width:none}
+.page--read .hdr h1{font-size:clamp(44px,4.4vw,68px)}
+.page--read .prose p{max-width:74ch}
+.page--read .brief__text{max-width:none}
 
 /* ---------------- 主体 ---------------- */
 .main{padding:68px 0 40px}
@@ -292,6 +322,11 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
   .hdr__lede{font-size:18.5px}
   .kicker{font-size:11.5px}
   .nav{gap:10px 20px;font-size:12.5px}
+  .bar__in{min-height:58px;gap:16px}
+  .bar__brand{font-size:16px}
+  .bar__brand i{display:none}
+  .bar__nav{gap:16px;font-size:11.5px}
+  .bar__nav .ext:last-child{display:none}
   .nav__sp{display:none}
   .main{padding:44px 0 30px}
   .brief{grid-template-columns:1fr}
@@ -322,10 +357,10 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 
 </head>
 <body class="">
-<div class="page">
+<header class="bar bar--read"><div class="bar__in"><a class="bar__brand" href="../index.html">项目档案<i>Project Archive</i></a><nav class="bar__nav"><a href="../index.html">← 全部项目</a><span class="bar__sp"></span><a class="ext" href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">GitHub ↗</a><a class="ext" href="https://github.com/goose-big" target="_blank" rel="noopener">Profile ↗</a></nav></div></header>
+<div class="page page--read">
 <header class="hdr phdr">
   <div class="hdr__in">
-    <a class="backlink" href="../index.html">← 全部项目</a>
     <p class="kicker">06 / 机器人 / 2026</p>
     <h1>仿双贝壳类滤水结构</h1>
     <p class="en">Bivalve-inspired filter structure</p>
@@ -339,7 +374,6 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 </header>
 
 <main class="main">
-  
   <section class="sec rv"><div class="sec__head"><h2>Overview</h2><span>01 / 03</span></div><div class="prose"><p>双壳贝类靠鳃丝上的纤毛制造水流，把水里的颗粒截下来再送进消化道。这个项目把这套流路抽象成一套可以打印、可以拆的滤水结构：进水口、滤层、排水通道三段，用壳体把滤材夹住。</p><p>归档材料保留下来的只有控制部分：ESP32 的 Control_web 固件（网页端控制）与树莓派工程目录。机构图纸、滤材选型与实验数据没有随包交接，所以这一页只记录代码与已有的结构思路，不补写没有的数据。</p><p>三人小组完成，属于竞赛/课程型项目。</p></div></section>
 <section class="sec rv"><div class="sec__head"><h2>Design</h2><span>02 / 03</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>流路可拆</h4><p>进水 — 滤层 — 排水分成独立件，换滤材不必重做壳体。</p></div></li><li><span class="idx">02</span><div><h4>控制与结构解耦</h4><p>ESP32 只负责网页控制与状态，机构可以单独演示。</p></div></li></ul></section>
 <section class="sec rv"><div class="sec__head"><h2>Code</h2><span>03 / 03</span></div><details class="file" open><summary class="file__bar"><span class="file__name">Control_web.ino</span><span class="file__note">ESP32 网页控制固件</span><button class="file__copy" type="button">复制</button></summary><pre><code>/*
@@ -610,7 +644,7 @@ void loop() {
   });
 
   /* ---------- 目录高亮 ---------- */
-  var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.nav a')).filter(function(a){
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.bar__nav a')).filter(function(a){
     return (a.getAttribute('href') || '').charAt(0) === '#';
   });
   if(tocLinks.length && 'IntersectionObserver' in window){

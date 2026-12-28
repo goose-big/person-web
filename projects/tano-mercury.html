@@ -27,8 +27,8 @@
   --sans:"Inter","SF Pro Display","SF Pro Text","Helvetica Neue","Segoe UI",
     "PingFang SC","MiSans","HarmonyOS Sans SC","vivo Sans","Source Han Sans SC",
     "Noto Sans SC","Microsoft YaHei",sans-serif;
-  --max:1720px;
-  --pad:clamp(22px,3.6vw,72px);
+  --max:1240px;
+  --pad:clamp(22px,4.2vw,56px);
 }
 *{box-sizing:border-box}
 html{font-size:18px;-webkit-text-size-adjust:100%}
@@ -44,7 +44,7 @@ a{color:inherit;text-decoration:none}
 .page{max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
 
 /* ---------------- 页头 ---------------- */
-.hdr{padding:104px 0 58px;border-bottom:1px solid var(--line)}
+.hdr{padding:84px 0 56px;border-bottom:1px solid var(--line)}
 .hdr__in{max-width:1240px}
 .kicker{margin:0 0 26px;font-family:var(--mono);font-size:12.5px;letter-spacing:.2em;
   text-transform:uppercase;color:var(--mute)}
@@ -83,6 +83,36 @@ a{color:inherit;text-decoration:none}
 .tags{display:flex;flex-wrap:wrap;gap:9px;margin-top:28px}
 .tags span{font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:#3f444c;
   border:1px solid var(--line);background:#fafbfc;padding:7px 13px;border-radius:999px}
+
+
+/* ---------------- 全站页眉 ---------------- */
+.bar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.88);
+  -webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px);
+  border-bottom:1px solid var(--line)}
+.bar__in{max-width:var(--max);margin:0 auto;padding:0 var(--pad);min-height:66px;
+  display:flex;align-items:center;gap:34px}
+.bar__brand{display:flex;align-items:baseline;gap:11px;font-size:17.5px;font-weight:600;
+  letter-spacing:-.012em;color:var(--ink);white-space:nowrap}
+.bar__brand i{font-style:normal;font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--mute)}
+.bar__nav{display:flex;align-items:center;gap:28px;margin-left:auto;
+  font-family:var(--mono);font-size:13.5px;letter-spacing:.05em}
+.bar__nav a{color:var(--mute);transition:color .22s}
+.bar__nav a:hover{color:var(--ink)}
+.bar__nav a.on{color:var(--ink)}
+.bar__nav .ext{color:var(--dim)}
+.bar__nav .ext:hover{color:var(--accent)}
+.bar__sp{flex:0 0 28px}
+
+/* 详情页：窄一档的阅读容器 */
+.bar--read .bar__in{max-width:var(--max)}
+.page--read{max-width:var(--max)}
+.page--read .hdr{padding:72px 0 44px}
+.page--read .main{padding:46px 0 40px}
+.page--read .hdr__in{max-width:none}
+.page--read .hdr h1{font-size:clamp(44px,4.4vw,68px)}
+.page--read .prose p{max-width:74ch}
+.page--read .brief__text{max-width:none}
 
 /* ---------------- 主体 ---------------- */
 .main{padding:68px 0 40px}
@@ -292,6 +322,11 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
   .hdr__lede{font-size:18.5px}
   .kicker{font-size:11.5px}
   .nav{gap:10px 20px;font-size:12.5px}
+  .bar__in{min-height:58px;gap:16px}
+  .bar__brand{font-size:16px}
+  .bar__brand i{display:none}
+  .bar__nav{gap:16px;font-size:11.5px}
+  .bar__nav .ext:last-child{display:none}
   .nav__sp{display:none}
   .main{padding:44px 0 30px}
   .brief{grid-template-columns:1fr}
@@ -322,10 +357,10 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 
 </head>
 <body class="">
-<div class="page">
+<header class="bar bar--read"><div class="bar__in"><a class="bar__brand" href="../index.html">项目档案<i>Project Archive</i></a><nav class="bar__nav"><a href="../index.html">← 全部项目</a><span class="bar__sp"></span><a class="ext" href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">GitHub ↗</a><a class="ext" href="https://github.com/goose-big" target="_blank" rel="noopener">Profile ↗</a></nav></div></header>
+<div class="page page--read">
 <header class="hdr phdr">
   <div class="hdr__in">
-    <a class="backlink" href="../index.html">← 全部项目</a>
     <p class="kicker">15 / 数据与算法 / 2026</p>
     <h1>模块化履带机器人 · 汞迁移与鱼类风险</h1>
     <p class="en">Modular tracked robot for Hg monitoring</p>
@@ -339,7 +374,6 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 </header>
 
 <main class="main">
-  <figure class="lead lead--fit rv"><img src="../assets/img/tano-mercury/01.webp" alt="模块化履带机器人 · 汞迁移与鱼类风险 · 实拍" fetchpriority="high" decoding="async"><figcaption>模块化履带机器人 · 汞迁移与鱼类风险 · 实拍</figcaption></figure>
   <section class="sec rv"><div class="sec__head"><h2>Overview</h2><span>01 / 04</span></div><div class="prose"><p>起点是个很具体的问题：湖边软泥加倒木，穿雨靴下去会陷进去。人不好走的地方，能不能让一台便宜的小车替人把探头送到位。</p><p>汞的路径是清楚的——大气沉降落到树和土上，雨水冲进湖里，微生物把无机汞变成甲基汞，再沿食物链累积，活得久、位置高的鱼体内最多。难的是监测密度：人工采点太稀，软泥坡和涨水岸边不安全，实验室测汞又贵又慢；而便宜探头根本测不了汞，只能测 pH、电导率、溶解氧、浊度。</p><p>所以题目往能做的地方收：做一台能遥控的履带车，把探头送到湖边，记下水与土的数据无线发回；风险评估用 EPA 国家湖泊调查 2022 的公开鱼体汞数据当答案，在电脑上训练随机森林、XGBoost、SVM、MLP 四个模型。车自己采的数据不参与训练，只用来检验模型在现场能不能跑通、差在哪。</p><p>硬件分三块板子，坏一块不影响其它：车体 ESP32-S3 管行走、多路探头与 SD 卡 CSV；遥控器 ESP32 管 HC-12、PS2 摇杆与 TFT 实时显示；机械臂单独一块 ESP32，串口独立控制，坏了能拆。</p><p>主循环的调度是有意的：优先处理舵机指令，探头一步一步读，一次只做一步；哪个探头坏了只记一笔，不让整车停下来——遥控的手感比采样完整更要紧。</p></div></section>
 <section class="sec rv"><div class="sec__head"><h2>Design</h2><span>02 / 04</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>三块板子</h4><p>车体 / 遥控 / 机械臂各自独立，故障隔离。</p></div></li><li><span class="idx">02</span><div><h4>四种模型对比</h4><p>RF、XGBoost、SVM、MLP 在同一批公开数据上比准确率，预期树模型更稳但不神。</p></div></li><li><span class="idx">03</span><div><h4>域偏移自评</h4><p>现场数据只做部署验证，明确承认“标准数据训出来的模型搬到现场会差”。</p></div></li><li><span class="idx">04</span><div><h4>不用汞</h4><p>不买标样、不接触鱼，风险与成本都在可控范围。</p></div></li></ul></section>
 <section class="sec rv"><div class="sec__head"><h2>Docs</h2><span>03 / 04</span></div><ul class="docs docs--wide"><li>中文研究计划<span>研究依据、问题、猜想与计划安排</span></li><li>基于 ESP32-S3 的模块化履带式环境感知机器人<span>系统设计与实现</span></li><li>森林—水体汞迁移感知与鱼类风险预测系统<span>完整论文稿</span></li></ul></section>
@@ -2631,7 +2665,7 @@ void loop() {
   });
 
   /* ---------- 目录高亮 ---------- */
-  var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.nav a')).filter(function(a){
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.bar__nav a')).filter(function(a){
     return (a.getAttribute('href') || '').charAt(0) === '#';
   });
   if(tocLinks.length && 'IntersectionObserver' in window){

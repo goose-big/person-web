@@ -27,8 +27,8 @@
   --sans:"Inter","SF Pro Display","SF Pro Text","Helvetica Neue","Segoe UI",
     "PingFang SC","MiSans","HarmonyOS Sans SC","vivo Sans","Source Han Sans SC",
     "Noto Sans SC","Microsoft YaHei",sans-serif;
-  --max:1720px;
-  --pad:clamp(22px,3.6vw,72px);
+  --max:1240px;
+  --pad:clamp(22px,4.2vw,56px);
 }
 *{box-sizing:border-box}
 html{font-size:18px;-webkit-text-size-adjust:100%}
@@ -44,7 +44,7 @@ a{color:inherit;text-decoration:none}
 .page{max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
 
 /* ---------------- 页头 ---------------- */
-.hdr{padding:104px 0 58px;border-bottom:1px solid var(--line)}
+.hdr{padding:84px 0 56px;border-bottom:1px solid var(--line)}
 .hdr__in{max-width:1240px}
 .kicker{margin:0 0 26px;font-family:var(--mono);font-size:12.5px;letter-spacing:.2em;
   text-transform:uppercase;color:var(--mute)}
@@ -83,6 +83,36 @@ a{color:inherit;text-decoration:none}
 .tags{display:flex;flex-wrap:wrap;gap:9px;margin-top:28px}
 .tags span{font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:#3f444c;
   border:1px solid var(--line);background:#fafbfc;padding:7px 13px;border-radius:999px}
+
+
+/* ---------------- 全站页眉 ---------------- */
+.bar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.88);
+  -webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px);
+  border-bottom:1px solid var(--line)}
+.bar__in{max-width:var(--max);margin:0 auto;padding:0 var(--pad);min-height:66px;
+  display:flex;align-items:center;gap:34px}
+.bar__brand{display:flex;align-items:baseline;gap:11px;font-size:17.5px;font-weight:600;
+  letter-spacing:-.012em;color:var(--ink);white-space:nowrap}
+.bar__brand i{font-style:normal;font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--mute)}
+.bar__nav{display:flex;align-items:center;gap:28px;margin-left:auto;
+  font-family:var(--mono);font-size:13.5px;letter-spacing:.05em}
+.bar__nav a{color:var(--mute);transition:color .22s}
+.bar__nav a:hover{color:var(--ink)}
+.bar__nav a.on{color:var(--ink)}
+.bar__nav .ext{color:var(--dim)}
+.bar__nav .ext:hover{color:var(--accent)}
+.bar__sp{flex:0 0 28px}
+
+/* 详情页：窄一档的阅读容器 */
+.bar--read .bar__in{max-width:var(--max)}
+.page--read{max-width:var(--max)}
+.page--read .hdr{padding:72px 0 44px}
+.page--read .main{padding:46px 0 40px}
+.page--read .hdr__in{max-width:none}
+.page--read .hdr h1{font-size:clamp(44px,4.4vw,68px)}
+.page--read .prose p{max-width:74ch}
+.page--read .brief__text{max-width:none}
 
 /* ---------------- 主体 ---------------- */
 .main{padding:68px 0 40px}
@@ -292,6 +322,11 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
   .hdr__lede{font-size:18.5px}
   .kicker{font-size:11.5px}
   .nav{gap:10px 20px;font-size:12.5px}
+  .bar__in{min-height:58px;gap:16px}
+  .bar__brand{font-size:16px}
+  .bar__brand i{display:none}
+  .bar__nav{gap:16px;font-size:11.5px}
+  .bar__nav .ext:last-child{display:none}
   .nav__sp{display:none}
   .main{padding:44px 0 30px}
   .brief{grid-template-columns:1fr}
@@ -322,10 +357,10 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 
 </head>
 <body class="">
-<div class="page">
+<header class="bar bar--read"><div class="bar__in"><a class="bar__brand" href="../index.html">项目档案<i>Project Archive</i></a><nav class="bar__nav"><a href="../index.html">← 全部项目</a><span class="bar__sp"></span><a class="ext" href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">GitHub ↗</a><a class="ext" href="https://github.com/goose-big" target="_blank" rel="noopener">Profile ↗</a></nav></div></header>
+<div class="page page--read">
 <header class="hdr phdr">
   <div class="hdr__in">
-    <a class="backlink" href="../index.html">← 全部项目</a>
     <p class="kicker">12 / 数据与算法 / 2026</p>
     <h1>延迟感知相位提前 EID 外骨骼</h1>
     <p class="en">Latency-aware phase-advance EID for tremor suppression</p>
@@ -339,7 +374,6 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 </header>
 
 <main class="main">
-  <figure class="lead lead--fit rv"><img src="../assets/img/eid-exo/01.webp" alt="延迟感知相位提前 EID 外骨骼 · 实拍" fetchpriority="high" decoding="async"><figcaption>延迟感知相位提前 EID 外骨骼 · 实拍</figcaption></figure>
   <section class="sec rv"><div class="sec__head"><h2>Overview</h2><span>01 / 04</span></div><div class="prose"><p>基线方案用轻量腕部外骨骼 + 等效输入扰动（EID）控制：把人体腕部参数变化、未建模非线性与震颤作用统一表示成输入端的等效扰动，再从中提取震颤频段实时补偿。这样不必为每位患者建高精度个体动力学模型——这条 backbone 被完整保留。</p><p>被忽略的是时间。采样、状态估计、滤波、计算、电机驱动与机械传递都会引入延迟；对低频自主运动影响不大，但对几赫兹的震颤，几十毫秒就是显著的相位偏移。控制器可能已经估对了“要抵消多少”，却在错误的时间把力矩打出去。</p><p>把窄带震颤近似成 d(t) = A·sin(ωt)，总延迟 τ 后的反相补偿是 u(t) = −A·sin[ω(t−τ)]，叠加后的残余幅值 A_res = 2A·|sin(ωτ/2)|。真正有解释力的量因此不是 τ 本身，而是无量纲的相位负担 Λ = ωτ：同样 20 ms，对 6 Hz 震颤约对应 43° 的相位偏移，频率越高越糟。</p><p>验证分三层：先用简化腕部动力学与可控延迟把机制隔离出来；再用真实患者记录做信号重放（patient_030 的放松、负重、拉伸保持三段，右腕 Z 轴加速度与陀螺仪）；随后引入 OpenSim 腕部肌骨模型增加真实性，条件允许时再做硬件闭环。</p><p>临床疗效、长期佩戴舒适性与多自由度推广不在本阶段要证明的范围内，这一点在方案里写得很清楚——不做过度宣称。</p></div></section>
 <section class="sec rv"><div class="sec__head"><h2>Design</h2><span>02 / 04</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>相位负担而非延迟</h4><p>Λ = ωτ 把“多少毫秒”换算成“错开多少度”，不同频率的严重程度可以直接比。</p></div></li><li><span class="idx">02</span><div><h4>只预测必要的未来</h4><p>不是重建整段震颤，而是预测控制系统真正需要在下一拍施加的那一小段。</p></div></li><li><span class="idx">03</span><div><h4>三层验证</h4><p>简化模型 → 真实记录重放 → 肌骨模型 / 硬件，每层只回答一个问题。</p></div></li><li><span class="idx">04</span><div><h4>保留自主运动</h4><p>选择性只抵消不自主震颤，是这类装置能不能被患者接受的前提。</p></div></li></ul></section>
 <section class="sec rv"><div class="sec__head"><h2>Docs</h2><span>03 / 04</span></div><ul class="docs docs--wide"><li>延迟感知相位提前 EID 研究方案<span>机制、公式推导、验证层级与边界</span></li><li>Xie 2026 基线 EID 论文中文译稿<span>含重绘图版</span></li><li>A Lightweight Wrist Exoskeleton with EID Control<span>基线论文原文（PDF）</span></li></ul></section>
@@ -752,7 +786,7 @@ end
   });
 
   /* ---------- 目录高亮 ---------- */
-  var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.nav a')).filter(function(a){
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.bar__nav a')).filter(function(a){
     return (a.getAttribute('href') || '').charAt(0) === '#';
   });
   if(tocLinks.length && 'IntersectionObserver' in window){
