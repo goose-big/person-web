@@ -15,7 +15,8 @@
   --pale-2:#d9d9ec;
   --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Courier New",monospace;
   --sans:"Inter","Helvetica Neue","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-  --max:1160px;
+  --max:1720px;
+  --pad:clamp(22px,3.6vw,72px);
 }
 *{box-sizing:border-box}
 html{font-size:17px;-webkit-text-size-adjust:100%}
@@ -27,18 +28,18 @@ a{color:inherit;text-decoration:none}
 ::selection{background:#dcd8f0;color:#111}
 
 /* ---------------- 单列容器 ---------------- */
-.page{max-width:var(--max);margin:0 auto;padding:0 44px}
+.page{max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
 
 /* ---------------- 页头 ---------------- */
-.hdr{padding:92px 0 54px;border-bottom:1px solid var(--line)}
-.hdr__in{max-width:1000px}
+.hdr{padding:104px 0 58px;border-bottom:1px solid var(--line)}
+.hdr__in{max-width:1240px}
 .kicker{margin:0 0 26px;font-family:var(--mono);font-size:12px;letter-spacing:.2em;
   text-transform:uppercase;color:var(--mute)}
-.hdr h1{margin:0;font-size:clamp(42px,5.2vw,68px);line-height:1.06;font-weight:600;
-  letter-spacing:-.025em;color:var(--ink)}
-.hdr h1 span{display:block;margin-top:16px;font-size:20px;line-height:1.5;font-weight:400;
+.hdr h1{margin:0;font-size:clamp(46px,5.4vw,84px);line-height:1.04;font-weight:600;
+  letter-spacing:-.03em;color:var(--ink)}
+.hdr h1 span{display:block;margin-top:16px;font-size:21px;line-height:1.5;font-weight:400;
   letter-spacing:0;color:var(--dim)}
-.hdr__lede{margin:28px 0 0;max-width:60ch;font-size:20px;line-height:1.8;color:var(--dim)}
+.hdr__lede{margin:28px 0 0;max-width:74ch;font-size:21px;line-height:1.8;color:var(--dim)}
 .en{margin:14px 0 0;font-family:var(--mono);font-size:13.5px;letter-spacing:.04em;color:var(--mute)}
 
 .nav{display:flex;flex-wrap:wrap;align-items:center;gap:12px 30px;margin-top:38px;
@@ -82,7 +83,7 @@ a{color:inherit;text-decoration:none}
 .sec__head b{color:var(--ink)}
 
 /* 概览 */
-.brief__text{margin:0 0 40px;max-width:70ch;font-size:23px;line-height:1.8;color:var(--ink)}
+.brief__text{margin:0 0 44px;max-width:62ch;font-size:24px;line-height:1.8;color:var(--ink)}
 .brief__text b{font-weight:600;border-bottom:2px solid #cfc9e8;padding-bottom:1px}
 .brief{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:22px}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;background:var(--line);
@@ -107,7 +108,7 @@ a{color:inherit;text-decoration:none}
 .filters button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fbf9f3}
 
 /* 精选卡片 */
-.feat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin:0 0 56px}
+.feat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:0 0 60px}
 .fcard{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;
   border:1px solid #e0dbcd;background:var(--paper);
   transition:transform .5s cubic-bezier(.2,.7,.3,1),box-shadow .5s,border-color .3s}
@@ -137,8 +138,8 @@ a{color:inherit;text-decoration:none}
 .subhd span{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#33343c}
 .subhd i{font-style:normal;font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:#9b978b}
 .wrows{display:block}
-.wrow{display:grid;grid-template-columns:122px minmax(0,1fr) 208px;gap:38px;align-items:start;
-  padding:30px 0;border-bottom:1px solid var(--line-2);transition:background .3s}
+.wrow{display:grid;grid-template-columns:132px minmax(0,1fr) 264px;gap:46px;align-items:start;
+  padding:34px 0;border-bottom:1px solid var(--line-2);transition:background .3s}
 .wrow:hover{background:#efebe0}
 .wrow__meta{display:grid;gap:7px;padding-top:5px;font-family:var(--mono);font-size:11.5px;
   letter-spacing:.12em;color:#8d897d}
@@ -148,7 +149,7 @@ a{color:inherit;text-decoration:none}
 .wrow__body b i{font-style:normal;font-size:15px;color:#a8a496;transition:transform .3s,color .3s}
 .wrow:hover .wrow__body b{color:var(--accent)}
 .wrow:hover .wrow__body b i{transform:translate(2px,-2px);color:var(--accent)}
-.wrow__desc{display:block;margin:9px 0 16px;max-width:60ch;font-size:16px;line-height:1.78;
+.wrow__desc{display:block;margin:9px 0 16px;max-width:76ch;font-size:16.5px;line-height:1.78;
   color:#54565f;transition:color .28s}
 .wrow:hover .wrow__desc{color:#35363d}
 .wrow__tags{display:flex;flex-wrap:wrap;gap:8px}
@@ -170,20 +171,21 @@ a{color:inherit;text-decoration:none}
 .dir span{display:block;font-size:14.5px;line-height:1.72;color:var(--mute)}
 
 /* ---------------- 项目页：首图 + 正文 ---------------- */
-.lead{margin:0 0 48px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#fff}
-.lead img{display:block;width:100%;height:min(58vh,540px);object-fit:cover;background:#f2efe7}
+.lead{margin:0 0 52px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.lead img{display:block;width:100%;height:min(64vh,680px);object-fit:cover;background:#f2efe7}
 .lead--fit img{object-fit:contain}
 .lead figcaption{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--mute);
   padding:12px 16px;border-top:1px solid var(--line-2);text-transform:uppercase}
 
-.prose{max-width:880px}
-.prose p{margin:0 0 24px;font-size:19px;line-height:2.0;color:#2e2f37}
+/* 正文：段落控行宽，插图吃满整幅（vivo 式宽幅） */
+.prose{max-width:none}
+.prose p{margin:0 0 26px;max-width:74ch;font-size:19.5px;line-height:2.0;color:#2e2f37}
 .prose p:last-child{margin-bottom:0}
 .prose b,.prose strong{font-weight:600;color:#15161b}
 
-figure.inln{width:100%;margin:14px 0 38px;border-radius:16px;overflow:hidden;
+figure.inln{width:100%;margin:18px 0 40px;border-radius:16px;overflow:hidden;
   border:1px solid var(--line);background:#fff}
-figure.inln img{display:block;width:100%;aspect-ratio:16/9;max-height:560px;object-fit:cover;background:#f2efe7}
+figure.inln img{display:block;width:100%;aspect-ratio:16/9;max-height:620px;object-fit:cover;background:#f2efe7}
 figure.inln--fit img{object-fit:contain}
 figure.inln figcaption{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--mute);
   padding:12px 16px;border-top:1px solid var(--line-2);text-transform:uppercase}
@@ -297,4 +299,6 @@ figure.inln figcaption{font-family:var(--mono);font-size:11px;letter-spacing:.1e
   .pager{grid-template-columns:1fr}
   .pager .next{text-align:left}
 }
+
+
 
