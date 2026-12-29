@@ -238,7 +238,7 @@ a{color:inherit;text-decoration:none}
 
 figure.inln{width:100%;margin:18px 0 38px;border-radius:16px;overflow:hidden;
   border:1px solid var(--line);background:#fff}
-figure.inln img{display:block;width:auto;max-width:min(100%,760px);max-height:440px;margin:0 auto;
+figure.inln img{display:block;width:auto;max-width:min(100%,620px);max-height:340px;margin:0 auto;
   height:auto;object-fit:contain;background:#f2f4f7}
 figure.inln--fit img{object-fit:contain}
 figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.09em;color:var(--mute);
@@ -356,7 +356,7 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
   .kv div{grid-template-columns:104px minmax(0,1fr)}
   .prose p{font-size:18.5px;line-height:1.9}
   .lead img{height:min(46vh,340px)}
-  figure.inln img{aspect-ratio:4/3;max-height:none}
+  figure.inln img{max-width:100%;max-height:280px}
   .plist li{grid-template-columns:44px minmax(0,1fr);padding:22px 20px}
   .pager{grid-template-columns:1fr}
   .pager .next{text-align:left}
@@ -389,11 +389,11 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 
 /* ---------------- 详情页图 ---------------- */
 .pshot{margin:36px 0}
-.pshot img{display:block;width:auto;max-width:min(100%,880px);height:auto;margin:0 auto;
+.pshot img{display:block;width:auto;max-width:min(100%,700px);height:auto;margin:0 auto;
   border-radius:16px;border:1px solid var(--line);background:#f2f4f7}
-.pshot figcaption{margin:13px auto 0;max-width:min(100%,880px);font-size:14.5px;line-height:1.6;color:#8a9099}
+.pshot figcaption{margin:13px auto 0;max-width:min(100%,700px);font-size:14.5px;line-height:1.6;color:#8a9099}
 .pshot--photo img{aspect-ratio:16/9;object-fit:cover;width:100%}
-.pshot--crop img{max-height:520px;object-fit:contain;object-position:center;background:var(--panel)}
+.pshot--crop img{max-height:400px;object-fit:contain;object-position:center;background:var(--panel)}
 .pshot--crop figcaption{max-width:100%}
 
 /* ---------------- 详情页小节 ---------------- */
@@ -428,7 +428,7 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 <div class="page page--read">
 <header class="hdr phdr">
   <div class="hdr__in">
-    <p class="kicker">17 / 工具与软件 / 2026</p>
+    <p class="kicker">18 / 工具与软件 / 2026</p>
     <h1>校园课业通</h1>
     <p class="en">Campus course-work prototype</p>
     <p class="hdr__lede">管理员 / 教师 / 学生三角色打通的作业闭环原型：发布、提交、批阅、退回重交，桌面工作台 + 移动端卡片。</p>
@@ -5771,7 +5771,7 @@ npm run smoke
   <a class="next" href="web-builder.html"><span>下一个 →</span><b>离线网页生成工具</b></a>
 </div>
   <footer class="foot">
-    <span>17 / 2026</span>
+    <span>18 / 2026</span>
     <a href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">Source ↗</a>
   </footer>
 </main>
