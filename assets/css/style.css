@@ -420,7 +420,7 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 .phero--model{margin-top:20px}
 
 /* ==================================================================
-   美化增强 · 仅作用于首页页头 / Overview / Directions 与项目详情页内容区
+   美化增强 · 仅作用于首页页头（含项目图自动轮播）/ Directions 与项目详情页内容区
    首页 Works 项目展示（.filters / .feat / .fcard / .subhd / .wrows / .wrow）保持原样
    配色：炭黑页眉 + 暖纸底 + 赭红点缀（编辑排版风格，不改动全局 --accent）
    ================================================================== */
@@ -440,10 +440,15 @@ body{--waccent:#9c4a35;--wline:#e3dcd1;--wpaper:#faf8f4;--wsoft:#f4f0e8}
 .bar__nav .ext{color:#d9d4ca}
 .bar__nav .ext:hover{color:#e8a18a}
 
-/* ---------- 首页页头：暖纸底 + 克制强调 ---------- */
+/* ---------- 首页页头：左文案 + 右项目图自动滑动 ---------- */
 body.index .hdr{
   background:linear-gradient(180deg,var(--wpaper) 0%,#fff 100%);
   border-bottom:1px solid var(--line);
+  padding:72px 0 64px;
+}
+body.index .hdr__in{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,43%);
+  gap:clamp(30px,4.2vw,68px);align-items:center;
 }
 body.index .kicker{
   display:inline-flex;align-items:center;gap:12px;margin-bottom:22px;
@@ -461,49 +466,54 @@ body.index .hdr h1 span{
   font-size:19px;font-weight:400;color:#7c756b;
 }
 body.index .hdr__lede{
-  margin-top:24px;max-width:58ch;padding-left:18px;border-left:1px solid #ded8ce;
+  margin-top:24px;max-width:44ch;padding-left:18px;border-left:1px solid #ded8ce;
   font-size:17px;line-height:1.85;color:#5f5951;
 }
 
-/* ---------- 首页 Overview：主张 + 说明 + 收录标准 ---------- */
-body.index #overview .sec__head{
-  position:relative;margin-bottom:30px;padding-bottom:18px;
+/* 首页页头右侧：项目实拍自动轮播 */
+.hdr__show{min-width:0}
+.hdr__viewport{
+  position:relative;overflow:hidden;aspect-ratio:4/3;
+  background:#efeae1;border:1px solid var(--wline);
+  box-shadow:0 20px 44px -32px rgba(28,24,20,.38);
 }
-body.index #overview .sec__head::after{
-  content:"";position:absolute;left:0;bottom:-1px;width:72px;height:2px;background:var(--waccent);
+.hdr__viewport::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:30%;
+  background:linear-gradient(180deg,transparent,rgba(20,18,16,.34));
+  pointer-events:none;
 }
-body.index #overview .sec__head h2{
-  display:flex;align-items:center;gap:11px;font-weight:600;color:var(--ink);
+.hdr__track{
+  display:flex;height:100%;
+  transition:transform .78s cubic-bezier(.22,.61,.36,1);
+  will-change:transform;
 }
-body.index #overview .sec__head h2::before{
-  content:"";width:6px;height:6px;border-radius:1px;background:var(--waccent);
+.hdr__slide{flex:0 0 100%;height:100%;margin:0}
+.hdr__slide img{width:100%;height:100%;object-fit:cover;display:block}
+.hdr__badge{
+  position:absolute;top:14px;left:14px;z-index:2;
+  padding:4px 10px;background:rgba(28,27,25,.84);color:#f5f2eb;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;
 }
-body.index #overview .sec__head span{color:var(--waccent);font-weight:500}
-body.index #overview .ov-block{
-  position:relative;max-width:84ch;padding:2px 0 2px 28px;
-  border-left:1px solid #ded8ce;
+.hdr__showfoot{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  margin-top:14px;
 }
-body.index #overview .ov-lead{
-  margin:0;font-size:clamp(22px,2.2vw,29px);line-height:1.55;
-  font-weight:600;letter-spacing:-.02em;color:var(--ink);
+.hdr__cap{display:flex;align-items:baseline;gap:10px;min-width:0}
+.hdr__cap i{
+  font-style:normal;font-family:var(--mono);font-size:12px;
+  color:var(--waccent);letter-spacing:.08em;flex:none;
 }
-body.index #overview .ov-lead b{
-  font-weight:700;color:var(--waccent);
-  box-shadow:inset 0 -.26em 0 rgba(156,74,53,.10);
+.hdr__cap b{
+  font-size:14px;font-weight:600;color:var(--ink);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
-body.index #overview .ov-note{
-  margin:14px 0 0;max-width:66ch;font-size:16px;line-height:1.95;
-  color:#655f56;letter-spacing:.01em;
+.hdr__dots{display:flex;gap:5px;flex:none}
+.hdr__dots button{
+  width:10px;height:3px;padding:0;border:0;background:#d8d0c4;cursor:pointer;
+  transition:background .3s,width .3s;
 }
-body.index #overview .ov-tags{
-  display:flex;flex-wrap:wrap;gap:10px 12px;
-  margin:22px 0 0;padding:0;list-style:none;
-}
-body.index #overview .ov-tags li{
-  padding:5px 13px;border:1px solid var(--wline);border-radius:2px;
-  font-family:var(--mono);font-size:12px;letter-spacing:.08em;
-  color:#6b645b;background:var(--wpaper);
-}
+.hdr__dots button:hover{background:#b9ab9a}
+.hdr__dots button.on{width:20px;background:var(--waccent)}
 
 /* ---------- 首页 Directions：方向卡片 ---------- */
 body.index #dirs .sec__head{position:relative;padding-bottom:18px}
@@ -625,6 +635,12 @@ body:not(.index) .pager a span{color:var(--waccent)}
 
 /* ---------- 小屏适配 ---------- */
 @media(max-width:860px){
+  body.index .hdr{padding:56px 0 48px}
+  body.index .hdr__in{grid-template-columns:1fr;gap:34px}
+  .hdr__viewport{aspect-ratio:16/10}
   body.index .hdr__lede,body:not(.index) .hdr.phdr .hdr__lede{font-size:17.5px}
   body.index .hdr h1 span{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){
+  .hdr__track{transition:none}
 }

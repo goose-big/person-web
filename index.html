@@ -428,7 +428,7 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 .phero--model{margin-top:20px}
 
 /* ==================================================================
-   美化增强 · 仅作用于首页页头 / Overview / Directions 与项目详情页内容区
+   美化增强 · 仅作用于首页页头（含项目图自动轮播）/ Directions 与项目详情页内容区
    首页 Works 项目展示（.filters / .feat / .fcard / .subhd / .wrows / .wrow）保持原样
    配色：炭黑页眉 + 暖纸底 + 赭红点缀（编辑排版风格，不改动全局 --accent）
    ================================================================== */
@@ -448,10 +448,15 @@ body{--waccent:#9c4a35;--wline:#e3dcd1;--wpaper:#faf8f4;--wsoft:#f4f0e8}
 .bar__nav .ext{color:#d9d4ca}
 .bar__nav .ext:hover{color:#e8a18a}
 
-/* ---------- 首页页头：暖纸底 + 克制强调 ---------- */
+/* ---------- 首页页头：左文案 + 右项目图自动滑动 ---------- */
 body.index .hdr{
   background:linear-gradient(180deg,var(--wpaper) 0%,#fff 100%);
   border-bottom:1px solid var(--line);
+  padding:72px 0 64px;
+}
+body.index .hdr__in{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,43%);
+  gap:clamp(30px,4.2vw,68px);align-items:center;
 }
 body.index .kicker{
   display:inline-flex;align-items:center;gap:12px;margin-bottom:22px;
@@ -469,49 +474,54 @@ body.index .hdr h1 span{
   font-size:19px;font-weight:400;color:#7c756b;
 }
 body.index .hdr__lede{
-  margin-top:24px;max-width:58ch;padding-left:18px;border-left:1px solid #ded8ce;
+  margin-top:24px;max-width:44ch;padding-left:18px;border-left:1px solid #ded8ce;
   font-size:17px;line-height:1.85;color:#5f5951;
 }
 
-/* ---------- 首页 Overview：主张 + 说明 + 收录标准 ---------- */
-body.index #overview .sec__head{
-  position:relative;margin-bottom:30px;padding-bottom:18px;
+/* 首页页头右侧：项目实拍自动轮播 */
+.hdr__show{min-width:0}
+.hdr__viewport{
+  position:relative;overflow:hidden;aspect-ratio:4/3;
+  background:#efeae1;border:1px solid var(--wline);
+  box-shadow:0 20px 44px -32px rgba(28,24,20,.38);
 }
-body.index #overview .sec__head::after{
-  content:"";position:absolute;left:0;bottom:-1px;width:72px;height:2px;background:var(--waccent);
+.hdr__viewport::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:30%;
+  background:linear-gradient(180deg,transparent,rgba(20,18,16,.34));
+  pointer-events:none;
 }
-body.index #overview .sec__head h2{
-  display:flex;align-items:center;gap:11px;font-weight:600;color:var(--ink);
+.hdr__track{
+  display:flex;height:100%;
+  transition:transform .78s cubic-bezier(.22,.61,.36,1);
+  will-change:transform;
 }
-body.index #overview .sec__head h2::before{
-  content:"";width:6px;height:6px;border-radius:1px;background:var(--waccent);
+.hdr__slide{flex:0 0 100%;height:100%;margin:0}
+.hdr__slide img{width:100%;height:100%;object-fit:cover;display:block}
+.hdr__badge{
+  position:absolute;top:14px;left:14px;z-index:2;
+  padding:4px 10px;background:rgba(28,27,25,.84);color:#f5f2eb;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;
 }
-body.index #overview .sec__head span{color:var(--waccent);font-weight:500}
-body.index #overview .ov-block{
-  position:relative;max-width:84ch;padding:2px 0 2px 28px;
-  border-left:1px solid #ded8ce;
+.hdr__showfoot{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  margin-top:14px;
 }
-body.index #overview .ov-lead{
-  margin:0;font-size:clamp(22px,2.2vw,29px);line-height:1.55;
-  font-weight:600;letter-spacing:-.02em;color:var(--ink);
+.hdr__cap{display:flex;align-items:baseline;gap:10px;min-width:0}
+.hdr__cap i{
+  font-style:normal;font-family:var(--mono);font-size:12px;
+  color:var(--waccent);letter-spacing:.08em;flex:none;
 }
-body.index #overview .ov-lead b{
-  font-weight:700;color:var(--waccent);
-  box-shadow:inset 0 -.26em 0 rgba(156,74,53,.10);
+.hdr__cap b{
+  font-size:14px;font-weight:600;color:var(--ink);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
-body.index #overview .ov-note{
-  margin:14px 0 0;max-width:66ch;font-size:16px;line-height:1.95;
-  color:#655f56;letter-spacing:.01em;
+.hdr__dots{display:flex;gap:5px;flex:none}
+.hdr__dots button{
+  width:10px;height:3px;padding:0;border:0;background:#d8d0c4;cursor:pointer;
+  transition:background .3s,width .3s;
 }
-body.index #overview .ov-tags{
-  display:flex;flex-wrap:wrap;gap:10px 12px;
-  margin:22px 0 0;padding:0;list-style:none;
-}
-body.index #overview .ov-tags li{
-  padding:5px 13px;border:1px solid var(--wline);border-radius:2px;
-  font-family:var(--mono);font-size:12px;letter-spacing:.08em;
-  color:#6b645b;background:var(--wpaper);
-}
+.hdr__dots button:hover{background:#b9ab9a}
+.hdr__dots button.on{width:20px;background:var(--waccent)}
 
 /* ---------- 首页 Directions：方向卡片 ---------- */
 body.index #dirs .sec__head{position:relative;padding-bottom:18px}
@@ -633,34 +643,65 @@ body:not(.index) .pager a span{color:var(--waccent)}
 
 /* ---------- 小屏适配 ---------- */
 @media(max-width:860px){
+  body.index .hdr{padding:56px 0 48px}
+  body.index .hdr__in{grid-template-columns:1fr;gap:34px}
+  .hdr__viewport{aspect-ratio:16/10}
   body.index .hdr__lede,body:not(.index) .hdr.phdr .hdr__lede{font-size:17.5px}
   body.index .hdr h1 span{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){
+  .hdr__track{transition:none}
 }
 </style>
 <meta name="theme-color" content="#ffffff">
 
 </head>
 <body class="index">
-<header class="bar"><div class="bar__in"><a class="bar__brand" href="index.html">项目档案<i>Project Archive</i></a><nav class="bar__nav"><a href="#overview" class="on">概览</a><a href="#works">项目</a><a href="#dirs">方向</a><span class="bar__sp"></span><a class="ext" href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">GitHub ↗</a><a class="ext" href="https://github.com/goose-big" target="_blank" rel="noopener">Profile ↗</a></nav></div></header>
+<header class="bar"><div class="bar__in"><a class="bar__brand" href="index.html">项目档案<i>Project Archive</i></a><nav class="bar__nav"><a href="#works" class="on">项目</a><a href="#dirs">方向</a><span class="bar__sp"></span><a class="ext" href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">GitHub ↗</a><a class="ext" href="https://github.com/goose-big" target="_blank" rel="noopener">Profile ↗</a></nav></div></header>
 <div class="page">
 <header class="hdr">
   <div class="hdr__in">
-    <p class="kicker">Project Archive · 2024—2026</p>
-    <h1>项目档案<span>嵌入式 · 机器人 · 数据</span></h1>
-    <p class="hdr__lede">22 个项目，按编号一页一项：现场图、文档与实测记录。</p>
+    <div class="hdr__copy">
+      <p class="kicker">Project Archive · 2024—2026</p>
+      <h1>项目档案<span>嵌入式 · 机器人 · 数据</span></h1>
+      <p class="hdr__lede">22 个项目，按编号一页一项：现场图、文档与实测记录。</p>
+    </div>
+    <div class="hdr__show" aria-label="项目实拍图片自动轮播">
+      <div class="hdr__viewport">
+        <span class="hdr__badge">PROJECT IMAGES</span>
+        <div class="hdr__track">
+          <figure class="hdr__slide" data-no="01" data-title="仿生海蜇机器人"><img src="assets/img/jellyfish/card.webp" alt="仿生海蜇机器人"></figure>
+          <figure class="hdr__slide" data-no="02" data-title="四足攀爬机器人 + 三自由度机械臂"><img src="assets/img/climbing-robot/card.webp" alt="四足攀爬机器人"></figure>
+          <figure class="hdr__slide" data-no="03" data-title="仿生螃蟹八足机器人"><img src="assets/img/crab/card.webp" alt="仿生螃蟹八足机器人"></figure>
+          <figure class="hdr__slide" data-no="04" data-title="仿生鱿鱼水下多模态抓取机器人"><img src="assets/img/bionic-squid/card.webp" alt="仿生鱿鱼水下多模态抓取机器人"></figure>
+          <figure class="hdr__slide" data-no="05" data-title="ESP32 蓝牙自定义小键盘"><img src="assets/img/macro-keypad/card.webp" alt="ESP32 蓝牙自定义小键盘"></figure>
+          <figure class="hdr__slide" data-no="06" data-title="青少年柔性扁平足主动康复鞋垫系统"><img src="assets/img/insole-rehab/card.webp" alt="青少年柔性扁平足主动康复鞋垫系统"></figure>
+          <figure class="hdr__slide" data-no="07" data-title="手势控制智能小车"><img src="assets/img/gesture-car/card.webp" alt="手势控制智能小车"></figure>
+          <figure class="hdr__slide" data-no="08" data-title="模块化履带机器人森林水体汞迁移感知系统"><img src="assets/img/tano-mercury/card.webp" alt="模块化履带机器人森林水体汞迁移感知系统"></figure>
+          <figure class="hdr__slide" data-no="09" data-title="16 通道 EEG 脑电采集与实验平台"><img src="assets/img/eeg-platform/card.webp" alt="16 通道 EEG 脑电采集与实验平台"></figure>
+          <figure class="hdr__slide" data-no="10" data-title="全向球蛇形机器人"><img src="assets/img/snake-ball/card.webp" alt="全向球蛇形机器人"></figure>
+        </div>
+      </div>
+      <div class="hdr__showfoot">
+        <span class="hdr__cap"><i>01</i><b>仿生海蜇机器人</b></span>
+        <span class="hdr__dots" role="tablist" aria-label="切换项目图片">
+          <button type="button" class="on" aria-label="第 1 张" aria-selected="true"></button>
+          <button type="button" aria-label="第 2 张" aria-selected="false"></button>
+          <button type="button" aria-label="第 3 张" aria-selected="false"></button>
+          <button type="button" aria-label="第 4 张" aria-selected="false"></button>
+          <button type="button" aria-label="第 5 张" aria-selected="false"></button>
+          <button type="button" aria-label="第 6 张" aria-selected="false"></button>
+          <button type="button" aria-label="第 7 张" aria-selected="false"></button>
+          <button type="button" aria-label="第 8 张" aria-selected="false"></button>
+          <button type="button" aria-label="第 9 张" aria-selected="false"></button>
+          <button type="button" aria-label="第 10 张" aria-selected="false"></button>
+        </span>
+      </div>
+    </div>
   </div>
 </header>
 
 <main class="main">
-  <section class="sec" id="overview">
-    <div class="sec__head"><h2>Overview</h2><span>01 / 03</span></div>
-    <div class="ov-block">
-      <p class="ov-lead">这里只收录<b>做完并且能跑</b>的东西。</p>
-      <p class="ov-note">从仿生机构、嵌入式硬件到感知算法与离线工具，每一项都留下完整的设计文档、实测数据与调试记录。</p>
-      <ul class="ov-tags"><li>实物验证</li><li>文档齐备</li><li>数据可复现</li></ul>
-    </div>
-  </section>
-
   <section class="sec" id="works">
     <div class="sec__head"><h2>Works</h2><span><b id="count">22</b> 项</span></div>
     <div class="filters"><button data-cat="全部" aria-pressed="true">全部</button><button data-cat="机器人" aria-pressed="false">机器人</button><button data-cat="嵌入式硬件" aria-pressed="false">嵌入式硬件</button><button data-cat="数据与算法" aria-pressed="false">数据与算法</button><button data-cat="工具与软件" aria-pressed="false">工具与软件</button></div>
@@ -886,7 +927,7 @@ body:not(.index) .pager a span{color:var(--waccent)}
   </section>
 
   <section class="sec" id="dirs">
-    <div class="sec__head"><h2>Directions</h2><span>03 / 03</span></div>
+    <div class="sec__head"><h2>Directions</h2><span>02 / 02</span></div>
     <div class="dirs"><div class="dir"><i>07 PROJECTS</i><b>机器人</b><span>仿生结构与多舵机协同：从机构设计一路走到闭环控制。</span></div><div class="dir"><i>05 PROJECTS</i><b>嵌入式硬件</b><span>板级与固件层：驱动、HID、显示、低功耗与自检。</span></div><div class="dir"><i>06 PROJECTS</i><b>数据与算法</b><span>采集系统加建模验证：信号处理、特征工程与风险判断。</span></div><div class="dir"><i>04 PROJECTS</i><b>工具与软件</b><span>零依赖的单文件工具，纯前端也能离线跑起来。</span></div></div>
   </section>
 
@@ -897,6 +938,41 @@ body:not(.index) .pager a span{color:var(--waccent)}
 </div>
 <script>(function(){
   'use strict';
+
+  /* ---------- 首页页头：项目图自动滑动轮播 ---------- */
+  var show = document.querySelector('.hdr__show');
+  if(show){
+    var track = show.querySelector('.hdr__track');
+    var slides = Array.prototype.slice.call(show.querySelectorAll('.hdr__slide'));
+    var capNo = show.querySelector('.hdr__cap i');
+    var capTitle = show.querySelector('.hdr__cap b');
+    var dots = Array.prototype.slice.call(show.querySelectorAll('.hdr__dots button'));
+    var idx = 0, timer = null, delay = 3600;
+    function go(i){
+      idx = (i + slides.length) % slides.length;
+      if(track) track.style.transform = 'translateX(-' + (idx * 100) + '%)';
+      var cur = slides[idx];
+      if(capNo) capNo.textContent = cur.getAttribute('data-no');
+      if(capTitle) capTitle.textContent = cur.getAttribute('data-title');
+      dots.forEach(function(d, k){
+        d.classList.toggle('on', k === idx);
+        d.setAttribute('aria-selected', k === idx ? 'true' : 'false');
+      });
+    }
+    function start(){
+      stop();
+      if(slides.length > 1) timer = setInterval(function(){ go(idx + 1); }, delay);
+    }
+    function stop(){ if(timer){ clearInterval(timer); timer = null; } }
+    dots.forEach(function(d, k){
+      d.addEventListener('click', function(){ go(k); start(); });
+    });
+    show.addEventListener('mouseenter', stop);
+    show.addEventListener('mouseleave', start);
+    document.addEventListener('visibilitychange', function(){ document.hidden ? stop() : start(); });
+    go(0);
+    start();
+  }
 
   /* ---------- 方向筛选（卡片 + 行式索引同时生效） ---------- */
   var chips = Array.prototype.slice.call(document.querySelectorAll('.filters button'));
