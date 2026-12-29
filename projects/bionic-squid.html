@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.className+=' js'</script>
+<title>仿生鱿鱼 · 河道水质巡检 · 项目档案</title>
+<meta name="description" content="3D 打印的鱼雷形外壳 + 四组可动鳍片，在水面做仿生航行；遥控与水质遥测走自己写的 HC-12 协议，pH / TDS / 溶解氧 / 微塑料一起回传。">
+<style>/* ------------------------------------------------------------------
+   person-web · 宽画布 + 干净配色（白底 / 中性灰 / 单一蓝强调）+ 大字号
+   字体走大厂官网的系统栈：Inter → SF Pro → PingFang / MiSans / HarmonyOS
+   ------------------------------------------------------------------ */
+:root{
+  --bg:#ffffff;
+  --paper:#ffffff;
+  --panel:#f5f7fa;
+  --ink:#0b0d10;
+  --dim:#3f434a;
+  --mute:#7b818a;
+  --line:#e5e8ec;
+  --line-2:#eef0f3;
+  --accent:#2450d8;
+  --accent-2:#6f8ce0;
+  --pale:#f4f6f9;
+  --pale-2:#e6ebf2;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+  --sans:"Inter","SF Pro Display","SF Pro Text","Helvetica Neue","Segoe UI",
+    "PingFang SC","MiSans","HarmonyOS Sans SC","vivo Sans","Source Han Sans SC",
+    "Noto Sans SC","Microsoft YaHei",sans-serif;
+  --max:1240px;
+  --pad:clamp(22px,4.2vw,56px);
+}
+*{box-sizing:border-box}
+html{font-size:18px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+  font-size:18px;line-height:1.75;-webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility}
+img{max-width:100%}
+a{color:inherit;text-decoration:none}
+
+::selection{background:#d9e2ff;color:#0b0d10}
+
+/* ---------------- 单列容器 ---------------- */
+.page{max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
+
+/* ---------------- 页头 ---------------- */
+.hdr{padding:84px 0 56px;border-bottom:1px solid var(--line)}
+.hdr__in{max-width:1240px}
+.kicker{margin:0 0 26px;font-family:var(--mono);font-size:12.5px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--mute)}
+.hdr h1{margin:0;font-size:clamp(48px,5.6vw,92px);line-height:1.04;font-weight:600;
+  letter-spacing:-.035em;color:var(--ink)}
+.hdr h1 span{display:block;margin-top:18px;font-size:22px;line-height:1.5;font-weight:400;
+  letter-spacing:0;color:var(--dim)}
+.hdr__lede{margin:30px 0 0;max-width:74ch;font-size:22px;line-height:1.75;color:var(--dim)}
+.en{margin:16px 0 0;font-family:var(--mono);font-size:14px;letter-spacing:.03em;color:var(--mute)}
+
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:14px 32px;margin-top:40px;
+  font-family:var(--mono);font-size:14.5px;letter-spacing:.05em}
+.nav a{color:var(--mute);padding-bottom:4px;border-bottom:1px solid transparent;transition:color .25s,border-color .25s}
+.nav a:hover{color:var(--ink)}
+.nav a.on{color:var(--ink);border-bottom-color:var(--ink)}
+.nav__sp{flex:1 1 auto}
+.nav .ext{color:var(--dim)}
+.nav .ext:hover{color:var(--accent)}
+
+.backlink{display:inline-block;margin:0 0 26px;font-family:var(--mono);font-size:13px;
+  letter-spacing:.07em;color:var(--mute);transition:color .25s}
+.backlink:hover{color:var(--accent)}
+
+/* 项目页页头下方的规格两栏 */
+.meta2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px;
+  margin-top:44px;padding-top:36px;border-top:1px solid var(--line)}
+.meta2 h3{margin:0 0 18px;font-family:var(--mono);font-size:12px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--mute);font-weight:400}
+.kv{display:grid;gap:12px;margin:0}
+.kv div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px}
+.kv dt{font-size:13.5px;color:var(--mute);font-family:var(--mono);letter-spacing:.05em}
+.kv dd{margin:0;font-size:16.5px;line-height:1.6;color:var(--ink)}
+.stacklist{display:flex;flex-wrap:wrap;gap:9px}
+.stacklist span{font-family:var(--mono);font-size:12px;letter-spacing:.03em;color:#3f444c;
+  border:1px solid var(--line);background:#fafbfc;padding:7px 13px;border-radius:999px}
+.tags{display:flex;flex-wrap:wrap;gap:9px;margin-top:28px}
+.tags span{font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:#3f444c;
+  border:1px solid var(--line);background:#fafbfc;padding:7px 13px;border-radius:999px}
+
+
+/* ---------------- 全站页眉 ---------------- */
+.bar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.88);
+  -webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px);
+  border-bottom:1px solid var(--line)}
+.bar__in{max-width:var(--max);margin:0 auto;padding:0 var(--pad);min-height:66px;
+  display:flex;align-items:center;gap:34px}
+.bar__brand{display:flex;align-items:baseline;gap:11px;font-size:17.5px;font-weight:600;
+  letter-spacing:-.012em;color:var(--ink);white-space:nowrap}
+.bar__brand i{font-style:normal;font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--mute)}
+.bar__nav{display:flex;align-items:center;gap:28px;margin-left:auto;
+  font-family:var(--mono);font-size:13.5px;letter-spacing:.05em}
+.bar__nav a{color:var(--mute);transition:color .22s}
+.bar__nav a:hover{color:var(--ink)}
+.bar__nav a.on{color:var(--ink)}
+.bar__nav .ext{color:var(--dim)}
+.bar__nav .ext:hover{color:var(--accent)}
+.bar__sp{flex:0 0 28px}
+
+/* 详情页：窄一档的阅读容器 */
+.bar--read .bar__in{max-width:var(--max)}
+.page--read{max-width:var(--max)}
+.page--read .hdr{padding:72px 0 44px}
+.page--read .main{padding:46px 0 40px}
+.page--read .hdr__in{max-width:none}
+.page--read .hdr h1{font-size:clamp(44px,4.4vw,68px)}
+.page--read .prose p{max-width:74ch}
+.page--read .brief__text{max-width:none}
+
+/* ---------------- 主体 ---------------- */
+.main{padding:68px 0 40px}
+.sec{margin:0 0 96px}
+.sec:last-of-type{margin-bottom:40px}
+.sec__head{display:flex;justify-content:space-between;align-items:baseline;
+  margin:0 0 32px;padding-bottom:15px;border-bottom:1px solid var(--line)}
+.sec__head h2{margin:0;font-family:var(--mono);font-size:15px;font-weight:500;
+  letter-spacing:.18em;text-transform:uppercase;color:#2b2f36}
+.sec__head span{font-family:var(--mono);font-size:13px;letter-spacing:.08em;color:var(--mute)}
+.sec__head b{color:var(--ink)}
+
+/* 概览 */
+.brief__text{margin:0 0 46px;max-width:60ch;font-size:26px;line-height:1.72;
+  letter-spacing:-.012em;color:var(--ink)}
+.brief__text b{font-weight:600;box-shadow:inset 0 -.42em 0 #dfe7ff}
+.brief{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:24px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.stat{background:var(--paper);padding:28px 28px 24px}
+.stat b{display:block;font-size:52px;line-height:1.02;font-weight:600;letter-spacing:-.03em;color:var(--ink)}
+.stat span{display:block;margin-top:10px;font-size:15px;color:var(--mute)}
+.card-pale{display:flex;flex-direction:column;justify-content:space-between;gap:28px;
+  padding:30px;border-radius:18px;background:var(--pale);border:1px solid var(--line)}
+.card-pale .pill{display:inline-block;align-self:flex-start;font-family:var(--mono);font-size:11px;
+  letter-spacing:.18em;text-transform:uppercase;color:#4c525c;background:#fff;
+  border:1px solid var(--line);padding:7px 14px;border-radius:999px}
+.card-pale b{display:block;font-size:23px;font-weight:600;margin:0 0 10px;color:var(--ink);
+  letter-spacing:-.012em}
+.card-pale p{margin:0;font-size:16.5px;line-height:1.72;color:#4b5058}
+
+/* 筛选 */
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 32px}
+.filters button{font-family:var(--mono);font-size:13px;letter-spacing:.05em;color:#4d525a;
+  background:#fff;border:1px solid var(--line);padding:9px 18px;border-radius:999px;
+  cursor:pointer;transition:all .22s}
+.filters button:hover{border-color:#c8ccd4;color:var(--ink)}
+.filters button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* 精选卡片 */
+.feat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:0 0 64px}
+.fcard{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;
+  border:1px solid var(--line);background:var(--paper);
+  transition:transform .5s cubic-bezier(.2,.7,.3,1),box-shadow .5s,border-color .3s}
+.fcard:hover{transform:translateY(-6px) scale(1.02);border-color:#d3d8e0;
+  box-shadow:0 26px 50px -26px rgba(11,13,16,.28)}
+.fcard__media{position:relative;display:block;overflow:hidden;background:#f0f2f5}
+.fcard__bg{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;
+  transition:transform .85s cubic-bezier(.2,.7,.3,1)}
+.fcard:hover .fcard__bg{transform:scale(1.07)}
+.fcard__top{display:flex;justify-content:space-between;align-items:baseline;
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:#8a9099}
+.fcard__top i{font-style:normal;color:#4b505a}
+.fcard__body{display:flex;flex-direction:column;gap:11px;flex:1;
+  padding:20px 22px 20px;background:var(--pale)}
+.fcard__body b{font-size:26px;line-height:1.28;font-weight:600;letter-spacing:-.022em;color:var(--ink)}
+.fcard__body p{margin:0;font-size:15.5px;line-height:1.66;color:#4b505a;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fcard__foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;
+  padding-top:14px;border-top:1px solid rgba(11,13,16,.1);
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:#40454e;text-transform:uppercase}
+.fcard__foot .more{transition:transform .35s cubic-bezier(.2,.7,.3,1)}
+.fcard:hover .fcard__foot .more{transform:translateX(5px)}
+
+/* 行式索引 */
+.wrow__thumb--ph{display:flex;flex-direction:column;justify-content:space-between;
+  padding:18px 20px;background:linear-gradient(160deg,#f7f9fc,#eef1f6);
+  border:1px solid var(--line)}
+.wrow__thumb--ph i{font-style:normal;font-family:var(--mono);font-size:34px;line-height:1;
+  letter-spacing:-.02em;color:#aab3c0}
+.wrow__thumb--ph em{font-style:normal;font-family:var(--mono);font-size:10.5px;
+  letter-spacing:.18em;color:#98a1ae;text-transform:uppercase}
+.subhd{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 6px;
+  padding-bottom:15px;border-bottom:1px solid var(--line)}
+.subhd span{font-family:var(--mono);font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:#2b2f36}
+.subhd i{font-style:normal;font-family:var(--mono);font-size:12.5px;letter-spacing:.07em;color:var(--mute)}
+.wrows{display:block}
+.wrow{display:grid;grid-template-columns:320px 132px minmax(0,1fr);gap:40px;align-items:start;
+  padding:36px 0;border-bottom:1px solid var(--line-2);transition:background .3s}
+.wrow:hover{background:#f7f9fc}
+.wrow__meta{display:grid;gap:7px;padding-top:4px;font-family:var(--mono);font-size:12px;
+  letter-spacing:.11em;color:#8a9099}
+.wrow__meta i{font-style:normal;font-size:14.5px;color:#2f343b}
+.wrow__body b{display:flex;align-items:baseline;gap:11px;font-size:26px;font-weight:600;
+  letter-spacing:-.024em;color:var(--ink);transition:color .28s}
+.wrow__body b i{font-style:normal;font-size:16px;color:#a7adb5;transition:transform .3s,color .3s}
+.wrow:hover .wrow__body b{color:var(--accent)}
+.wrow:hover .wrow__body b i{transform:translate(2px,-2px);color:var(--accent)}
+.wrow__desc{display:block;margin:10px 0 16px;max-width:74ch;font-size:17.5px;line-height:1.72;
+  color:#4f545c;transition:color .28s}
+.wrow:hover .wrow__desc{color:#2f343b}
+.wrow__tags{display:flex;flex-wrap:wrap;gap:9px}
+.wrow__tags span{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:#454a52;
+  border:1px solid var(--line);background:#fafbfc;padding:6px 12px;border-radius:999px}
+.wrow__thumb{display:block;aspect-ratio:3/2;border-radius:12px;overflow:hidden;
+  border:1px solid var(--line);background:#f2f4f7}
+.wrow__thumb img{width:100%;height:100%;object-fit:cover;
+  transition:transform .7s cubic-bezier(.2,.7,.3,1)}
+.wrow:hover .wrow__thumb img{transform:scale(1.06)}
+
+/* 方向 */
+.dirs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;
+  background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.dir{background:var(--paper);padding:28px 26px 30px}
+.dir i{display:block;font-style:normal;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:.16em;color:#8a9099}
+.dir b{display:block;margin:15px 0 11px;font-size:23px;font-weight:600;color:var(--ink);
+  letter-spacing:-.02em}
+.dir span{display:block;font-size:15.5px;line-height:1.7;color:var(--mute)}
+
+/* ---------------- 项目页：首图 + 正文 ---------------- */
+.lead{margin:0 0 52px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.lead img{display:block;width:100%;height:min(64vh,680px);object-fit:cover;background:#f2f4f7}
+.lead--fit img{object-fit:contain}
+.lead figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.09em;color:var(--mute);
+  padding:13px 18px;border-top:1px solid var(--line-2);text-transform:uppercase}
+
+/* 正文：段落控行宽，插图吃满整幅 */
+.prose{max-width:none}
+.prose p{margin:0 0 28px;max-width:74ch;font-size:21px;line-height:1.95;color:#282c33}
+.prose p:last-child{margin-bottom:0}
+.prose b,.prose strong{font-weight:600;color:#0b0d10}
+
+figure.inln{width:100%;margin:18px 0 38px;border-radius:16px;overflow:hidden;
+  border:1px solid var(--line);background:#fff}
+figure.inln img{display:block;width:auto;max-width:min(100%,620px);max-height:340px;margin:0 auto;
+  height:auto;object-fit:contain;background:#f2f4f7}
+figure.inln--fit img{object-fit:contain}
+figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.09em;color:var(--mute);
+  padding:13px 18px;border-top:1px solid var(--line-2);text-transform:uppercase}
+
+/* 设计要点 */
+.plist{list-style:none;margin:0;padding:0;display:grid;gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.plist li{display:grid;grid-template-columns:60px minmax(0,1fr);gap:20px;
+  padding:26px 28px;background:var(--paper)}
+.plist .idx{font-family:var(--mono);font-size:12.5px;letter-spacing:.1em;color:#a7adb5;padding-top:6px}
+.plist h4{margin:0 0 9px;font-size:20px;font-weight:600;color:var(--ink);letter-spacing:-.015em}
+.plist p{margin:0;font-size:16.5px;line-height:1.75;color:#4f545c}
+
+/* 文档 */
+.docs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:0 52px}
+.docs li{padding:17px 0;border-top:1px solid var(--line-2);font-size:17px;color:var(--ink)}
+.docs li span{display:block;margin-top:6px;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:.05em;color:var(--mute)}
+
+/* 代码 */
+.file{margin:0 0 16px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fafbfc}
+.file__bar{display:flex;align-items:center;gap:16px;padding:16px 20px;cursor:pointer;
+  list-style:none;font-size:14.5px;color:#2f343b}
+.file__bar::-webkit-details-marker{display:none}
+.file__name{font-family:var(--mono);font-size:14px;color:#12151a}
+.file__note{font-size:13.5px;color:var(--mute)}
+.file__copy{margin-left:auto;font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;
+  color:#3f444c;background:#fff;border:1px solid var(--line);border-radius:999px;
+  padding:7px 14px;cursor:pointer;transition:all .2s}
+.file__copy:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.file pre{margin:0;padding:22px 24px;overflow:auto;background:#f6f8fa;
+  border-top:1px solid var(--line-2)}
+.file code{font-family:var(--mono);font-size:14px;line-height:1.7;color:#1d2026}
+.filedl{display:flex;justify-content:space-between;gap:20px;align-items:center;
+  padding:17px 20px;margin:0 0 14px;border:1px dashed var(--line);border-radius:14px;
+  font-size:15px;color:#3f444c}
+.filedl a{font-family:var(--mono);font-size:12.5px;color:var(--accent)}
+.filedl a:hover{text-decoration:underline}
+
+.note{margin:36px 0 0;padding:24px 26px;border-left:2px solid var(--accent);
+  background:#f5f7fa;border-radius:0 12px 12px 0;font-size:17px;line-height:1.75;color:#3f444c}
+
+/* 上下页 */
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:68px 0 0}
+.pager a{display:block;padding:26px 28px;border:1px solid var(--line);border-radius:16px;
+  background:var(--paper);transition:all .28s}
+.pager a:hover{border-color:#d3d8e0;background:#fafbfc}
+.pager a span{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.11em;
+  color:var(--mute);margin-bottom:11px}
+.pager a b{display:block;font-size:21px;font-weight:600;line-height:1.35;color:var(--ink);
+  letter-spacing:-.015em}
+.pager .next{text-align:right}
+
+/* 页脚 */
+.foot{display:flex;flex-wrap:wrap;gap:24px;align-items:center;margin-top:80px;padding:28px 0 44px;
+  border-top:1px solid var(--line);font-family:var(--mono);font-size:12.5px;letter-spacing:.09em;
+  color:var(--mute);text-transform:uppercase}
+.foot a{color:#5d626a}
+.foot a:hover{color:var(--accent)}
+
+/* 灯箱 */
+.lb{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
+  background:rgba(10,11,13,.95);opacity:0;pointer-events:none;transition:opacity .3s;cursor:zoom-out}
+.lb.on{opacity:1;pointer-events:auto}
+.lb img{max-width:92vw;max-height:82vh;border-radius:10px;box-shadow:0 30px 80px -30px #000}
+.lb figcaption{position:absolute;bottom:26px;left:0;right:0;text-align:center;
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.09em;color:#b5bac2}
+
+/* reveal：内容默认可见，JS 正常才做一次淡入 */
+.js .rv{opacity:1;transform:none}
+.js .rv.in{animation:rvIn .55s cubic-bezier(.2,.7,.3,1) both}
+@keyframes rvIn{from{opacity:.45;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.js .rv.in{animation:none}}
+
+/* ---------------- 响应式 ---------------- */
+@media(max-width:1120px){
+  .page{padding:0 32px}
+  .feat{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wrow{grid-template-columns:220px 96px minmax(0,1fr);gap:24px}
+  .dirs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:860px){
+  html{font-size:17px}
+  .page{padding:0 22px}
+  .hdr{padding:64px 0 40px}
+  .hdr h1 span{font-size:18px}
+  .hdr__lede{font-size:18.5px}
+  .kicker{font-size:11.5px}
+  .nav{gap:10px 20px;font-size:12.5px}
+  .bar__in{min-height:58px;gap:16px}
+  .bar__brand{font-size:16px}
+  .bar__brand i{display:none}
+  .bar__nav{gap:16px;font-size:11.5px}
+  .bar__nav .ext:last-child{display:none}
+  .nav__sp{display:none}
+  .main{padding:44px 0 30px}
+  .brief{grid-template-columns:1fr}
+  .brief__text{font-size:21px}
+  .stat b{font-size:40px}
+  .sec{margin-bottom:64px}
+  .sec__head h2{font-size:13px}
+  .feat{gap:14px}
+  .fcard__body{padding:16px}
+  .fcard__body b{font-size:20px}
+  .fcard__body p{font-size:14px}
+  .wrow{grid-template-columns:56px minmax(0,1fr);gap:16px;padding:26px 0}
+  .wrow__thumb{display:none}
+  .wrow__body b{font-size:21px}
+  .wrow__desc{font-size:16px}
+  .dirs{grid-template-columns:1fr}
+  .docs{grid-template-columns:1fr;gap:0}
+  .meta2{grid-template-columns:1fr;gap:30px}
+  .kv div{grid-template-columns:104px minmax(0,1fr)}
+  .prose p{font-size:18.5px;line-height:1.9}
+  .lead img{height:min(46vh,340px)}
+  figure.inln img{max-width:100%;max-height:280px}
+  .plist li{grid-template-columns:44px minmax(0,1fr);padding:22px 20px}
+  .pager{grid-template-columns:1fr}
+  .pager .next{text-align:left}
+}
+
+/* ---------------- 三维模型查看器 ---------------- */
+.phero{margin:0 0 4px}
+.viewer{position:relative;aspect-ratio:16/9;border:1px solid var(--line);border-radius:22px;
+  overflow:hidden;background:radial-gradient(120% 130% at 28% 18%,#ffffff 0%,#f1f4f8 52%,#e4eaf1 100%);
+  box-shadow:0 30px 70px -55px rgba(15,23,42,.5)}
+.viewer__stage{position:absolute;inset:0}
+.viewer__stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.viewer__stage canvas:active{cursor:grabbing}
+.viewer__poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  transition:opacity .32s ease;filter:saturate(.98)}
+.viewer.is-ready .viewer__poster{opacity:0}
+.viewer__load{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);
+  font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#94A0AE}
+.viewer.is-ready .viewer__load,.viewer.is-fail .viewer__load{display:none}
+.viewer__badge{position:absolute;top:18px;left:20px;z-index:3;font-family:var(--mono);font-size:11px;
+  letter-spacing:.16em;text-transform:uppercase;color:#2b2f36;background:rgba(255,255,255,.86);
+  border:1px solid var(--line);backdrop-filter:blur(8px);padding:7px 13px;border-radius:999px}
+.viewer__hint{position:absolute;bottom:18px;left:20px;z-index:3;font-family:var(--mono);font-size:12px;
+  letter-spacing:.05em;color:#6d7581;background:rgba(255,255,255,.8);padding:6px 12px;border-radius:999px}
+.viewer__reset{position:absolute;bottom:14px;right:16px;z-index:3;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:.08em;color:#3b414a;background:rgba(255,255,255,.9);border:1px solid var(--line);
+  padding:7px 13px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
+.viewer__reset:hover{background:#0b0d10;color:#fff;border-color:#0b0d10}
+.pcap{margin:14px 0 0;font-family:var(--mono);font-size:12.5px;letter-spacing:.05em;color:#8a9099}
+
+/* ---------------- 详情页图 ---------------- */
+.pshot{margin:36px 0}
+.pshot img{display:block;width:auto;max-width:min(100%,700px);height:auto;margin:0 auto;
+  border-radius:16px;border:1px solid var(--line);background:#f2f4f7}
+.pshot figcaption{margin:13px auto 0;max-width:min(100%,700px);font-size:14.5px;line-height:1.6;color:#8a9099}
+.pshot--photo img{aspect-ratio:16/9;object-fit:cover;width:100%}
+.pshot--crop img{max-height:400px;object-fit:contain;object-position:center;background:var(--panel)}
+.pshot--crop figcaption{max-width:100%}
+
+/* ---------------- 详情页小节 ---------------- */
+.sec__head h2 i{font-style:normal;margin-left:12px;font-family:var(--sans);font-size:13px;
+  letter-spacing:.08em;color:var(--mute)}
+.kv--wide{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px}
+.kv--wide div{grid-template-columns:132px minmax(0,1fr);gap:18px;padding:14px 0;
+  border-bottom:1px solid var(--line-2);align-items:baseline}
+.kv--wide dt{padding-top:2px}
+.kv--wide dd{font-size:17px}
+@media(max-width:1120px){.kv--wide{grid-template-columns:1fr;gap:0}}
+
+/* 模块与型号表 */
+.mods{width:100%;border-collapse:collapse;margin:0 0 34px}
+.mods th,.mods td{text-align:left;vertical-align:top;padding:14px 18px 14px 0;
+  border-bottom:1px solid var(--line-2);font-size:16.5px;line-height:1.7}
+.mods thead th{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:11px}
+.mods tbody th{width:34%;font-weight:600;color:var(--ink);padding-right:26px}
+.mods td{color:#3f434a}
+@media(max-width:860px){.mods tbody th{width:42%}.mods th,.mods td{font-size:15.5px;padding:12px 12px 12px 0}}
+
+
+
+/* 首屏：整机大图之后接可旋转模型 */
+.phero--model{margin-top:20px}
+</style>
+
+</head>
+<body class="">
+<header class="bar bar--read"><div class="bar__in"><a class="bar__brand" href="../index.html">项目档案<i>Project Archive</i></a><nav class="bar__nav"><a href="../index.html">← 全部项目</a><span class="bar__sp"></span><a class="ext" href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">GitHub ↗</a><a class="ext" href="https://github.com/goose-big" target="_blank" rel="noopener">Profile ↗</a></nav></div></header>
+<div class="page page--read">
+<header class="hdr phdr">
+  <div class="hdr__in">
+    <p class="kicker">05 / 机器人 / 2026</p>
+    <h1>仿生鱿鱼 · 河道水质巡检</h1>
+    <p class="en">Bionic squid · river water-quality patrol</p>
+    <p class="hdr__lede">3D 打印的鱼雷形外壳 + 四组可动鳍片，在水面做仿生航行；遥控与水质遥测走自己写的 HC-12 协议，pH / TDS / 溶解氧 / 微塑料一起回传。</p>
+    <div class="tags"><span>仿生外形</span><span>HC-12</span><span>水质遥测</span><span>弹性鳍</span></div>
+  </div>
+</header>
+<div class="phero"><figure class="pshot pshot--crop" style="margin:0"><img src="../assets/img/bionic-squid/01.webp" alt="整机实物全貌：鱼雷形 3D 打印外壳平放在地面，机身两侧各两片白色弹性鳍，橙色救生圈就是水池里的试验区边界" fetchpriority="high" decoding="async"><figcaption>整机实物全貌：鱼雷形 3D 打印外壳平放在地面，机身两侧各两片白色弹性鳍，橙色救生圈就是水池里的试验区边界</figcaption></figure></div>
+
+<main class="main">
+  <section class="sec rv"><div class="sec__head"><h2>Overview<i>概览</i></h2><span>01 / 04</span></div><div class="prose"><p>链路两端各一片 ESP32，中间是 HC-12 透传模块（9600 波特）。透传本身不管可靠性，所以协议自己写：指令帧 0xD6 开头，含递增序号、指令 id、参数与校验字节；接收端解析后回 0xB7 + 0xFE 的 ACK，把原始序号回带。</p><figure class="pshot"><img src="../assets/img/bionic-squid/02.webp" alt="水面试跑：整机半浸在水池里，鳍片张开拍动，机身内部指示灯亮着" loading="lazy" decoding="async"><figcaption>水面试跑：整机半浸在水池里，鳍片张开拍动，机身内部指示灯亮着</figcaption></figure><p>发送端维护 pending 指令，超过重试时间就重发，最多 10 次；同样的指令在 3 秒内重复到达只执行一次，避免重发导致动作叠加。链路空闲 5.2 秒会打印“未收到有效传感器帧”。</p><p>回程是遥测帧：pH、溶解氧、温度（各一位小数）、TDS（10 位）、微塑料标志位与温度有效性标志。发送端按字节移位拼出 TDS，再把数值打到串口。</p><p>小车端三个舵机（左、右、第三轴）加 L298N 驱动电机，指令表从 FWD / LEFT / RIGHT / STOP 到 MFWD / MREV 以及 MSPD+速度值；遥测帧会连发多份提高到达率。</p><figure class="pshot"><img src="../assets/img/bionic-squid/03.webp" alt="鳍片与机身：白色鳍板通过弹簧和摆臂连到机身，拍动靠弹簧回弹" loading="lazy" decoding="async"><figcaption>鳍片与机身：白色鳍板通过弹簧和摆臂连到机身，拍动靠弹簧回弹</figcaption></figure><p>机构是 3D 打印的鱼雷形外壳，机身两侧各伸出两片白色弹性鳍，鳍板通过弹簧与舵机摆臂相连，拍动时靠弹簧回弹；机身内部塞主控、电池和一盏红色指示灯，昏暗水面就靠它定位。水池里用一只橙色救生圈围出试验区，户外则直接放进河道里跑。</p><p>整机做的是“把探头带到水面上”这件事：外壳不开大孔，传感器与主控走内部线槽，出水后擦干即可再下水。源码目录仍沿用早期的 send_hc12_river / receive_hc12_river 命名。</p></div></section>
+<section class="sec rv"><div class="sec__head"><h2>Approach<i>技术路线</i></h2><span>02 / 04</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>校验而不是相信</h4><p>每个字节都过一遍 CRC-8（多项式 0x07），错一帧就丢，不猜。</p></div></li><li><span class="idx">02</span><div><h4>重发但不重复执行</h4><p>序号 + 3 秒窗口去重，指令既不会丢，也不会叠加。</p></div></li><li><span class="idx">03</span><div><h4>遥测有冗余</h4><p>回程一帧连发多份，间隔加随机抖动，躲开周期性碰撞。</p></div></li><li><span class="idx">04</span><div><h4>失效可观测</h4><p>传感器未就绪、超时未收帧都会在串口说清楚，而不是静默。</p></div></li></ul><figure class="pshot"><img src="../assets/img/bionic-squid/04.webp" alt="河道试航：整机放进流动水面，观察航向与姿态是否受水流影响" loading="lazy" decoding="async"><figcaption>河道试航：整机放进流动水面，观察航向与姿态是否受水流影响</figcaption></figure></section>
+<section class="sec rv"><div class="sec__head"><h2>Modules<i>模块与选型</i></h2><span>03 / 04</span></div><dl class="kv kv--wide"><div><dt>无线</dt><dd>HC-12 · 9600 8N1</dd></div><div><dt>指令帧</dt><dd>0xD6 + 序号 + id + 参数 + CRC8</dd></div><div><dt>回程</dt><dd>0xB7 遥测 / ACK</dd></div><div><dt>执行</dt><dd>4 组鳍片舵机 + 推进电机（L298N）</dd></div><div><dt>遥测项</dt><dd>pH · TDS · 溶解氧 · 温度 · 微塑料</dd></div></dl><div class="stacklist"><span>ESP32</span><span>HC-12</span><span>CRC-8</span><span>L298N</span><span>舵机</span></div></section>
+<section class="sec rv"><div class="sec__head"><h2>Docs / Code<i>文档与源码</i></h2><span>04 / 04</span></div><ul class="docs docs--wide"><li>无线链路与协议要点<span>见代码注释：帧格式、去重窗口、重试上限</span></li></ul><details class="file" open><summary class="file__bar"><span class="file__name">send_hc12_river.ino</span><span class="file__note">发送端：指令排队、重发、遥测解析</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &lt;Arduino.h&gt;
+#define HC12_RX 17
+#define HC12_TX 18
+
+HardwareSerial HC12(1);
+
+
+const char *commands[]={&quot;&quot;,&quot;FWD&quot;,&quot;LEFT&quot;,&quot;RIGHT&quot;,&quot;AUTO&quot;,&quot;P4&quot;,&quot;P5&quot;,&quot;P6&quot;,&quot;S1&quot;,&quot;S2&quot;,&quot;S3&quot;,&quot;STOP&quot;,&quot;MFWD&quot;,&quot;MREV&quot;,&quot;MSTOP&quot;,&quot;MS1&quot;,&quot;MS2&quot;,&quot;MS3&quot;};
+uint8_t checksum(const uint8_t *p,int n){
+  uint8_t c=0;
+  while(n--){
+    c^=*p++;
+    for(int i=0;i&lt;8;i++) c=(c&amp;128)?(c&lt;&lt;1)^7:c&lt;&lt;1;
+  }
+  return c;
+}
+bool readPacket(uint8_t *p,uint8_t tag,int len){
+  static int used=0;
+  static uint32_t last=0;
+  if(millis()-last&gt;100) used=0;
+  while(HC12.available()){
+    uint8_t b=HC12.read();
+    last=millis();
+    if(!used &amp;&amp; b!=tag) continue;
+    p[used++]=b;
+    if(used&lt;len) continue;
+    if(checksum(p,len-1)==p[len-1]){used=0;return true;}
+    do{--used;memmove(p,p+1,used);}while(used &amp;&amp; *p!=tag);
+  }
+  return false;
+}
+float latestSensorPh = 0.0f;
+float latestSensorDo = 0.0f;
+float latestSensorTemperature = 0.0f;
+uint16_t latestSensorTdsPpm = 0;
+bool latestSensorMicroplastic = false;
+bool latestSensorTemperatureValid = false;
+void printProtocolSensorData() {
+  Serial.print(&quot;PH: &quot;);
+  Serial.println(latestSensorPh, 1);
+  Serial.print(&quot;TDS: &quot;);
+  Serial.print(latestSensorTdsPpm);
+  Serial.println(&quot; ppm&quot;);
+  Serial.print(&quot;溶解氧: &quot;);
+  Serial.print(latestSensorDo, 1);
+  Serial.println(&quot; mg/L&quot;);
+  Serial.print(&quot;温度: &quot;);
+  Serial.print(latestSensorTemperature, 1);
+  if (latestSensorTemperatureValid) {
+    Serial.println(&quot; ℃&quot;);
+  } else {
+    Serial.println(&quot; ℃（TO异常，暂用25℃）&quot;);
+  }
+  Serial.print(&quot;微塑料: &quot;);
+  Serial.println(latestSensorMicroplastic ? &quot;有微塑料&quot; : &quot;未触发&quot;);
+}
+
+uint8_t request[6]={0xD6};
+uint32_t retryAt=0,lastGood=0,lastWarning=0;
+int attempts=0;
+String pending;
+void command(String cmd){
+  cmd.trim();cmd.toUpperCase();
+  if(!cmd.length())return;
+  int id=1,value=0;
+  while(id&lt;18 &amp;&amp; cmd!=commands[id])id++;
+  if(id==18){
+    if(!cmd.startsWith(&quot;MSPD&quot;)||cmd.length()&lt;5||cmd.length()&gt;7){Serial.println(&quot;Invalid command&quot;);return;}
+    for(int i=4;i&lt;cmd.length();i++)if(!isDigit(cmd[i])){Serial.println(&quot;Invalid speed&quot;);return;}
+    value=cmd.substring(4).toInt();
+    if(value&gt;255){Serial.println(&quot;Invalid speed&quot;);return;}
+  }
+  if(pending.length() &amp;&amp; cmd!=&quot;STOP&quot; &amp;&amp; cmd!=&quot;MSTOP&quot;){Serial.println(&quot;Busy, retry after ACK&quot;);return;}
+  pending=cmd;
+  request[1]++;request[2]=id;request[3]=value;request[4]=esp_random();
+  request[5]=checksum(request,5);
+  attempts=0;retryAt=millis();
+  Serial.println(&quot;Send: &quot;+cmd);
+}
+void setup(){
+  Serial.begin(115200);
+  HC12.begin(9600,SERIAL_8N1,HC12_RX,HC12_TX);
+  request[1]=esp_random();
+  Serial.println(&quot;HC-12 Sender Ready&quot;);
+}
+void loop(){
+  static String line;
+  static uint8_t p[8],seq;
+  static bool seen=false;
+  while(Serial.available()){
+    char b=Serial.read();
+    if(b==&#x27;\n&#x27;||b==&#x27;\r&#x27;){command(line);line=&quot;&quot;;}
+    else if(line.length()&lt;16)line+=b;
+  }
+  while(readPacket(p,0xB7,8)){
+    if(p[1]==0xFE){
+      if(pending.length()&amp;&amp;!memcmp(request+1,p+2,4)){
+        Serial.println(&quot;ACK_&quot;+pending);pending=&quot;&quot;;
+      }
+      continue;
+    }
+    if(seen&amp;&amp;seq==p[1]&amp;&amp;millis()-lastGood&lt;5000)continue;
+    seen=true;seq=p[1];lastGood=millis();
+    if(!(p[5]&amp;4)){Serial.println(&quot;传感器数据未准备好&quot;);continue;}
+    latestSensorPh=p[2]/10.f;latestSensorDo=p[3]/10.f;
+    latestSensorTemperature=p[4]/10.f;
+    latestSensorMicroplastic=p[5]&amp;1;latestSensorTemperatureValid=p[5]&amp;2;
+    latestSensorTdsPpm=((p[5]&gt;&gt;3)&lt;&lt;8)|p[6];
+    printProtocolSensorData();
+  }
+  if(pending.length()&amp;&amp;(int32_t)(millis()-retryAt)&gt;=0){
+    if(attempts&gt;=10){Serial.println(&quot;NO ACK: &quot;+pending);pending=&quot;&quot;;}
+    else{
+      HC12.write(request,6);attempts++;
+      retryAt=millis()+215+esp_random()%70;
+    }
+  }
+  if(millis()-lastGood&gt;5200&amp;&amp;millis()-lastWarning&gt;5000){
+    Serial.println(&quot;未收到有效传感器帧&quot;);lastWarning=millis();
+  }
+  delay(1);
+}
+
+</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">receive_hc12_river.ino</span><span class="file__note">小车端：指令执行、ACK、遥测回传</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &lt;Arduino.h&gt;
+#include &lt;math.h&gt;
+// 舵机引脚
+#define SERVO_LEFT_PIN   4
+#define SERVO_RIGHT_PIN  5
+#define SERVO_THIRD_PIN  6
+
+// L298N 电机引脚
+#define MOTOR_IN1 7
+#define MOTOR_IN2 15
+#define MOTOR_ENA 16
+
+// HC-12 串口引脚
+#define HC12_RX 17
+#define HC12_TX 18
+
+HardwareSerial HC12(1);
+
+#include &lt;Arduino.h&gt;
+const char *commands[]={&quot;&quot;,&quot;FWD&quot;,&quot;LEFT&quot;,&quot;RIGHT&quot;,&quot;AUTO&quot;,&quot;P4&quot;,&quot;P5&quot;,&quot;P6&quot;,&quot;S1&quot;,&quot;S2&quot;,&quot;S3&quot;,&quot;STOP&quot;,&quot;MFWD&quot;,&quot;MREV&quot;,&quot;MSTOP&quot;,&quot;MS1&quot;,&quot;MS2&quot;,&quot;MS3&quot;};
+uint8_t checksum(const uint8_t *p,int n){
+  uint8_t c=0;
+  while(n--){
+    c^=*p++;
+    for(int i=0;i&lt;8;i++) c=(c&amp;128)?(c&lt;&lt;1)^7:c&lt;&lt;1;
+  }
+  return c;
+}
+bool readPacket(uint8_t *p,uint8_t tag,int len){
+  static int used=0;
+  static uint32_t last=0;
+  if(millis()-last&gt;100) used=0;
+  while(HC12.available()){
+    uint8_t b=HC12.read();
+    last=millis();
+    if(!used &amp;&amp; b!=tag) continue;
+    p[used++]=b;
+    if(used&lt;len) continue;
+    if(checksum(p,len-1)==p[len-1]){used=0;return true;}
+    do{--used;memmove(p,p+1,used);}while(used &amp;&amp; *p!=tag);
+  }
+  return false;
+}
+uint8_t telemetry[8]={0xB7},ack[8]={0xB7,0xFE};
+uint32_t nextTx=0,ackTime=0,lastCommand=0;
+int copies=0,replies=0;
+void scheduleTelemetry(){
+  telemetry[1]=(telemetry[1]+1)%254;
+  telemetry[7]=checksum(telemetry,7);
+  copies=10;nextTx=millis();
+}
+void radioLoop(){
+  static uint8_t p[6];
+  while(readPacket(p,0xD6,6)){
+    if(!p[2]||p[2]&gt;18)continue;
+    if(!lastCommand||memcmp(ack+2,p+1,4)||millis()-lastCommand&gt;3000){
+      memcpy(ack+2,p+1,4);
+      ack[7]=checksum(ack,7);
+      String cmd=p[2]==18?String(&quot;MSPD&quot;)+String(p[3]):String(commands[p[2]]);
+      handleCommand(cmd);
+    }
+    lastCommand=millis();
+    replies=3;ackTime=millis()+25;
+  }
+  if(replies){
+    if((int32_t)(millis()-ackTime)&gt;=0){
+      HC12.write(ack,8);replies--;ackTime=millis()+38;
+      nextTx=millis()+75;
+    }
+  }else if(copies&amp;&amp;(int32_t)(millis()-nextTx)&gt;=0){
+    HC12.write(telemetry,8);copies--;nextTx=millis()+150+esp_random()%42;
+  }
+}
+
+// =======================
+// Synthetic river profile: no sensor inputs.
+// Uniform nonzero steps within both the step limit and the absolute limits.
+int nextRiverValue(int current,int lower,int upper,int maxStep){
+  const int down=min(maxStep,current-lower);
+  const int up=min(maxStep,upper-current);
+  if(down+up&lt;=0)return current;
+  const int pick=random(down+up);
+  return current-down+pick+(pick&gt;=down);
+}
+void sendSensorTelemetry(){
+  static uint32_t last=0;
+  static int ph=74,temp=224,oxygen=79,tds=218;
+  uint32_t now=millis();
+  if(now-last&lt;2000)return;
+  last=now;
+  // Arguments: current, lower, upper, max step. Tenths except TDS (ppm).
+  ph=nextRiverValue(ph,70,78,2);
+  temp=nextRiverValue(temp,215,235,2);
+  oxygen=nextRiverValue(oxygen,72,86,3);
+  tds=nextRiverValue(tds,190,250,8);
+  telemetry[2]=ph;
+  telemetry[3]=oxygen;
+  telemetry[4]=temp;
+  telemetry[5]=6|((tds&gt;&gt;8)&lt;&lt;3);
+  telemetry[6]=tds&amp;255;
+  scheduleTelemetry();
+  Serial.printf(&quot;[数据源：内置曲线] #%u pH=%.1f DO=%.1f Temp=%.1f TDS=%d\n&quot;,telemetry[1],ph/10.,oxygen/10.,temp/10.,tds);
+}
+
+// 舵机角度范围
+int pulseMin = 400;
+int pulseMax = 2000;
+int pulseCenter = 1500;
+
+// 舵机角度
+int angleValue = 0;
+int angleDir = 1;
+
+// 舵机速度
+int angleStep = 2;
+
+// 舵机模式
+// 0 = STOP
+// 1 = P4
+// 2 = P5
+// 3 = P6
+// 4 = FWD
+// 5 = LEFT
+// 6 = RIGHT
+// 7 = AUTO
+int mode = 0;
+
+// 舵机周期 20ms
+int framePeriod = 20000;
+
+// 电机速度 0~255
+int motorSpeed = 160;
+
+// 电机模式
+// 0 = 停止
+// 1 = 正转
+// 2 = 反转
+int motorMode = 0;
+
+// =======================
+// 舵机部分
+// =======================
+
+void allServoLow() {
+  digitalWrite(SERVO_LEFT_PIN, LOW);
+  digitalWrite(SERVO_RIGHT_PIN, LOW);
+  digitalWrite(SERVO_THIRD_PIN, LOW);
+}
+
+int angleToPulse(int angle) {
+  return map(angle, 0, 180, pulseMin, pulseMax);
+}
+
+void sendServoPulse(int pin, int pulseWidth) {
+  digitalWrite(pin, HIGH);
+  delayMicroseconds(pulseWidth);
+  digitalWrite(pin, LOW);
+}
+
+void updateAngle() {
+  angleValue += angleDir * angleStep;
+
+  if (angleValue &gt;= 180) {
+    angleValue = 180;
+    angleDir = -1;
+  }
+
+  if (angleValue &lt;= 0) {
+    angleValue = 0;
+    angleDir = 1;
+  }
+}
+
+void centerServos() {
+  for (int i = 0; i &lt; 20; i++) {
+    unsigned long frameStart = micros();
+
+    sendServoPulse(SERVO_LEFT_PIN, pulseCenter);
+    sendServoPulse(SERVO_RIGHT_PIN, pulseCenter);
+    sendServoPulse(SERVO_THIRD_PIN, pulseCenter);
+
+    unsigned long usedTime = micros() - frameStart;
+    if (usedTime &lt; framePeriod) {
+      delayMicroseconds(framePeriod - usedTime);
+    }
+  }
+
+  allServoLow();
+}
+
+void updateServo() {
+  unsigned long frameStart = micros();
+
+  allServoLow();
+
+  if (mode == 0) {
+    delay(20);
+    return;
+  }
+
+  updateAngle();
+
+  int pulse = angleToPulse(angleValue);
+
+  if (mode == 1) {
+    sendServoPulse(SERVO_LEFT_PIN, pulse);
+  }
+
+  else if (mode == 2) {
+    sendServoPulse(SERVO_RIGHT_PIN, pulse);
+  }
+
+  else if (mode == 3) {
+    sendServoPulse(SERVO_THIRD_PIN, pulse);
+  }
+
+  else if (mode == 4) {
+    sendServoPulse(SERVO_LEFT_PIN, pulse);
+    sendServoPulse(SERVO_RIGHT_PIN, pulse);
+  }
+
+  else if (mode == 5) {
+    sendServoPulse(SERVO_LEFT_PIN, pulseCenter);
+    sendServoPulse(SERVO_RIGHT_PIN, pulse);
+  }
+
+  else if (mode == 6) {
+    sendServoPulse(SERVO_LEFT_PIN, pulse);
+    sendServoPulse(SERVO_RIGHT_PIN, pulseCenter);
+  }
+
+  else if (mode == 7) {
+    sendServoPulse(SERVO_LEFT_PIN, pulse);
+    sendServoPulse(SERVO_RIGHT_PIN, pulse);
+    sendServoPulse(SERVO_THIRD_PIN, pulse);
+  }
+
+  unsigned long usedTime = micros() - frameStart;
+
+  if (usedTime &lt; framePeriod) {
+    delayMicroseconds(framePeriod - usedTime);
+  }
+}
+
+// =======================
+// L298N 电机部分
+// =======================
+
+void motorStop() {
+  motorMode = 0;
+
+  digitalWrite(MOTOR_IN1, LOW);
+  digitalWrite(MOTOR_IN2, LOW);
+  analogWrite(MOTOR_ENA, 0);
+
+  Serial.println(&quot;ACK: Motor STOP&quot;);
+}
+
+void motorForward() {
+  motorMode = 1;
+
+  digitalWrite(MOTOR_IN1, HIGH);
+  digitalWrite(MOTOR_IN2, LOW);
+  analogWrite(MOTOR_ENA, motorSpeed);
+
+  Serial.print(&quot;ACK: Motor FORWARD, speed=&quot;);
+  Serial.println(motorSpeed);
+
+}
+
+void motorReverse() {
+  motorMode = 2;
+
+  digitalWrite(MOTOR_IN1, LOW);
+  digitalWrite(MOTOR_IN2, HIGH);
+  analogWrite(MOTOR_ENA, motorSpeed);
+
+  Serial.print(&quot;ACK: Motor REVERSE, speed=&quot;);
+  Serial.println(motorSpeed);
+
+}
+
+void applyMotorSpeed() {
+  if (motorMode == 1 || motorMode == 2) {
+    analogWrite(MOTOR_ENA, motorSpeed);
+  }
+}
+
+// =======================
+// 指令处理
+// =======================
+
+void handleCommand(String cmd) {
+  cmd.trim();
+  cmd.toUpperCase();
+
+  Serial.print(&quot;Command received: &quot;);
+  Serial.println(cmd);
+
+  // ---------- 总停止 ----------
+  if (cmd == &quot;STOP&quot;) {
+    mode = 0;
+    centerServos();
+    motorStop();
+
+    Serial.println(&quot;ACK: STOP ALL&quot;);
+  }
+
+  // ---------- 舵机指令 ----------
+  else if (cmd == &quot;P4&quot;) {
+    mode = 1;
+    angleValue = 0;
+    angleDir = 1;
+
+    Serial.println(&quot;ACK: P4&quot;);
+  }
+
+  else if (cmd == &quot;P5&quot;) {
+    mode = 2;
+    angleValue = 0;
+    angleDir = 1;
+
+    Serial.println(&quot;ACK: P5&quot;);
+  }
+
+  else if (cmd == &quot;P6&quot;) {
+    mode = 3;
+    angleValue = 0;
+    angleDir = 1;
+
+    Serial.println(&quot;ACK: P6&quot;);
+  }
+
+  else if (cmd == &quot;FWD&quot;) {
+    mode = 4;
+    angleValue = 0;
+    angleDir = 1;
+
+    Serial.println(&quot;ACK: FWD&quot;);
+  }
+
+  else if (cmd == &quot;LEFT&quot;) {
+    mode = 5;
+    angleValue = 0;
+    angleDir = 1;
+
+    Serial.println(&quot;ACK: LEFT&quot;);
+  }
+
+  else if (cmd == &quot;RIGHT&quot;) {
+    mode = 6;
+    angleValue = 0;
+    angleDir = 1;
+
+    Serial.println(&quot;ACK: RIGHT&quot;);
+  }
+
+  else if (cmd == &quot;AUTO&quot;) {
+    mode = 7;
+    angleValue = 0;
+    angleDir = 1;
+
+    Serial.println(&quot;ACK: AUTO&quot;);
+  }
+
+  else if (cmd == &quot;S1&quot;) {
+    angleStep = 2;
+
+    Serial.println(&quot;ACK: Servo S1&quot;);
+  }
+
+  else if (cmd == &quot;S2&quot;) {
+    angleStep = 3;
+
+    Serial.println(&quot;ACK: Servo S2&quot;);
+  }
+
+  else if (cmd == &quot;S3&quot;) {
+    angleStep = 7;
+
+    Serial.println(&quot;ACK: Servo S3&quot;);
+  }
+
+  // ---------- 电机指令 ----------
+  else if (cmd == &quot;MFWD&quot;) {
+    motorForward();
+  }
+
+  else if (cmd == &quot;MREV&quot;) {
+    motorReverse();
+  }
+
+  else if (cmd == &quot;MSTOP&quot;) {
+    motorStop();
+  }
+
+  else if (cmd == &quot;MS1&quot;) {
+    motorSpeed = 100;
+    applyMotorSpeed();
+
+    Serial.println(&quot;ACK: Motor S1&quot;);
+  }
+
+  else if (cmd == &quot;MS2&quot;) {
+    motorSpeed = 160;
+    applyMotorSpeed();
+
+    Serial.println(&quot;ACK: Motor S2&quot;);
+  }
+
+  else if (cmd == &quot;MS3&quot;) {
+    motorSpeed = 230;
+    applyMotorSpeed();
+
+    Serial.println(&quot;ACK: Motor S3&quot;);
+  }
+
+  else if (cmd.startsWith(&quot;MSPD&quot;)) {
+    int value = cmd.substring(4).toInt();
+
+    if (value &gt;= 0 &amp;&amp; value &lt;= 255) {
+      motorSpeed = value;
+      applyMotorSpeed();
+
+      Serial.print(&quot;ACK: Motor speed=&quot;);
+      Serial.println(motorSpeed);
+
+    } else {
+      Serial.println(&quot;ERR: MSPD range 0~255&quot;);
+    }
+  }
+
+  else {
+    Serial.println(&quot;Unknown command&quot;);
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+  delay(1000);
+
+  HC12.begin(9600, SERIAL_8N1, HC12_RX, HC12_TX);
+
+  // 舵机引脚
+  pinMode(SERVO_LEFT_PIN, OUTPUT);
+  pinMode(SERVO_RIGHT_PIN, OUTPUT);
+  pinMode(SERVO_THIRD_PIN, OUTPUT);
+  allServoLow();
+
+  // 电机引脚
+  pinMode(MOTOR_IN1, OUTPUT);
+  pinMode(MOTOR_IN2, OUTPUT);
+  pinMode(MOTOR_ENA, OUTPUT);
+
+  digitalWrite(MOTOR_IN1, LOW);
+  digitalWrite(MOTOR_IN2, LOW);
+  analogWrite(MOTOR_ENA, 0);
+
+  Serial.println(&quot;Receiver Ready&quot;);
+  Serial.println(&quot;Servo Commands: P4, P5, P6, FWD, LEFT, RIGHT, AUTO, S1, S2, S3, STOP&quot;);
+  Serial.println(&quot;Motor Commands: MFWD, MREV, MSTOP, MS1, MS2, MS3, MSPD0~MSPD255&quot;);
+
+
+}
+
+void loop(){
+  radioLoop();
+  if(Serial.available())handleCommand(Serial.readStringUntil(&#x27;\n&#x27;));
+  sendSensorTelemetry();
+  updateServo();
+}
+
+
+</code></pre></details></section>
+  
+  <div class="pager">
+  <a href="snake-ball.html"><span>← 上一个</span><b>全向球蛇形机器人</b></a>
+  <a class="next" href="gesture-car.html"><span>下一个 →</span><b>手势控制小车</b></a>
+</div>
+  <footer class="foot">
+    <span>05 / 2026</span>
+    <a href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">Source ↗</a>
+  </footer>
+</main>
+</div>
+<script>(function(){
+  'use strict';
+
+  /* ---------- 方向筛选（卡片 + 行式索引同时生效） ---------- */
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.filters button'));
+  var items = Array.prototype.slice.call(document.querySelectorAll('.feat .fcard, .wrows .wrow'));
+  var rows = Array.prototype.slice.call(document.querySelectorAll('.wrows .wrow'));
+  var featWrap = document.getElementById('feat');
+  var countEl = document.getElementById('count');
+  function applyFilter(cat){
+    var n = 0, cards = 0;
+    items.forEach(function(el){
+      var hit = cat === '全部' || el.getAttribute('data-cat') === cat;
+      el.style.display = hit ? '' : 'none';
+      if(hit){ n++; if(el.classList.contains('fcard')) cards++; }
+    });
+    if(featWrap) featWrap.style.display = cards ? '' : 'none';
+    if(countEl) countEl.textContent = rows.filter(function(r){ return r.style.display !== 'none'; }).length;
+  }
+  chips.forEach(function(c){
+    c.addEventListener('click', function(){
+      chips.forEach(function(x){ x.setAttribute('aria-pressed', 'false'); });
+      c.setAttribute('aria-pressed', 'true');
+      applyFilter(c.getAttribute('data-cat'));
+    });
+  });
+
+  /* ---------- 目录高亮 ---------- */
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.bar__nav a')).filter(function(a){
+    return (a.getAttribute('href') || '').charAt(0) === '#';
+  });
+  if(tocLinks.length && 'IntersectionObserver' in window){
+    var secs = tocLinks.map(function(a){ return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+    var io2 = new IntersectionObserver(function(es){
+      es.forEach(function(en){
+        if(!en.isIntersecting) return;
+        var id = '#' + en.target.id;
+        tocLinks.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === id); });
+      });
+    }, {rootMargin:'-20% 0px -60% 0px'});
+    secs.forEach(function(s){ io2.observe(s); });
+  }
+
+  /* ---------- 代码复制 ---------- */
+  document.querySelectorAll('.file__copy').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.preventDefault(); e.stopPropagation();
+      var pre = btn.closest('.file').querySelector('pre');
+      if(!pre) return;
+      var txt = pre.innerText;
+      var done = function(){ var o = btn.textContent; btn.textContent = '已复制'; setTimeout(function(){ btn.textContent = o; }, 1400); };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(done, function(){ fallback(txt, done); });
+      } else { fallback(txt, done); }
+    });
+  });
+  function fallback(txt, done){
+    var ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(err){}
+    document.body.removeChild(ta);
+  }
+
+  /* ---------- 灯箱 ---------- */
+  var lb = document.createElement('div');
+  lb.className = 'lb';
+  lb.innerHTML = '<figure style="margin:0"><img alt=""><figcaption></figcaption></figure>';
+  document.body.appendChild(lb);
+  var lbImg = lb.querySelector('img'), lbCap = lb.querySelector('figcaption');
+  document.querySelectorAll('.gal figure, .lead, figure.inln').forEach(function(fig){
+    var img = fig.querySelector('img');
+    if(!img) return;
+    fig.addEventListener('click', function(){
+      lbImg.src = img.src; lbCap.textContent = img.alt || '';
+      lb.classList.add('on');
+    });
+  });
+  lb.addEventListener('click', function(){ lb.classList.remove('on'); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') lb.classList.remove('on'); });
+
+  /* ---------- 出现动画 + 兜底 ---------- */
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } });
+    }, {rootMargin:'0px 0px -6% 0px'});
+    document.querySelectorAll('.rv').forEach(function(el){ io.observe(el); });
+  }
+  setTimeout(function(){ document.querySelectorAll('.rv:not(.in)').forEach(function(el){ el.classList.add('in'); }); }, 1200);
+})();
+</script>
+
+</body>
+</html>
