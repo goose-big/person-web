@@ -452,11 +452,11 @@ body{--waccent:#9c4a35;--wline:#e3dcd1;--wpaper:#faf8f4;--wsoft:#f4f0e8}
 body.index .hdr{
   background:linear-gradient(180deg,var(--wpaper) 0%,#fff 100%);
   border-bottom:1px solid var(--line);
-  padding:72px 0 64px;
+  padding:60px 0 56px;
 }
 body.index .hdr__in{
-  display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,43%);
-  gap:clamp(30px,4.2vw,68px);align-items:center;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(400px,58%);
+  gap:clamp(24px,3vw,44px);align-items:center;
 }
 body.index .kicker{
   display:inline-flex;align-items:center;gap:12px;margin-bottom:22px;
@@ -470,21 +470,23 @@ body.index .hdr h1::after{
   content:"";display:block;margin-top:26px;width:64px;height:2px;background:var(--waccent);
 }
 body.index .hdr h1 span{
-  margin-top:18px;padding-left:16px;border-left:1px solid #d6cfc4;
+  margin-top:18px;
   font-size:19px;font-weight:400;color:#7c756b;
 }
 body.index .hdr__lede{
-  margin-top:24px;max-width:44ch;padding-left:18px;border-left:1px solid #ded8ce;
+  margin-top:24px;max-width:44ch;
   font-size:17px;line-height:1.85;color:#5f5951;
 }
 
-/* 首页页头右侧：项目实拍自动轮播 */
+/* 首页页头右侧：项目实拍自动 + 手动滑动轮播 */
 .hdr__show{min-width:0}
 .hdr__viewport{
   position:relative;overflow:hidden;aspect-ratio:4/3;
   background:#efeae1;border:1px solid var(--wline);
   box-shadow:0 20px 44px -32px rgba(28,24,20,.38);
+  cursor:grab;touch-action:pan-y;
 }
+.hdr__viewport.dragging{cursor:grabbing}
 .hdr__viewport::after{
   content:"";position:absolute;left:0;right:0;bottom:0;height:30%;
   background:linear-gradient(180deg,transparent,rgba(20,18,16,.34));
@@ -495,22 +497,25 @@ body.index .hdr__lede{
   transition:transform .78s cubic-bezier(.22,.61,.36,1);
   will-change:transform;
 }
+.hdr__viewport.dragging .hdr__track{transition:none}
 .hdr__slide{flex:0 0 100%;height:100%;margin:0}
-.hdr__slide img{width:100%;height:100%;object-fit:cover;display:block}
-.hdr__badge{
-  position:absolute;top:14px;left:14px;z-index:2;
-  padding:4px 10px;background:rgba(28,27,25,.84);color:#f5f2eb;
-  font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;
+.hdr__slide img{width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none}
+.hdr__arrow{
+  position:absolute;top:50%;z-index:3;transform:translateY(-50%);
+  width:42px;height:58px;padding:0;border:0;
+  background:rgba(28,27,25,.56);color:#faf8f4;
+  font-size:26px;line-height:1;cursor:pointer;
+  opacity:0;transition:opacity .25s,background .25s;
 }
+.hdr__arrow.prev{left:0}
+.hdr__arrow.next{right:0}
+.hdr__viewport:hover .hdr__arrow,.hdr__arrow:focus-visible{opacity:1}
+.hdr__arrow:hover{background:rgba(28,27,25,.82)}
 .hdr__showfoot{
   display:flex;align-items:center;justify-content:space-between;gap:16px;
   margin-top:14px;
 }
-.hdr__cap{display:flex;align-items:baseline;gap:10px;min-width:0}
-.hdr__cap i{
-  font-style:normal;font-family:var(--mono);font-size:12px;
-  color:var(--waccent);letter-spacing:.08em;flex:none;
-}
+.hdr__cap{display:flex;align-items:baseline;min-width:0}
 .hdr__cap b{
   font-size:14px;font-weight:600;color:var(--ink);
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
@@ -668,7 +673,8 @@ body:not(.index) .pager a span{color:var(--waccent)}
     </div>
     <div class="hdr__show" aria-label="项目实拍图片自动轮播">
       <div class="hdr__viewport">
-        <span class="hdr__badge">PROJECT IMAGES</span>
+        <button type="button" class="hdr__arrow prev" aria-label="上一张项目图">‹</button>
+        <button type="button" class="hdr__arrow next" aria-label="下一张项目图">›</button>
         <div class="hdr__track">
           <figure class="hdr__slide" data-no="01" data-title="仿生海蜇机器人"><img src="assets/img/jellyfish/card.webp" alt="仿生海蜇机器人"></figure>
           <figure class="hdr__slide" data-no="02" data-title="四足攀爬机器人 + 三自由度机械臂"><img src="assets/img/climbing-robot/card.webp" alt="四足攀爬机器人"></figure>
@@ -683,7 +689,7 @@ body:not(.index) .pager a span{color:var(--waccent)}
         </div>
       </div>
       <div class="hdr__showfoot">
-        <span class="hdr__cap"><i>01</i><b>仿生海蜇机器人</b></span>
+        <span class="hdr__cap"><b>仿生海蜇机器人</b></span>
         <span class="hdr__dots" role="tablist" aria-label="切换项目图片">
           <button type="button" class="on" aria-label="第 1 张" aria-selected="true"></button>
           <button type="button" aria-label="第 2 张" aria-selected="false"></button>
@@ -939,20 +945,25 @@ body:not(.index) .pager a span{color:var(--waccent)}
 <script>(function(){
   'use strict';
 
-  /* ---------- 首页页头：项目图自动滑动轮播 ---------- */
+  /* ---------- 首页页头：项目图自动 + 手动滚动轮播 ---------- */
   var show = document.querySelector('.hdr__show');
   if(show){
+    var vp = show.querySelector('.hdr__viewport');
     var track = show.querySelector('.hdr__track');
     var slides = Array.prototype.slice.call(show.querySelectorAll('.hdr__slide'));
-    var capNo = show.querySelector('.hdr__cap i');
     var capTitle = show.querySelector('.hdr__cap b');
     var dots = Array.prototype.slice.call(show.querySelectorAll('.hdr__dots button'));
-    var idx = 0, timer = null, delay = 3600;
+    var idx = 0, timer = null, delay = 3600, lastWheel = 0;
+    function paint(dx){
+      if(!track) return;
+      track.style.transform = dx
+        ? 'translateX(calc(-' + (idx * 100) + '% + ' + dx + 'px))'
+        : 'translateX(-' + (idx * 100) + '%)';
+    }
     function go(i){
       idx = (i + slides.length) % slides.length;
-      if(track) track.style.transform = 'translateX(-' + (idx * 100) + '%)';
+      paint(0);
       var cur = slides[idx];
-      if(capNo) capNo.textContent = cur.getAttribute('data-no');
       if(capTitle) capTitle.textContent = cur.getAttribute('data-title');
       dots.forEach(function(d, k){
         d.classList.toggle('on', k === idx);
@@ -967,6 +978,45 @@ body:not(.index) .pager a span{color:var(--waccent)}
     dots.forEach(function(d, k){
       d.addEventListener('click', function(){ go(k); start(); });
     });
+    var prevBtn = show.querySelector('.hdr__arrow.prev');
+    var nextBtn = show.querySelector('.hdr__arrow.next');
+    if(prevBtn) prevBtn.addEventListener('click', function(){ go(idx - 1); start(); });
+    if(nextBtn) nextBtn.addEventListener('click', function(){ go(idx + 1); start(); });
+    if(vp){
+      vp.addEventListener('wheel', function(e){
+        var d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        if(Math.abs(d) < 8) return;
+        var now = Date.now();
+        if(now - lastWheel < 520) return;
+        lastWheel = now;
+        e.preventDefault();
+        go(idx + (d > 0 ? 1 : -1));
+        start();
+      }, {passive:false});
+      var dragX = null;
+      vp.addEventListener('pointerdown', function(e){
+        if(e.target.closest('.hdr__arrow')) return;
+        dragX = e.clientX;
+        vp.classList.add('dragging');
+        stop();
+      });
+      vp.addEventListener('pointermove', function(e){
+        if(dragX === null) return;
+        paint(e.clientX - dragX);
+      });
+      function endDrag(e){
+        if(dragX === null) return;
+        var dx = e.clientX - dragX;
+        dragX = null;
+        vp.classList.remove('dragging');
+        if(Math.abs(dx) > 45) go(idx + (dx < 0 ? 1 : -1));
+        else paint(0);
+        start();
+      }
+      vp.addEventListener('pointerup', endDrag);
+      vp.addEventListener('pointercancel', endDrag);
+      vp.addEventListener('pointerleave', endDrag);
+    }
     show.addEventListener('mouseenter', stop);
     show.addEventListener('mouseleave', start);
     document.addEventListener('visibilitychange', function(){ document.hidden ? stop() : start(); });
