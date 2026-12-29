@@ -406,3 +406,7 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 .mods td{color:#3f434a}
 @media(max-width:860px){.mods tbody th{width:42%}.mods th,.mods td{font-size:15.5px;padding:12px 12px 12px 0}}
 
+
+
+/* 首屏：整机大图之后接可旋转模型 */
+.phero--model{margin-top:20px}
