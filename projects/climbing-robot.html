@@ -394,6 +394,7 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 .pshot figcaption{margin:13px auto 0;max-width:min(100%,700px);font-size:14.5px;line-height:1.6;color:#8a9099}
 .pshot--photo img{aspect-ratio:16/9;object-fit:cover;width:100%}
 .pshot--crop img{max-height:400px;object-fit:contain;object-position:center;background:var(--panel)}
+.pshot--port img{max-height:640px}
 .pshot--crop figcaption{max-width:100%}
 
 /* ---------------- 详情页小节 ---------------- */
@@ -435,7 +436,7 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
     <div class="tags"><span>FreeRTOS</span><span>运动学 FK/IK</span><span>ESP-NOW</span><span>压力阵列</span></div>
   </div>
 </header>
-<div class="phero"><figure class="pshot pshot--crop" style="margin:0"><img src="../assets/img/climbing-robot/04.webp" alt="整机联调" fetchpriority="high" decoding="async"><figcaption>整机联调</figcaption></figure></div>
+<div class="phero"><figure class="pshot pshot--crop pshot--port" style="margin:0"><img src="../assets/img/climbing-robot/04.webp" alt="整机联调" fetchpriority="high" decoding="async"><figcaption>整机联调</figcaption></figure></div>
 
 <main class="main">
   <section class="sec rv"><div class="sec__head"><h2>Overview<i>概览</i></h2><span>01 / 06</span></div><div class="prose"><p>集训阶段把从机构到代码的整条链路走了一遍：欠驱动足部设计、二维 DXF 出图、3D 打印、焊接线束、舵机装配、单腿调试、整机总装。四条腿标为 LF / LB / RF / RB，每条腿三个自由度，共 12 个 Lobot 总线舵机。</p><figure class="pshot"><img src="../assets/img/climbing-robot/01.webp" alt="腿单元装配特写" loading="lazy" decoding="async"><figcaption>腿单元装配特写</figcaption></figure><p>代码侧的核心是单腿运动学：ClimberKinematics 里写正解与逆解，把足端空间位置换成三个关节角；LobotServoController 负责总线舵机的帧封装与下发；ESP32-S3 用多串口分别接总线、遥控与调试口。</p><figure class="pshot"><img src="../assets/img/climbing-robot/02.webp" alt="三自由度机械臂总装" loading="lazy" decoding="async"><figcaption>三自由度机械臂总装</figcaption></figure><p>传感器这一层做了两件事：八路薄膜压力分布在四条腿上（每条腿两个），走 ADC1 的 GPIO1/2/4/5/6/7/8/9（刻意避开 GPIO3），50 ms 采一轮、每通道 8 次平均，再做五点中值滤波与一维 Kalman；JY61P 走 I2C 读姿态，用来判断机身倾角。</p><p>遥控有两条链路：ESP-NOW 点对点，和 Wi-Fi 网页控制。整机跑在 FreeRTOS 上，采集、通信、控制分成独立任务，用队列传数据。</p><figure class="pshot"><img src="../assets/img/climbing-robot/03.webp" alt="四足整机" loading="lazy" decoding="async"><figcaption>四足整机</figcaption></figure><p>报告里也写清了边界：步态目前还是开环，压力和 IMU 的数据虽然已经采到、滤好、入队，但还没有闭进控制环；压力标定 0–3.3 V 线性映射到 0–2000 g 只是占位参数，正式用必须先做零点与满量程标定。</p></div></section>
