@@ -203,6 +203,8 @@ a{color:inherit;text-decoration:none}
   border:1px solid var(--line);background:#f2f4f7}
 .wrow__thumb img{width:100%;height:100%;object-fit:cover;
   transition:transform .7s cubic-bezier(.2,.7,.3,1)}
+/* 竖构图首图（如台架上的无人机）：不裁边，整图缩到框内 */
+.wrow__thumb--port img{object-fit:contain;background:#f2f4f7}
 .wrow:hover .wrow__thumb img{transform:scale(1.06)}
 
 /* 方向 */

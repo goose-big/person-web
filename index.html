@@ -211,6 +211,8 @@ a{color:inherit;text-decoration:none}
   border:1px solid var(--line);background:#f2f4f7}
 .wrow__thumb img{width:100%;height:100%;object-fit:cover;
   transition:transform .7s cubic-bezier(.2,.7,.3,1)}
+/* 竖构图首图（如台架上的无人机）：不裁边，整图缩到框内 */
+.wrow__thumb--port img{object-fit:contain;background:#f2f4f7}
 .wrow:hover .wrow__thumb img{transform:scale(1.06)}
 
 /* 方向 */
@@ -504,7 +506,7 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
     <span class="wrow__tags"><span>多舵机</span><span>UART 桥接</span><span>结构设计</span><span>供电</span></span>
   </span>
 </a><a class="wrow rv" data-cat="机器人" href="projects/climbing-robot.html">
-  <span class="wrow__thumb"><img src="assets/img/climbing-robot/04.webp?v=f89abc42" alt="四足攀爬机器人 + 三自由度机械臂" decoding="async"></span>
+  <span class="wrow__thumb wrow__thumb--port"><img src="assets/img/climbing-robot/04.webp?v=f89abc42" alt="四足攀爬机器人 + 三自由度机械臂" decoding="async"></span>
   <span class="wrow__meta"><i>03</i><em>2026</em></span>
   <span class="wrow__body">
     <b>四足攀爬机器人 + 三自由度机械臂<i>↗</i></b>
@@ -560,7 +562,7 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
     <span class="wrow__tags"><span>BLE</span><span>NVS</span><span>模块化</span><span>配置页</span></span>
   </span>
 </a><a class="wrow rv" data-cat="嵌入式硬件" href="projects/eink-tag.html">
-  <span class="wrow__thumb"><img src="assets/img/eink-tag/01.webp?v=a6512575" alt="4.2 寸三色墨水屏价签" decoding="async"></span>
+  <span class="wrow__thumb wrow__thumb--port"><img src="assets/img/eink-tag/01.webp?v=a6512575" alt="4.2 寸三色墨水屏价签" decoding="async"></span>
   <span class="wrow__meta"><i>10</i><em>2026</em></span>
   <span class="wrow__body">
     <b>4.2 寸三色墨水屏价签<i>↗</i></b>
@@ -568,7 +570,7 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
     <span class="wrow__tags"><span>墨水屏</span><span>MicroPython</span><span>SSD1683</span><span>SPI</span></span>
   </span>
 </a><a class="wrow rv" data-cat="嵌入式硬件" href="projects/insole-rehab.html">
-  <span class="wrow__thumb"><img src="assets/img/insole-rehab/01.webp?v=a4b995df" alt="主动康复鞋垫 · 六点压力与选垫" decoding="async"></span>
+  <span class="wrow__thumb wrow__thumb--port"><img src="assets/img/insole-rehab/01.webp?v=a4b995df" alt="主动康复鞋垫 · 六点压力与选垫" decoding="async"></span>
   <span class="wrow__meta"><i>11</i><em>2026</em></span>
   <span class="wrow__body">
     <b>主动康复鞋垫 · 六点压力与选垫<i>↗</i></b>
@@ -600,7 +602,7 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
     <span class="wrow__tags"><span>EID</span><span>震颤抑制</span><span>相位预测</span><span>Simulink</span></span>
   </span>
 </a><a class="wrow rv" data-cat="数据与算法" href="projects/bms-6s.html">
-  <span class="wrow__thumb"><img src="assets/img/bms-6s/01.webp?v=57523419" alt="6S 锂电池多参数监测与温升预报" decoding="async"></span>
+  <span class="wrow__thumb wrow__thumb--port"><img src="assets/img/bms-6s/01.webp?v=57523419" alt="6S 锂电池多参数监测与温升预报" decoding="async"></span>
   <span class="wrow__meta"><i>15</i><em>2026</em></span>
   <span class="wrow__body">
     <b>6S 锂电池多参数监测与温升预报<i>↗</i></b>
@@ -624,7 +626,7 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
     <span class="wrow__tags"><span>履带底盘</span><span>HC-12</span><span>多探头</span><span>XGBoost</span></span>
   </span>
 </a><a class="wrow rv" data-cat="数据与算法" href="projects/avalanche-radar.html">
-  <span class="wrow__thumb"><img src="assets/img/avalanche-radar/01.webp?v=de80d2d1" alt="双雷达雪山模型与雪崩风险" decoding="async"></span>
+  <span class="wrow__thumb wrow__thumb--port"><img src="assets/img/avalanche-radar/01.webp?v=de80d2d1" alt="双雷达雪山模型与雪崩风险" decoding="async"></span>
   <span class="wrow__meta"><i>18</i><em>2026</em></span>
   <span class="wrow__body">
     <b>双雷达雪山模型与雪崩风险<i>↗</i></b>
