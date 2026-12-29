@@ -430,10 +430,10 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 body.index .hdr{
   position:relative;overflow:hidden;
   background:
-    radial-gradient(680px 320px at 88% 10%,rgba(36,80,216,.075),transparent 72%),
-    linear-gradient(90deg,rgba(36,80,216,.024) 1px,transparent 1px),
-    linear-gradient(rgba(36,80,216,.024) 1px,transparent 1px),
-    #fff;
+    radial-gradient(680px 320px at 88% 10%,rgba(36,80,216,.10),transparent 72%),
+    linear-gradient(90deg,rgba(36,80,216,.028) 1px,transparent 1px),
+    linear-gradient(rgba(36,80,216,.028) 1px,transparent 1px),
+    linear-gradient(180deg,#f2f6ff 0%,#f9fbff 68%,#fff 100%);
   background-size:auto,48px 48px,48px 48px,auto;
   border-bottom:1px solid var(--line);
 }
@@ -524,10 +524,10 @@ body.index .dir span{color:#5b6472}
 body:not(.index) .hdr.phdr{
   position:relative;overflow:hidden;
   background:
-    radial-gradient(620px 280px at 90% 8%,rgba(36,80,216,.065),transparent 72%),
-    linear-gradient(90deg,rgba(36,80,216,.022) 1px,transparent 1px),
-    linear-gradient(rgba(36,80,216,.022) 1px,transparent 1px),
-    #fff;
+    radial-gradient(620px 280px at 90% 8%,rgba(36,80,216,.10),transparent 72%),
+    linear-gradient(90deg,rgba(36,80,216,.026) 1px,transparent 1px),
+    linear-gradient(rgba(36,80,216,.026) 1px,transparent 1px),
+    linear-gradient(180deg,#f2f6ff 0%,#f9fbff 68%,#fff 100%);
   background-size:auto,48px 48px,48px 48px,auto;
 }
 body:not(.index) .hdr.phdr .kicker{
@@ -634,6 +634,24 @@ body:not(.index) .file__copy:hover{background:var(--accent);border-color:var(--a
   body.index .hdr__lede,body:not(.index) .hdr.phdr .hdr__lede{font-size:17.5px}
   body.index .hdr h1 span{font-size:17px}
 }
+
+/* ---------- 全站页眉：深墨蓝导航条 + 蓝色高亮 ---------- */
+.bar{
+  background:linear-gradient(90deg,#0f1b33 0%,#16294d 55%,#1b3563 100%);
+  border-bottom:1px solid rgba(255,255,255,.10);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+.bar::after{
+  content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;
+  background:linear-gradient(90deg,var(--accent),#6ea8ff 42%,transparent 88%);
+}
+.bar__brand{color:#fff}
+.bar__brand i{color:rgba(255,255,255,.56)}
+.bar__nav a{color:rgba(255,255,255,.74)}
+.bar__nav a:hover{color:#fff}
+.bar__nav a.on{color:#fff;box-shadow:inset 0 -2px 0 #6ea8ff}
+.bar__nav .ext{color:rgba(255,255,255,.86)}
+.bar__nav .ext:hover{color:#9ec2ff}
 </style>
 
 </head>
