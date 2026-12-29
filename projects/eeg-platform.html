@@ -426,6 +426,220 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 
 /* 首屏：整机大图之后接可旋转模型 */
 .phero--model{margin-top:20px}
+
+/* ==================================================================
+   美化增强 · 仅作用于首页页头 / Overview / Directions 与项目详情页内容区
+   首页 Works 项目展示（.filters / .feat / .fcard / .subhd / .wrows / .wrow）保持原样
+   ================================================================== */
+
+/* ---------- 首页页头：浅工程网格 + 蓝色强调 ---------- */
+body.index .hdr{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(680px 320px at 88% 10%,rgba(36,80,216,.075),transparent 72%),
+    linear-gradient(90deg,rgba(36,80,216,.024) 1px,transparent 1px),
+    linear-gradient(rgba(36,80,216,.024) 1px,transparent 1px),
+    #fff;
+  background-size:auto,48px 48px,48px 48px,auto;
+  border-bottom:1px solid var(--line);
+}
+body.index .kicker{
+  display:inline-flex;align-items:center;gap:12px;margin-bottom:22px;
+  color:#5a6474;letter-spacing:.22em;
+}
+body.index .kicker::before{
+  content:"";display:block;width:22px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+}
+body.index .hdr h1{position:relative;font-weight:700}
+body.index .hdr h1::after{
+  content:"";display:block;margin-top:26px;width:72px;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--accent),rgba(36,80,216,.12));
+}
+body.index .hdr h1 span{
+  margin-top:18px;padding-left:16px;border-left:2px solid #cfd8ea;
+  font-size:19px;font-weight:400;color:#6b7482;
+}
+body.index .hdr__lede{
+  margin-top:24px;max-width:58ch;padding-left:18px;border-left:2px solid #d9e2f7;
+  font-size:17px;line-height:1.85;color:#5a6474;
+}
+
+/* ---------- 首页 Overview：主张 + 说明 + 收录标准 ---------- */
+body.index #overview .sec__head{
+  position:relative;margin-bottom:30px;padding-bottom:18px;
+}
+body.index #overview .sec__head::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:96px;height:2px;background:var(--accent);
+}
+body.index #overview .sec__head h2{
+  display:flex;align-items:center;gap:11px;font-weight:600;color:var(--ink);
+}
+body.index #overview .sec__head h2::before{
+  content:"";width:7px;height:7px;border-radius:2px;background:var(--accent);
+}
+body.index #overview .sec__head span{color:var(--accent);font-weight:500}
+body.index #overview .ov-block{
+  position:relative;max-width:84ch;padding:2px 0 2px 28px;
+  border-left:2px solid #dfe7f7;
+}
+body.index #overview .ov-lead{
+  margin:0;font-size:clamp(22px,2.2vw,29px);line-height:1.55;
+  font-weight:600;letter-spacing:-.02em;color:var(--ink);
+}
+body.index #overview .ov-lead b{
+  font-weight:700;color:var(--accent);
+  box-shadow:inset 0 -.28em 0 rgba(36,80,216,.12);
+}
+body.index #overview .ov-note{
+  margin:14px 0 0;max-width:66ch;font-size:16px;line-height:1.95;
+  color:#5a6474;letter-spacing:.01em;
+}
+body.index #overview .ov-tags{
+  display:flex;flex-wrap:wrap;gap:10px 12px;
+  margin:22px 0 0;padding:0;list-style:none;
+}
+body.index #overview .ov-tags li{
+  padding:5px 13px;border:1px solid #e2eaf8;border-radius:999px;
+  font-family:var(--mono);font-size:12px;letter-spacing:.08em;
+  color:#5a6474;background:#f8faff;
+}
+
+/* ---------- 首页 Directions：方向卡片 ---------- */
+body.index #dirs .sec__head{position:relative;padding-bottom:18px}
+body.index #dirs .sec__head::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:96px;height:2px;background:var(--accent);
+}
+body.index #dirs .sec__head h2{display:flex;align-items:center;gap:11px;font-weight:600}
+body.index #dirs .sec__head h2::before{
+  content:"";width:7px;height:7px;border-radius:2px;background:var(--accent);
+}
+body.index #dirs .sec__head span{color:var(--accent);font-weight:500}
+body.index .dir{position:relative;transition:background .28s}
+body.index .dir::before{
+  content:"";position:absolute;left:0;top:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--accent),transparent);opacity:0;transition:opacity .28s;
+}
+body.index .dir:hover{background:#f8faff}
+body.index .dir:hover::before{opacity:1}
+body.index .dir i{color:var(--accent);font-weight:500}
+body.index .dir b{font-size:22px}
+body.index .dir span{color:#5b6472}
+
+/* ---------- 项目详情页：页头 ---------- */
+body:not(.index) .hdr.phdr{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(620px 280px at 90% 8%,rgba(36,80,216,.065),transparent 72%),
+    linear-gradient(90deg,rgba(36,80,216,.022) 1px,transparent 1px),
+    linear-gradient(rgba(36,80,216,.022) 1px,transparent 1px),
+    #fff;
+  background-size:auto,48px 48px,48px 48px,auto;
+}
+body:not(.index) .hdr.phdr .kicker{
+  display:inline-flex;align-items:center;gap:12px;margin-bottom:20px;color:#5a6474;
+}
+body:not(.index) .hdr.phdr .kicker::before{
+  content:"";display:block;width:20px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+}
+body:not(.index) .hdr.phdr h1{font-weight:700;position:relative}
+body:not(.index) .hdr.phdr h1::after{
+  content:"";display:block;margin-top:22px;width:64px;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--accent),rgba(36,80,216,.12));
+}
+body:not(.index) .hdr.phdr .en{color:var(--accent);opacity:.82;margin-top:20px}
+body:not(.index) .hdr.phdr .hdr__lede{
+  margin-top:22px;max-width:74ch;padding-left:20px;border-left:2px solid #d9e2f7;
+  color:#4c5563;
+}
+body:not(.index) .tags span,.stacklist span{transition:all .22s}
+body:not(.index) .tags span:hover,.stacklist span:hover{
+  border-color:#c3d2f7;background:#f4f7ff;color:var(--accent);
+}
+
+/* ---------- 项目详情页：章节标题 ---------- */
+body:not(.index) .sec__head{
+  position:relative;padding-bottom:18px;margin-bottom:34px;
+}
+body:not(.index) .sec__head::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:88px;height:2px;background:var(--accent);
+}
+body:not(.index) .sec__head h2{font-weight:600;color:var(--ink)}
+body:not(.index) .sec__head h2 i{
+  padding:3px 11px;border-radius:999px;background:#f0f4fc;color:#5a6577;
+  font-size:12px;font-weight:400;letter-spacing:.05em;
+}
+body:not(.index) .sec__head span{color:var(--accent);font-weight:500}
+
+/* ---------- 项目详情页：正文与插图 ---------- */
+body:not(.index) .prose p{
+  font-size:19px;line-height:2;color:#313a48;letter-spacing:.004em;
+}
+body:not(.index) .prose b,body:not(.index) .prose strong{
+  color:#14203a;box-shadow:inset 0 -.32em 0 rgba(36,80,216,.13);
+}
+body:not(.index) figure.pshot{margin:34px 0 44px}
+body:not(.index) figure.pshot img{
+  border:1px solid var(--line);border-radius:14px;background:#f4f6fa;
+  box-shadow:0 22px 46px -30px rgba(15,23,42,.34);
+  transition:transform .6s cubic-bezier(.2,.7,.3,1),box-shadow .4s;
+}
+body:not(.index) figure.pshot:hover img{
+  transform:translateY(-2px);box-shadow:0 28px 56px -28px rgba(15,23,42,.36);
+}
+body:not(.index) figure.pshot figcaption{
+  margin-top:12px;padding:0 16px;text-align:center;
+  font-size:13.5px;line-height:1.65;color:#727b8a;
+}
+
+/* ---------- 项目详情页：要点 / 选型表 / 规格 ---------- */
+body:not(.index) .plist li{transition:background .25s}
+body:not(.index) .plist li:hover{background:#f8faff}
+body:not(.index) .plist .idx{
+  display:inline-grid;place-items:center;justify-self:start;align-self:start;
+  width:36px;height:27px;border-radius:7px;background:#eef3ff;
+  color:var(--accent);font-weight:600;letter-spacing:.04em;
+}
+body:not(.index) .plist h4{font-size:19.5px;color:#141c2e}
+body:not(.index) .plist p{color:#566070}
+body:not(.index) .mods thead th{
+  padding:12px 16px;background:#f7f9fc;color:#5a6577;border-bottom:1px solid var(--line);
+}
+body:not(.index) .mods tbody th{padding-left:16px;color:#141c2e}
+body:not(.index) .mods tbody td{padding-left:18px}
+body:not(.index) .mods tbody tr{transition:background .2s}
+body:not(.index) .mods tbody tr:hover{background:#f8faff}
+body:not(.index) .kv--wide dt{color:var(--accent);font-weight:500}
+
+/* ---------- 项目详情页：文档 / 提示 / 上下页 ---------- */
+body:not(.index) .docs li{position:relative;padding-left:26px;transition:color .25s}
+body:not(.index) .docs li::before{
+  content:"\2197";position:absolute;left:0;top:17px;font-family:var(--mono);
+  font-size:13px;color:var(--accent);
+}
+body:not(.index) .docs li:hover{color:var(--accent)}
+body:not(.index) .note{
+  background:#f4f7ff;border:1px solid #e1e9fb;border-left:3px solid var(--accent);
+  border-radius:0 14px 14px 0;color:#42506a;
+}
+body:not(.index) .pager a{transition:all .28s}
+body:not(.index) .pager a:hover{
+  border-color:#b9c8f2;background:#f8faff;
+  box-shadow:0 18px 36px -28px rgba(36,80,216,.42);
+}
+body:not(.index) .pager a span{color:var(--accent)}
+body:not(.index) .file__copy:hover{background:var(--accent);border-color:var(--accent)}
+
+/* ---------- 小屏适配 ---------- */
+@media(max-width:860px){
+  body.index #overview .brief__text{
+    padding:24px 22px 24px 34px;font-size:19px;line-height:1.85;
+  }
+  body.index #overview .brief__text::before{left:8px;top:2px;font-size:48px}
+  body.index .hdr__lede,body:not(.index) .hdr.phdr .hdr__lede{font-size:17.5px}
+  body.index .hdr h1 span{font-size:17px}
+}
 </style>
 
 </head>
@@ -449,196 +663,7 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 <section class="sec rv"><div class="sec__head"><h2>Modules<i>模块与选型</i></h2><span>03 / 06</span></div><table class="mods"><thead><tr><th>型号 / 模块</th><th>在这台机器上的作用</th></tr></thead><tbody><tr><th>2 × LH001</th><td>生物电前端，一片管 8 通道，两片拼成 16 通道差分输入</td></tr><tr><th>干电极（前额 + 耳垂参考）</th><td>双电极差分采集，耳垂作为参考点抑制共模</td></tr><tr><th>TLV271 运放</th><td>电压跟随器 + 差分放大 + 滤波链，选它是因为输入噪声与偏置电流都低</td></tr><tr><th>ESP32-S3</th><td>250 Hz 采样、打包、Wi-Fi 固定帧上行</td></tr><tr><th>Wi-Fi 固定帧协议</th><td>定长包头 + 通道数据，丢帧可判，便于上位端对齐时间轴</td></tr><tr><th>Python / Qt 桌面端</th><td>实时波形、插件式实验流程（数字计数、红球、Alpha、音乐、静息、睡眠）</td></tr></tbody></table><dl class="kv kv--wide"><div><dt>通道 / 采样</dt><dd>16 通道 · 250 Hz</dd></div><div><dt>前端</dt><dd>2 × LH001</dd></div><div><dt>主控</dt><dd>ESP32-S3</dd></div><div><dt>传输</dt><dd>Wi-Fi 固定帧</dd></div><div><dt>插件</dt><dd>数字计数 · 红球 · Alpha · 音乐 · 静息 · 睡眠</dd></div></dl><div class="stacklist"><span>ESP32-S3</span><span>LH001</span><span>Wi-Fi</span><span>Python</span><span>Qt / 桌面端</span></div></section>
 <section class="sec rv"><div class="sec__head"><h2>Circuit / PCB<i>电路与 PCB</i></h2><span>04 / 06</span></div><div class="prose"><p>前端板按“模拟优先”的思路设计，而不是把电极信号尽快数字化。原因是肌电/脑电幅度低于 1 mV，电极分散、不可能在每个电极后面都放一颗高精度 ADC，信号必须先用杜邦线汇到主板；而杜邦线既不屏蔽、接口又会松动，接触不良带来的阻抗不连续会引起反射与失真。</p><p>所以第一级是电压跟随器：干电极的接触阻抗在 10⁴～10⁶ Ω 且随频率变化，跟随器用高输入阻抗把这级分压影响压到最小（Zskin = 0.5 MΩ、Zin = 1 GΩ 时衰减率约 99.95%）。输入端先挂两颗 ESD 管做静电保护，再进 TLV271——选它是因为输入电压噪声低、输入偏置电流小，偏置电流流过输入电阻产生的压降会直接叠加成差模误差。</p><p>第二级是差分放大：IN+ 取前额、IN− 取耳垂，人体近似共模等势体，工频与环境电磁噪声在两输入端高度同相，做差后被抵消；双电极共模采集同时也压住了头部微动带来的基线漂移。</p><p>第三级滤波按信号带宽切：10 Hz 以下用一阶高通滤掉直流偏置、电极极化电压与运动伪影，500 Hz 以上用二阶 Sallen-Key 低通，最后一级反相放大把幅度抬到 ADC 合适范围。整条链在立创 EDA 专业版里画原理图与 PCB，先小批量打样验证再迭代。</p></div></section>
 <section class="sec rv"><div class="sec__head"><h2>Result<i>实现效果</i></h2><span>05 / 06</span></div><div class="prose"><p>平台已经能稳定采 16 通道、250 Hz，上行用定长帧，桌面端按帧头对齐时间轴，实时画波形并跑实验插件；同一套数据链路既能做数字计数、红球这类经典范式，也能接 Alpha 波、音乐刺激、静息与睡眠。</p><p>板级的取舍也留了痕：数字方案（每个电极就近 ADC）成本高、布线不现实，最终选了模拟前级 + 集中采样；代价是模拟链的噪声与共模抑制成为关键指标，因此每一级都有明确的选型理由与计算依据。</p></div></section>
-<section class="sec rv"><div class="sec__head"><h2>Docs / Code<i>文档与源码</i></h2><span>06 / 06</span></div><ul class="docs docs--wide"><li>EEG 研究方向与实验设计进展<span>平台架构与五类实验设计</span></li><li>EEG 数据基础知识与实验分析指南<span>时域/频域、PSD、指标比值与验证方法</span></li><li>生物电信号应用 · LH001 &amp; ESP32 采集工程<span>模拟前端与采集链路</span></li><li>1-硬件 PCB 设计<span>采集板设计说明</span></li></ul><details class="file" open><summary class="file__bar"><span class="file__name">eeg_tcp_monitor.py</span><span class="file__note">TCP 接收与实时监视</span><button class="file__copy" type="button">复制</button></summary><pre><code>import socket
-import time
-import sys
-import threading
-import urllib.request
-import json
-
-HOST = &#x27;192.168.14.1&#x27;
-PORT = 9000
-STATUS_URL = f&quot;http://{HOST}/&quot;
-FRAME_SIZE = 52
-HEADER = b&#x27;\xAB\xCD&#x27;
-FOOTER = b&#x27;\xDC\xBA&#x27;
-
-# 灯控 ESP32 回传灯亮数据的 UDP 端口（与 LIGHT_CTRL_ESP32.ino 里的 UDP_PORT 一致）
-LIGHT_UDP_PORT = 9001
-
-# 全局变量用于跨线程共享状态
-current_fps = 0.0
-total_frames = 0
-diagnostics = {
-    &quot;ring_overflow&quot;: 0,
-    &quot;tcp_errors&quot;: 0,
-    &quot;deadline_misses&quot;: 0,
-    &quot;scheduler_drops&quot;: 0,
-    &quot;scan_timeouts&quot;: 0
-}
-
-def fetch_diagnostics_thread():
-    &quot;&quot;&quot;
-    后台线程：每隔 2 秒去 80 端口拉取一次 JSON 诊断信息
-    &quot;&quot;&quot;
-    while True:
-        try:
-            req = urllib.request.Request(STATUS_URL)
-            with urllib.request.urlopen(req, timeout=1.0) as response:
-                data = response.read().decode(&#x27;utf-8&#x27;)
-                js = json.loads(data)
-                diagnostics[&quot;ring_overflow&quot;] = js.get(&quot;ring_overflow&quot;, 0)
-                diagnostics[&quot;tcp_errors&quot;] = js.get(&quot;tcp_errors&quot;, 0)
-                diagnostics[&quot;deadline_misses&quot;] = js.get(&quot;deadline_misses&quot;, 0)
-                diagnostics[&quot;scheduler_drops&quot;] = js.get(&quot;scheduler_drops&quot;, 0)
-                diagnostics[&quot;scan_timeouts&quot;] = js.get(&quot;scan_timeouts&quot;, 0)
-        except Exception:
-            # 如果网页卡住了或者连不上，静默失败，不影响主线程 TCP 接收
-            pass
-        time.sleep(2)
-
-def light_udp_thread():
-    &quot;&quot;&quot;
-    后台线程：监听 UDP 端口，接收灯控 ESP32 回传的灯亮数据并打印。
-    &quot;&quot;&quot;
-    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    try:
-        s.bind((&#x27;0.0.0.0&#x27;, LIGHT_UDP_PORT))
-    except Exception as e:
-        print(f&quot;\n[!] 灯数据端口 {LIGHT_UDP_PORT} 绑定失败: {e}&quot;)
-        return
-    print(f&quot;[+] 灯数据监听已开启 (UDP {LIGHT_UDP_PORT})&quot;)
-
-    label_map = {&quot;ON&quot;: &quot;点亮&quot;, &quot;OFF&quot;: &quot;熄灭&quot;, &quot;HEARTBEAT&quot;: &quot;心跳&quot;}
-    while True:
-        try:
-            data, addr = s.recvfrom(1024)
-            msg = data.decode(&#x27;utf-8&#x27;, &#x27;ignore&#x27;)
-            try:
-                js = json.loads(msg)
-            except Exception:
-                sys.stdout.write(f&quot;\r\033[K[灯] {addr[0]}: {msg}\n&quot;)
-                sys.stdout.flush()
-                continue
-
-            event = js.get(&quot;event&quot;, &quot;?&quot;)
-            label = label_map.get(event, event)
-            if event == &quot;HEARTBEAT&quot;:
-                line = f&quot;[灯] 心跳 | 灯控在线 {addr[0]}&quot;
-            else:
-                line = (f&quot;[灯] {label} | 点亮时刻={js.get(&#x27;t_ms&#x27;)}ms | &quot;
-                        f&quot;上一阶段时长={js.get(&#x27;phase_ms&#x27;)}ms&quot;)
-            # 先清掉 FPS 状态行残留，再打印，避免字符重叠
-            sys.stdout.write(f&quot;\r\033[K{line}\n&quot;)
-            sys.stdout.flush()
-        except Exception:
-            time.sleep(0.2)
-
-def monitor_tcp():
-    global current_fps, total_frames
-    print(f&quot;==================================================&quot;)
-    print(f&quot; 🧠 脑电 TCP 丢帧 &amp; 硬件诊断监控工具 (升级版)&quot;)
-    print(f&quot; 接收端口: {HOST}:{PORT}&quot;)
-    print(f&quot; 诊断端口: {STATUS_URL}&quot;)
-    print(f&quot; 灯数据端口: UDP {LIGHT_UDP_PORT}&quot;)
-    print(f&quot;==================================================&quot;)
-    print(&quot;正在启动后台诊断信息抓取线程...&quot;)
-    print(&quot;正在启动灯数据接收线程...&quot;)
-    
-    # 启动后台线程
-    t = threading.Thread(target=fetch_diagnostics_thread, daemon=True)
-    t.start()
-    lt = threading.Thread(target=light_udp_thread, daemon=True)
-    lt.start()
-    
-    while True:
-        try:
-            print(f&quot;\n[*] 正在连接到 TCP {HOST}:{PORT} ...&quot;)
-            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            sock.settimeout(5.0)
-            sock.connect((HOST, PORT))
-            sock.settimeout(1.0)
-            print(f&quot;[+] 连接成功！开始接收数据...\n&quot;)
-            
-            rx_buffer = bytearray()
-            frames_count = 0
-            total_frames = 0
-            last_time = time.time()
-            
-            while True:
-                try:
-                    chunk = sock.recv(8192)
-                    if not chunk:
-                        print(&quot;\n[-] ESP32 主动断开了连接。&quot;)
-                        break
-                        
-                    rx_buffer.extend(chunk)
-                    
-                    # 寻找完整帧
-                    while True:
-                        pos = rx_buffer.find(HEADER)
-                        if pos == -1:
-                            rx_buffer.clear()
-                            break
-                            
-                        if pos &gt; 0:
-                            rx_buffer = rx_buffer[pos:]
-                            
-                        if len(rx_buffer) &lt; FRAME_SIZE:
-                            break
-                            
-                        frame = rx_buffer[:FRAME_SIZE]
-                        if frame[50:52] == FOOTER:
-                            # 找到一个有效帧
-                            frames_count += 1
-                            total_frames += 1
-                            rx_buffer = rx_buffer[FRAME_SIZE:]
-                        else:
-                            rx_buffer = rx_buffer[2:]
-                            
-                except socket.timeout:
-                    pass
-                
-                # 每秒计算并打印一次状态
-                current_time = time.time()
-                elapsed = current_time - last_time
-                if elapsed &gt;= 1.0:
-                    current_fps = frames_count / elapsed
-                    
-                    # 变色输出提示
-                    color = &quot;\033[92m&quot; # 绿色
-                    if current_fps &lt; 245: color = &quot;\033[93m&quot; # 橙色
-                    if current_fps &lt; 230: color = &quot;\033[91m&quot; # 红色
-                    reset = &quot;\033[0m&quot;
-                    
-                    # 使用 \033[K 清除当前行残留字符，防止重叠
-                    status_line = (
-                        f&quot;\r\033[K{color}FPS: {current_fps:5.1f} Hz{reset} | &quot;
-                        f&quot;硬件丢帧: {diagnostics[&#x27;scheduler_drops&#x27;]} | &quot;
-                        f&quot;错失时钟: {diagnostics[&#x27;deadline_misses&#x27;]} | &quot;
-                        f&quot;网络溢出: {diagnostics[&#x27;ring_overflow&#x27;]} | &quot;
-                        f&quot;TCP错误: {diagnostics[&#x27;tcp_errors&#x27;]}&quot;
-                    )
-                    sys.stdout.write(status_line)
-                    sys.stdout.flush()
-                    
-                    frames_count = 0
-                    last_time = current_time
-                    
-        except KeyboardInterrupt:
-            print(&quot;\n\n[!] 已手动停止监控。&quot;)
-            sys.exit(0)
-        except Exception as e:
-            print(f&quot;\n[!] 连接失败或发生错误: {e}&quot;)
-            print(f&quot;[*] 5秒后尝试重新连接...&quot;)
-            time.sleep(5)
-        finally:
-            sock.close()
-
-if __name__ == &quot;__main__&quot;:
-    monitor_tcp()
-</code></pre></details></section>
+<section class="sec rv"><div class="sec__head"><h2>Docs<i>文档资料</i></h2><span>06 / 06</span></div><ul class="docs docs--wide"><li>EEG 研究方向与实验设计进展<span>平台架构与五类实验设计</span></li><li>EEG 数据基础知识与实验分析指南<span>时域/频域、PSD、指标比值与验证方法</span></li><li>生物电信号应用 · LH001 &amp; ESP32 采集工程<span>模拟前端与采集链路</span></li><li>1-硬件 PCB 设计<span>采集板设计说明</span></li></ul></section>
   <p class="note rv">原始脑电数据（15 组 P001 会话压缩包，各 2–3 MB）未上传，避免公开受试者数据。</p>
   <div class="pager">
   <a href="acl-kirigami.html"><span>← 上一个</span><b>ACL 稳定性评估 · Kirigami 传感贴片</b></a>
@@ -646,7 +671,6 @@ if __name__ == &quot;__main__&quot;:
 </div>
   <footer class="foot">
     <span>13 / 2026</span>
-    <a href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">Source ↗</a>
   </footer>
 </main>
 </div>
@@ -691,27 +715,6 @@ if __name__ == &quot;__main__&quot;:
       });
     }, {rootMargin:'-20% 0px -60% 0px'});
     secs.forEach(function(s){ io2.observe(s); });
-  }
-
-  /* ---------- 代码复制 ---------- */
-  document.querySelectorAll('.file__copy').forEach(function(btn){
-    btn.addEventListener('click', function(e){
-      e.preventDefault(); e.stopPropagation();
-      var pre = btn.closest('.file').querySelector('pre');
-      if(!pre) return;
-      var txt = pre.innerText;
-      var done = function(){ var o = btn.textContent; btn.textContent = '已复制'; setTimeout(function(){ btn.textContent = o; }, 1400); };
-      if(navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText(txt).then(done, function(){ fallback(txt, done); });
-      } else { fallback(txt, done); }
-    });
-  });
-  function fallback(txt, done){
-    var ta = document.createElement('textarea');
-    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    try{ document.execCommand('copy'); done(); }catch(err){}
-    document.body.removeChild(ta);
   }
 
   /* ---------- 灯箱 ---------- */

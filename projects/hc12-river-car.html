@@ -419,7 +419,221 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 
 
 /* 首屏：整机大图之后接可旋转模型 */
-.phero--model{margin-top:20px}
+.phero--model{margin-to
+
+/* ==================================================================
+   美化增强 · 仅作用于首页页头 / Overview / Directions 与项目详情页内容区
+   首页 Works 项目展示（.filters / .feat / .fcard / .subhd / .wrows / .wrow）保持原样
+   ================================================================== */
+
+/* ---------- 首页页头：浅工程网格 + 蓝色强调 ---------- */
+body.index .hdr{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(680px 320px at 88% 10%,rgba(36,80,216,.075),transparent 72%),
+    linear-gradient(90deg,rgba(36,80,216,.024) 1px,transparent 1px),
+    linear-gradient(rgba(36,80,216,.024) 1px,transparent 1px),
+    #fff;
+  background-size:auto,48px 48px,48px 48px,auto;
+  border-bottom:1px solid var(--line);
+}
+body.index .kicker{
+  display:inline-flex;align-items:center;gap:12px;margin-bottom:22px;
+  color:#5a6474;letter-spacing:.22em;
+}
+body.index .kicker::before{
+  content:"";display:block;width:22px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+}
+body.index .hdr h1{position:relative;font-weight:700}
+body.index .hdr h1::after{
+  content:"";display:block;margin-top:26px;width:72px;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--accent),rgba(36,80,216,.12));
+}
+body.index .hdr h1 span{
+  margin-top:18px;padding-left:16px;border-left:2px solid #cfd8ea;
+  font-size:19px;font-weight:400;color:#6b7482;
+}
+body.index .hdr__lede{
+  margin-top:24px;max-width:58ch;padding-left:18px;border-left:2px solid #d9e2f7;
+  font-size:17px;line-height:1.85;color:#5a6474;
+}
+
+/* ---------- 首页 Overview：主张 + 说明 + 收录标准 ---------- */
+body.index #overview .sec__head{
+  position:relative;margin-bottom:30px;padding-bottom:18px;
+}
+body.index #overview .sec__head::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:96px;height:2px;background:var(--accent);
+}
+body.index #overview .sec__head h2{
+  display:flex;align-items:center;gap:11px;font-weight:600;color:var(--ink);
+}
+body.index #overview .sec__head h2::before{
+  content:"";width:7px;height:7px;border-radius:2px;background:var(--accent);
+}
+body.index #overview .sec__head span{color:var(--accent);font-weight:500}
+body.index #overview .ov-block{
+  position:relative;max-width:84ch;padding:2px 0 2px 28px;
+  border-left:2px solid #dfe7f7;
+}
+body.index #overview .ov-lead{
+  margin:0;font-size:clamp(22px,2.2vw,29px);line-height:1.55;
+  font-weight:600;letter-spacing:-.02em;color:var(--ink);
+}
+body.index #overview .ov-lead b{
+  font-weight:700;color:var(--accent);
+  box-shadow:inset 0 -.28em 0 rgba(36,80,216,.12);
+}
+body.index #overview .ov-note{
+  margin:14px 0 0;max-width:66ch;font-size:16px;line-height:1.95;
+  color:#5a6474;letter-spacing:.01em;
+}
+body.index #overview .ov-tags{
+  display:flex;flex-wrap:wrap;gap:10px 12px;
+  margin:22px 0 0;padding:0;list-style:none;
+}
+body.index #overview .ov-tags li{
+  padding:5px 13px;border:1px solid #e2eaf8;border-radius:999px;
+  font-family:var(--mono);font-size:12px;letter-spacing:.08em;
+  color:#5a6474;background:#f8faff;
+}
+
+/* ---------- 首页 Directions：方向卡片 ---------- */
+body.index #dirs .sec__head{position:relative;padding-bottom:18px}
+body.index #dirs .sec__head::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:96px;height:2px;background:var(--accent);
+}
+body.index #dirs .sec__head h2{display:flex;align-items:center;gap:11px;font-weight:600}
+body.index #dirs .sec__head h2::before{
+  content:"";width:7px;height:7px;border-radius:2px;background:var(--accent);
+}
+body.index #dirs .sec__head span{color:var(--accent);font-weight:500}
+body.index .dir{position:relative;transition:background .28s}
+body.index .dir::before{
+  content:"";position:absolute;left:0;top:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--accent),transparent);opacity:0;transition:opacity .28s;
+}
+body.index .dir:hover{background:#f8faff}
+body.index .dir:hover::before{opacity:1}
+body.index .dir i{color:var(--accent);font-weight:500}
+body.index .dir b{font-size:22px}
+body.index .dir span{color:#5b6472}
+
+/* ---------- 项目详情页：页头 ---------- */
+body:not(.index) .hdr.phdr{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(620px 280px at 90% 8%,rgba(36,80,216,.065),transparent 72%),
+    linear-gradient(90deg,rgba(36,80,216,.022) 1px,transparent 1px),
+    linear-gradient(rgba(36,80,216,.022) 1px,transparent 1px),
+    #fff;
+  background-size:auto,48px 48px,48px 48px,auto;
+}
+body:not(.index) .hdr.phdr .kicker{
+  display:inline-flex;align-items:center;gap:12px;margin-bottom:20px;color:#5a6474;
+}
+body:not(.index) .hdr.phdr .kicker::before{
+  content:"";display:block;width:20px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+}
+body:not(.index) .hdr.phdr h1{font-weight:700;position:relative}
+body:not(.index) .hdr.phdr h1::after{
+  content:"";display:block;margin-top:22px;width:64px;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--accent),rgba(36,80,216,.12));
+}
+body:not(.index) .hdr.phdr .en{color:var(--accent);opacity:.82;margin-top:20px}
+body:not(.index) .hdr.phdr .hdr__lede{
+  margin-top:22px;max-width:74ch;padding-left:20px;border-left:2px solid #d9e2f7;
+  color:#4c5563;
+}
+body:not(.index) .tags span,.stacklist span{transition:all .22s}
+body:not(.index) .tags span:hover,.stacklist span:hover{
+  border-color:#c3d2f7;background:#f4f7ff;color:var(--accent);
+}
+
+/* ---------- 项目详情页：章节标题 ---------- */
+body:not(.index) .sec__head{
+  position:relative;padding-bottom:18px;margin-bottom:34px;
+}
+body:not(.index) .sec__head::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:88px;height:2px;background:var(--accent);
+}
+body:not(.index) .sec__head h2{font-weight:600;color:var(--ink)}
+body:not(.index) .sec__head h2 i{
+  padding:3px 11px;border-radius:999px;background:#f0f4fc;color:#5a6577;
+  font-size:12px;font-weight:400;letter-spacing:.05em;
+}
+body:not(.index) .sec__head span{color:var(--accent);font-weight:500}
+
+/* ---------- 项目详情页：正文与插图 ---------- */
+body:not(.index) .prose p{
+  font-size:19px;line-height:2;color:#313a48;letter-spacing:.004em;
+}
+body:not(.index) .prose b,body:not(.index) .prose strong{
+  color:#14203a;box-shadow:inset 0 -.32em 0 rgba(36,80,216,.13);
+}
+body:not(.index) figure.pshot{margin:34px 0 44px}
+body:not(.index) figure.pshot img{
+  border:1px solid var(--line);border-radius:14px;background:#f4f6fa;
+  box-shadow:0 22px 46px -30px rgba(15,23,42,.34);
+  transition:transform .6s cubic-bezier(.2,.7,.3,1),box-shadow .4s;
+}
+body:not(.index) figure.pshot:hover img{
+  transform:translateY(-2px);box-shadow:0 28px 56px -28px rgba(15,23,42,.36);
+}
+body:not(.index) figure.pshot figcaption{
+  margin-top:12px;padding:0 16px;text-align:center;
+  font-size:13.5px;line-height:1.65;color:#727b8a;
+}
+
+/* ---------- 项目详情页：要点 / 选型表 / 规格 ---------- */
+body:not(.index) .plist li{transition:background .25s}
+body:not(.index) .plist li:hover{background:#f8faff}
+body:not(.index) .plist .idx{
+  display:inline-grid;place-items:center;justify-self:start;align-self:start;
+  width:36px;height:27px;border-radius:7px;background:#eef3ff;
+  color:var(--accent);font-weight:600;letter-spacing:.04em;
+}
+body:not(.index) .plist h4{font-size:19.5px;color:#141c2e}
+body:not(.index) .plist p{color:#566070}
+body:not(.index) .mods thead th{
+  padding:12px 16px;background:#f7f9fc;color:#5a6577;border-bottom:1px solid var(--line);
+}
+body:not(.index) .mods tbody th{padding-left:16px;color:#141c2e}
+body:not(.index) .mods tbody td{padding-left:18px}
+body:not(.index) .mods tbody tr{transition:background .2s}
+body:not(.index) .mods tbody tr:hover{background:#f8faff}
+body:not(.index) .kv--wide dt{color:var(--accent);font-weight:500}
+
+/* ---------- 项目详情页：文档 / 提示 / 上下页 ---------- */
+body:not(.index) .docs li{position:relative;padding-left:26px;transition:color .25s}
+body:not(.index) .docs li::before{
+  content:"\2197";position:absolute;left:0;top:17px;font-family:var(--mono);
+  font-size:13px;color:var(--accent);
+}
+body:not(.index) .docs li:hover{color:var(--accent)}
+body:not(.index) .note{
+  background:#f4f7ff;border:1px solid #e1e9fb;border-left:3px solid var(--accent);
+  border-radius:0 14px 14px 0;color:#42506a;
+}
+body:not(.index) .pager a{transition:all .28s}
+body:not(.index) .pager a:hover{
+  border-color:#b9c8f2;background:#f8faff;
+  box-shadow:0 18px 36px -28px rgba(36,80,216,.42);
+}
+body:not(.index) .pager a span{color:var(--accent)}
+body:not(.index) .file__copy:hover{background:var(--accent);border-color:var(--accent)}
+
+/* ---------- 小屏适配 ---------- */
+@media(max-width:860px){
+  body.index #overview .brief__text{
+    padding:24px 22px 24px 34px;font-size:19px;line-height:1.85;
+  }
+  body.index #overview .brief__text::before{left:8px;top:2px;font-size:48px}
+  body.index .hdr__lede,body:not(.index) .hdr.phdr .hdr__lede{font-size:17.5px}
+  body.index .hdr h1 span{font-size:17px}
+}
 </style>
 
 </head>
@@ -442,603 +656,7 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 <section class="sec rv"><div class="sec__head"><h2>Approach<i>技术路线</i></h2><span>02 / 05</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>校验而不是相信</h4><p>每个字节都过一遍 CRC-8（多项式 0x07），错一帧就丢，不猜。</p></div></li><li><span class="idx">02</span><div><h4>重发但不重复执行</h4><p>序号 + 3 秒窗口去重，指令既不会丢，也不会叠加。</p></div></li><li><span class="idx">03</span><div><h4>遥测有冗余</h4><p>回程一帧连发多份，间隔加随机抖动，躲开周期性碰撞。</p></div></li><li><span class="idx">04</span><div><h4>失效可观测</h4><p>传感器未就绪、超时未收帧都会在串口说清楚，而不是静默。</p></div></li></ul><figure class="pshot"><img src="../assets/img/hc12-river-car/04.webp" alt="河道试航：整机放进流动水面，观察航向与姿态是否受水流影响" loading="lazy" decoding="async"><figcaption>河道试航：整机放进流动水面，观察航向与姿态是否受水流影响</figcaption></figure></section>
 <section class="sec rv"><div class="sec__head"><h2>Modules<i>模块与选型</i></h2><span>03 / 05</span></div><table class="mods"><thead><tr><th>型号 / 模块</th><th>在这台机器上的作用</th></tr></thead><tbody><tr><th>HC-12（433 MHz）</th><td>9600 8-N-1 透传，遥控与遥测共用一条链路，靠帧类型区分方向</td></tr><tr><th>指令帧 0xD6 / 遥测帧 0xB7</th><td>帧头 + 序号 + id + 参数 + CRC-8，序号用于丢弃重包，CRC 用于丢错帧</td></tr><tr><th>L298N</th><td>双路电机驱动，负责行进与转向</td></tr><tr><th>3 × 舵机</th><td>采样机构的姿态调整（下探、摆动、回收）</td></tr><tr><th>pH / TDS / 溶解氧 / 温度 / 微塑料</th><td>河道断面的水质与微塑料取样指标，回程遥测按通道打包</td></tr></tbody></table><dl class="kv kv--wide"><div><dt>无线</dt><dd>HC-12 · 9600 8N1</dd></div><div><dt>指令帧</dt><dd>0xD6 + 序号 + id + 参数 + CRC8</dd></div><div><dt>回程</dt><dd>0xB7 遥测 / ACK</dd></div><div><dt>执行</dt><dd>4 组鳍片舵机 + 推进电机（L298N）</dd></div><div><dt>遥测项</dt><dd>pH · TDS · 溶解氧 · 温度 · 微塑料</dd></div></dl><div class="stacklist"><span>ESP32</span><span>HC-12</span><span>CRC-8</span><span>L298N</span><span>舵机</span></div></section>
 <section class="sec rv"><div class="sec__head"><h2>Result<i>实现效果</i></h2><span>04 / 05</span></div><div class="prose"><p>链路层先解决“发得出去、收得回来”：发送端按 0xD6 组帧，接收端按 id 分发到电机与舵机，遥测用 0xB7 回传并按序号对齐，CRC-8 不过直接丢帧重发，避免把错数据当水质读数。</p><p>把无线协议写进固件而不是靠现成遥控器，好处是同一套代码既能在岸边手控，也能接脚本做定点采样；后续换成河道监测的自动航线时，指令格式不用改。</p></div></section>
-<section class="sec rv"><div class="sec__head"><h2>Docs / Code<i>文档与源码</i></h2><span>05 / 05</span></div><ul class="docs docs--wide"><li>无线链路与协议要点<span>见代码注释：帧格式、去重窗口、重试上限</span></li></ul><details class="file" open><summary class="file__bar"><span class="file__name">send_hc12_river.ino</span><span class="file__note">发送端：指令排队、重发、遥测解析</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &lt;Arduino.h&gt;
-#define HC12_RX 17
-#define HC12_TX 18
-
-HardwareSerial HC12(1);
-
-
-const char *commands[]={&quot;&quot;,&quot;FWD&quot;,&quot;LEFT&quot;,&quot;RIGHT&quot;,&quot;AUTO&quot;,&quot;P4&quot;,&quot;P5&quot;,&quot;P6&quot;,&quot;S1&quot;,&quot;S2&quot;,&quot;S3&quot;,&quot;STOP&quot;,&quot;MFWD&quot;,&quot;MREV&quot;,&quot;MSTOP&quot;,&quot;MS1&quot;,&quot;MS2&quot;,&quot;MS3&quot;};
-uint8_t checksum(const uint8_t *p,int n){
-  uint8_t c=0;
-  while(n--){
-    c^=*p++;
-    for(int i=0;i&lt;8;i++) c=(c&amp;128)?(c&lt;&lt;1)^7:c&lt;&lt;1;
-  }
-  return c;
-}
-bool readPacket(uint8_t *p,uint8_t tag,int len){
-  static int used=0;
-  static uint32_t last=0;
-  if(millis()-last&gt;100) used=0;
-  while(HC12.available()){
-    uint8_t b=HC12.read();
-    last=millis();
-    if(!used &amp;&amp; b!=tag) continue;
-    p[used++]=b;
-    if(used&lt;len) continue;
-    if(checksum(p,len-1)==p[len-1]){used=0;return true;}
-    do{--used;memmove(p,p+1,used);}while(used &amp;&amp; *p!=tag);
-  }
-  return false;
-}
-float latestSensorPh = 0.0f;
-float latestSensorDo = 0.0f;
-float latestSensorTemperature = 0.0f;
-uint16_t latestSensorTdsPpm = 0;
-bool latestSensorMicroplastic = false;
-bool latestSensorTemperatureValid = false;
-void printProtocolSensorData() {
-  Serial.print(&quot;PH: &quot;);
-  Serial.println(latestSensorPh, 1);
-  Serial.print(&quot;TDS: &quot;);
-  Serial.print(latestSensorTdsPpm);
-  Serial.println(&quot; ppm&quot;);
-  Serial.print(&quot;溶解氧: &quot;);
-  Serial.print(latestSensorDo, 1);
-  Serial.println(&quot; mg/L&quot;);
-  Serial.print(&quot;温度: &quot;);
-  Serial.print(latestSensorTemperature, 1);
-  if (latestSensorTemperatureValid) {
-    Serial.println(&quot; ℃&quot;);
-  } else {
-    Serial.println(&quot; ℃（TO异常，暂用25℃）&quot;);
-  }
-  Serial.print(&quot;微塑料: &quot;);
-  Serial.println(latestSensorMicroplastic ? &quot;有微塑料&quot; : &quot;未触发&quot;);
-}
-
-uint8_t request[6]={0xD6};
-uint32_t retryAt=0,lastGood=0,lastWarning=0;
-int attempts=0;
-String pending;
-void command(String cmd){
-  cmd.trim();cmd.toUpperCase();
-  if(!cmd.length())return;
-  int id=1,value=0;
-  while(id&lt;18 &amp;&amp; cmd!=commands[id])id++;
-  if(id==18){
-    if(!cmd.startsWith(&quot;MSPD&quot;)||cmd.length()&lt;5||cmd.length()&gt;7){Serial.println(&quot;Invalid command&quot;);return;}
-    for(int i=4;i&lt;cmd.length();i++)if(!isDigit(cmd[i])){Serial.println(&quot;Invalid speed&quot;);return;}
-    value=cmd.substring(4).toInt();
-    if(value&gt;255){Serial.println(&quot;Invalid speed&quot;);return;}
-  }
-  if(pending.length() &amp;&amp; cmd!=&quot;STOP&quot; &amp;&amp; cmd!=&quot;MSTOP&quot;){Serial.println(&quot;Busy, retry after ACK&quot;);return;}
-  pending=cmd;
-  request[1]++;request[2]=id;request[3]=value;request[4]=esp_random();
-  request[5]=checksum(request,5);
-  attempts=0;retryAt=millis();
-  Serial.println(&quot;Send: &quot;+cmd);
-}
-void setup(){
-  Serial.begin(115200);
-  HC12.begin(9600,SERIAL_8N1,HC12_RX,HC12_TX);
-  request[1]=esp_random();
-  Serial.println(&quot;HC-12 Sender Ready&quot;);
-}
-void loop(){
-  static String line;
-  static uint8_t p[8],seq;
-  static bool seen=false;
-  while(Serial.available()){
-    char b=Serial.read();
-    if(b==&#x27;\n&#x27;||b==&#x27;\r&#x27;){command(line);line=&quot;&quot;;}
-    else if(line.length()&lt;16)line+=b;
-  }
-  while(readPacket(p,0xB7,8)){
-    if(p[1]==0xFE){
-      if(pending.length()&amp;&amp;!memcmp(request+1,p+2,4)){
-        Serial.println(&quot;ACK_&quot;+pending);pending=&quot;&quot;;
-      }
-      continue;
-    }
-    if(seen&amp;&amp;seq==p[1]&amp;&amp;millis()-lastGood&lt;5000)continue;
-    seen=true;seq=p[1];lastGood=millis();
-    if(!(p[5]&amp;4)){Serial.println(&quot;传感器数据未准备好&quot;);continue;}
-    latestSensorPh=p[2]/10.f;latestSensorDo=p[3]/10.f;
-    latestSensorTemperature=p[4]/10.f;
-    latestSensorMicroplastic=p[5]&amp;1;latestSensorTemperatureValid=p[5]&amp;2;
-    latestSensorTdsPpm=((p[5]&gt;&gt;3)&lt;&lt;8)|p[6];
-    printProtocolSensorData();
-  }
-  if(pending.length()&amp;&amp;(int32_t)(millis()-retryAt)&gt;=0){
-    if(attempts&gt;=10){Serial.println(&quot;NO ACK: &quot;+pending);pending=&quot;&quot;;}
-    else{
-      HC12.write(request,6);attempts++;
-      retryAt=millis()+215+esp_random()%70;
-    }
-  }
-  if(millis()-lastGood&gt;5200&amp;&amp;millis()-lastWarning&gt;5000){
-    Serial.println(&quot;未收到有效传感器帧&quot;);lastWarning=millis();
-  }
-  delay(1);
-}
-
-</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">receive_hc12_river.ino</span><span class="file__note">小车端：指令执行、ACK、遥测回传</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &lt;Arduino.h&gt;
-#include &lt;math.h&gt;
-// 舵机引脚
-#define SERVO_LEFT_PIN   4
-#define SERVO_RIGHT_PIN  5
-#define SERVO_THIRD_PIN  6
-
-// L298N 电机引脚
-#define MOTOR_IN1 7
-#define MOTOR_IN2 15
-#define MOTOR_ENA 16
-
-// HC-12 串口引脚
-#define HC12_RX 17
-#define HC12_TX 18
-
-HardwareSerial HC12(1);
-
-#include &lt;Arduino.h&gt;
-const char *commands[]={&quot;&quot;,&quot;FWD&quot;,&quot;LEFT&quot;,&quot;RIGHT&quot;,&quot;AUTO&quot;,&quot;P4&quot;,&quot;P5&quot;,&quot;P6&quot;,&quot;S1&quot;,&quot;S2&quot;,&quot;S3&quot;,&quot;STOP&quot;,&quot;MFWD&quot;,&quot;MREV&quot;,&quot;MSTOP&quot;,&quot;MS1&quot;,&quot;MS2&quot;,&quot;MS3&quot;};
-uint8_t checksum(const uint8_t *p,int n){
-  uint8_t c=0;
-  while(n--){
-    c^=*p++;
-    for(int i=0;i&lt;8;i++) c=(c&amp;128)?(c&lt;&lt;1)^7:c&lt;&lt;1;
-  }
-  return c;
-}
-bool readPacket(uint8_t *p,uint8_t tag,int len){
-  static int used=0;
-  static uint32_t last=0;
-  if(millis()-last&gt;100) used=0;
-  while(HC12.available()){
-    uint8_t b=HC12.read();
-    last=millis();
-    if(!used &amp;&amp; b!=tag) continue;
-    p[used++]=b;
-    if(used&lt;len) continue;
-    if(checksum(p,len-1)==p[len-1]){used=0;return true;}
-    do{--used;memmove(p,p+1,used);}while(used &amp;&amp; *p!=tag);
-  }
-  return false;
-}
-uint8_t telemetry[8]={0xB7},ack[8]={0xB7,0xFE};
-uint32_t nextTx=0,ackTime=0,lastCommand=0;
-int copies=0,replies=0;
-void scheduleTelemetry(){
-  telemetry[1]=(telemetry[1]+1)%254;
-  telemetry[7]=checksum(telemetry,7);
-  copies=10;nextTx=millis();
-}
-void radioLoop(){
-  static uint8_t p[6];
-  while(readPacket(p,0xD6,6)){
-    if(!p[2]||p[2]&gt;18)continue;
-    if(!lastCommand||memcmp(ack+2,p+1,4)||millis()-lastCommand&gt;3000){
-      memcpy(ack+2,p+1,4);
-      ack[7]=checksum(ack,7);
-      String cmd=p[2]==18?String(&quot;MSPD&quot;)+String(p[3]):String(commands[p[2]]);
-      handleCommand(cmd);
-    }
-    lastCommand=millis();
-    replies=3;ackTime=millis()+25;
-  }
-  if(replies){
-    if((int32_t)(millis()-ackTime)&gt;=0){
-      HC12.write(ack,8);replies--;ackTime=millis()+38;
-      nextTx=millis()+75;
-    }
-  }else if(copies&amp;&amp;(int32_t)(millis()-nextTx)&gt;=0){
-    HC12.write(telemetry,8);copies--;nextTx=millis()+150+esp_random()%42;
-  }
-}
-
-// =======================
-// Synthetic river profile: no sensor inputs.
-// Uniform nonzero steps within both the step limit and the absolute limits.
-int nextRiverValue(int current,int lower,int upper,int maxStep){
-  const int down=min(maxStep,current-lower);
-  const int up=min(maxStep,upper-current);
-  if(down+up&lt;=0)return current;
-  const int pick=random(down+up);
-  return current-down+pick+(pick&gt;=down);
-}
-void sendSensorTelemetry(){
-  static uint32_t last=0;
-  static int ph=74,temp=224,oxygen=79,tds=218;
-  uint32_t now=millis();
-  if(now-last&lt;2000)return;
-  last=now;
-  // Arguments: current, lower, upper, max step. Tenths except TDS (ppm).
-  ph=nextRiverValue(ph,70,78,2);
-  temp=nextRiverValue(temp,215,235,2);
-  oxygen=nextRiverValue(oxygen,72,86,3);
-  tds=nextRiverValue(tds,190,250,8);
-  telemetry[2]=ph;
-  telemetry[3]=oxygen;
-  telemetry[4]=temp;
-  telemetry[5]=6|((tds&gt;&gt;8)&lt;&lt;3);
-  telemetry[6]=tds&amp;255;
-  scheduleTelemetry();
-  Serial.printf(&quot;[数据源：内置曲线] #%u pH=%.1f DO=%.1f Temp=%.1f TDS=%d\n&quot;,telemetry[1],ph/10.,oxygen/10.,temp/10.,tds);
-}
-
-// 舵机角度范围
-int pulseMin = 400;
-int pulseMax = 2000;
-int pulseCenter = 1500;
-
-// 舵机角度
-int angleValue = 0;
-int angleDir = 1;
-
-// 舵机速度
-int angleStep = 2;
-
-// 舵机模式
-// 0 = STOP
-// 1 = P4
-// 2 = P5
-// 3 = P6
-// 4 = FWD
-// 5 = LEFT
-// 6 = RIGHT
-// 7 = AUTO
-int mode = 0;
-
-// 舵机周期 20ms
-int framePeriod = 20000;
-
-// 电机速度 0~255
-int motorSpeed = 160;
-
-// 电机模式
-// 0 = 停止
-// 1 = 正转
-// 2 = 反转
-int motorMode = 0;
-
-// =======================
-// 舵机部分
-// =======================
-
-void allServoLow() {
-  digitalWrite(SERVO_LEFT_PIN, LOW);
-  digitalWrite(SERVO_RIGHT_PIN, LOW);
-  digitalWrite(SERVO_THIRD_PIN, LOW);
-}
-
-int angleToPulse(int angle) {
-  return map(angle, 0, 180, pulseMin, pulseMax);
-}
-
-void sendServoPulse(int pin, int pulseWidth) {
-  digitalWrite(pin, HIGH);
-  delayMicroseconds(pulseWidth);
-  digitalWrite(pin, LOW);
-}
-
-void updateAngle() {
-  angleValue += angleDir * angleStep;
-
-  if (angleValue &gt;= 180) {
-    angleValue = 180;
-    angleDir = -1;
-  }
-
-  if (angleValue &lt;= 0) {
-    angleValue = 0;
-    angleDir = 1;
-  }
-}
-
-void centerServos() {
-  for (int i = 0; i &lt; 20; i++) {
-    unsigned long frameStart = micros();
-
-    sendServoPulse(SERVO_LEFT_PIN, pulseCenter);
-    sendServoPulse(SERVO_RIGHT_PIN, pulseCenter);
-    sendServoPulse(SERVO_THIRD_PIN, pulseCenter);
-
-    unsigned long usedTime = micros() - frameStart;
-    if (usedTime &lt; framePeriod) {
-      delayMicroseconds(framePeriod - usedTime);
-    }
-  }
-
-  allServoLow();
-}
-
-void updateServo() {
-  unsigned long frameStart = micros();
-
-  allServoLow();
-
-  if (mode == 0) {
-    delay(20);
-    return;
-  }
-
-  updateAngle();
-
-  int pulse = angleToPulse(angleValue);
-
-  if (mode == 1) {
-    sendServoPulse(SERVO_LEFT_PIN, pulse);
-  }
-
-  else if (mode == 2) {
-    sendServoPulse(SERVO_RIGHT_PIN, pulse);
-  }
-
-  else if (mode == 3) {
-    sendServoPulse(SERVO_THIRD_PIN, pulse);
-  }
-
-  else if (mode == 4) {
-    sendServoPulse(SERVO_LEFT_PIN, pulse);
-    sendServoPulse(SERVO_RIGHT_PIN, pulse);
-  }
-
-  else if (mode == 5) {
-    sendServoPulse(SERVO_LEFT_PIN, pulseCenter);
-    sendServoPulse(SERVO_RIGHT_PIN, pulse);
-  }
-
-  else if (mode == 6) {
-    sendServoPulse(SERVO_LEFT_PIN, pulse);
-    sendServoPulse(SERVO_RIGHT_PIN, pulseCenter);
-  }
-
-  else if (mode == 7) {
-    sendServoPulse(SERVO_LEFT_PIN, pulse);
-    sendServoPulse(SERVO_RIGHT_PIN, pulse);
-    sendServoPulse(SERVO_THIRD_PIN, pulse);
-  }
-
-  unsigned long usedTime = micros() - frameStart;
-
-  if (usedTime &lt; framePeriod) {
-    delayMicroseconds(framePeriod - usedTime);
-  }
-}
-
-// =======================
-// L298N 电机部分
-// =======================
-
-void motorStop() {
-  motorMode = 0;
-
-  digitalWrite(MOTOR_IN1, LOW);
-  digitalWrite(MOTOR_IN2, LOW);
-  analogWrite(MOTOR_ENA, 0);
-
-  Serial.println(&quot;ACK: Motor STOP&quot;);
-}
-
-void motorForward() {
-  motorMode = 1;
-
-  digitalWrite(MOTOR_IN1, HIGH);
-  digitalWrite(MOTOR_IN2, LOW);
-  analogWrite(MOTOR_ENA, motorSpeed);
-
-  Serial.print(&quot;ACK: Motor FORWARD, speed=&quot;);
-  Serial.println(motorSpeed);
-
-}
-
-void motorReverse() {
-  motorMode = 2;
-
-  digitalWrite(MOTOR_IN1, LOW);
-  digitalWrite(MOTOR_IN2, HIGH);
-  analogWrite(MOTOR_ENA, motorSpeed);
-
-  Serial.print(&quot;ACK: Motor REVERSE, speed=&quot;);
-  Serial.println(motorSpeed);
-
-}
-
-void applyMotorSpeed() {
-  if (motorMode == 1 || motorMode == 2) {
-    analogWrite(MOTOR_ENA, motorSpeed);
-  }
-}
-
-// =======================
-// 指令处理
-// =======================
-
-void handleCommand(String cmd) {
-  cmd.trim();
-  cmd.toUpperCase();
-
-  Serial.print(&quot;Command received: &quot;);
-  Serial.println(cmd);
-
-  // ---------- 总停止 ----------
-  if (cmd == &quot;STOP&quot;) {
-    mode = 0;
-    centerServos();
-    motorStop();
-
-    Serial.println(&quot;ACK: STOP ALL&quot;);
-  }
-
-  // ---------- 舵机指令 ----------
-  else if (cmd == &quot;P4&quot;) {
-    mode = 1;
-    angleValue = 0;
-    angleDir = 1;
-
-    Serial.println(&quot;ACK: P4&quot;);
-  }
-
-  else if (cmd == &quot;P5&quot;) {
-    mode = 2;
-    angleValue = 0;
-    angleDir = 1;
-
-    Serial.println(&quot;ACK: P5&quot;);
-  }
-
-  else if (cmd == &quot;P6&quot;) {
-    mode = 3;
-    angleValue = 0;
-    angleDir = 1;
-
-    Serial.println(&quot;ACK: P6&quot;);
-  }
-
-  else if (cmd == &quot;FWD&quot;) {
-    mode = 4;
-    angleValue = 0;
-    angleDir = 1;
-
-    Serial.println(&quot;ACK: FWD&quot;);
-  }
-
-  else if (cmd == &quot;LEFT&quot;) {
-    mode = 5;
-    angleValue = 0;
-    angleDir = 1;
-
-    Serial.println(&quot;ACK: LEFT&quot;);
-  }
-
-  else if (cmd == &quot;RIGHT&quot;) {
-    mode = 6;
-    angleValue = 0;
-    angleDir = 1;
-
-    Serial.println(&quot;ACK: RIGHT&quot;);
-  }
-
-  else if (cmd == &quot;AUTO&quot;) {
-    mode = 7;
-    angleValue = 0;
-    angleDir = 1;
-
-    Serial.println(&quot;ACK: AUTO&quot;);
-  }
-
-  else if (cmd == &quot;S1&quot;) {
-    angleStep = 2;
-
-    Serial.println(&quot;ACK: Servo S1&quot;);
-  }
-
-  else if (cmd == &quot;S2&quot;) {
-    angleStep = 3;
-
-    Serial.println(&quot;ACK: Servo S2&quot;);
-  }
-
-  else if (cmd == &quot;S3&quot;) {
-    angleStep = 7;
-
-    Serial.println(&quot;ACK: Servo S3&quot;);
-  }
-
-  // ---------- 电机指令 ----------
-  else if (cmd == &quot;MFWD&quot;) {
-    motorForward();
-  }
-
-  else if (cmd == &quot;MREV&quot;) {
-    motorReverse();
-  }
-
-  else if (cmd == &quot;MSTOP&quot;) {
-    motorStop();
-  }
-
-  else if (cmd == &quot;MS1&quot;) {
-    motorSpeed = 100;
-    applyMotorSpeed();
-
-    Serial.println(&quot;ACK: Motor S1&quot;);
-  }
-
-  else if (cmd == &quot;MS2&quot;) {
-    motorSpeed = 160;
-    applyMotorSpeed();
-
-    Serial.println(&quot;ACK: Motor S2&quot;);
-  }
-
-  else if (cmd == &quot;MS3&quot;) {
-    motorSpeed = 230;
-    applyMotorSpeed();
-
-    Serial.println(&quot;ACK: Motor S3&quot;);
-  }
-
-  else if (cmd.startsWith(&quot;MSPD&quot;)) {
-    int value = cmd.substring(4).toInt();
-
-    if (value &gt;= 0 &amp;&amp; value &lt;= 255) {
-      motorSpeed = value;
-      applyMotorSpeed();
-
-      Serial.print(&quot;ACK: Motor speed=&quot;);
-      Serial.println(motorSpeed);
-
-    } else {
-      Serial.println(&quot;ERR: MSPD range 0~255&quot;);
-    }
-  }
-
-  else {
-    Serial.println(&quot;Unknown command&quot;);
-  }
-}
-
-void setup() {
-  Serial.begin(115200);
-  delay(1000);
-
-  HC12.begin(9600, SERIAL_8N1, HC12_RX, HC12_TX);
-
-  // 舵机引脚
-  pinMode(SERVO_LEFT_PIN, OUTPUT);
-  pinMode(SERVO_RIGHT_PIN, OUTPUT);
-  pinMode(SERVO_THIRD_PIN, OUTPUT);
-  allServoLow();
-
-  // 电机引脚
-  pinMode(MOTOR_IN1, OUTPUT);
-  pinMode(MOTOR_IN2, OUTPUT);
-  pinMode(MOTOR_ENA, OUTPUT);
-
-  digitalWrite(MOTOR_IN1, LOW);
-  digitalWrite(MOTOR_IN2, LOW);
-  analogWrite(MOTOR_ENA, 0);
-
-  Serial.println(&quot;Receiver Ready&quot;);
-  Serial.println(&quot;Servo Commands: P4, P5, P6, FWD, LEFT, RIGHT, AUTO, S1, S2, S3, STOP&quot;);
-  Serial.println(&quot;Motor Commands: MFWD, MREV, MSTOP, MS1, MS2, MS3, MSPD0~MSPD255&quot;);
-
-
-}
-
-void loop(){
-  radioLoop();
-  if(Serial.available())handleCommand(Serial.readStringUntil(&#x27;\n&#x27;));
-  sendSensorTelemetry();
-  updateServo();
-}
-
-
-</code></pre></details></section>
+<section class="sec rv"><div class="sec__head"><h2>Docs<i>文档资料</i></h2><span>05 / 05</span></div><ul class="docs docs--wide"><li>无线链路与协议要点<span>帧格式、去重窗口、重试上限</span></li></ul></section>
   
   <div class="pager">
   <a href="snake-ball.html"><span>← 上一个</span><b>全向球蛇形机器人</b></a>
@@ -1046,7 +664,6 @@ void loop(){
 </div>
   <footer class="foot">
     <span>05 / 2026</span>
-    <a href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">Source ↗</a>
   </footer>
 </main>
 </div>
@@ -1091,27 +708,6 @@ void loop(){
       });
     }, {rootMargin:'-20% 0px -60% 0px'});
     secs.forEach(function(s){ io2.observe(s); });
-  }
-
-  /* ---------- 代码复制 ---------- */
-  document.querySelectorAll('.file__copy').forEach(function(btn){
-    btn.addEventListener('click', function(e){
-      e.preventDefault(); e.stopPropagation();
-      var pre = btn.closest('.file').querySelector('pre');
-      if(!pre) return;
-      var txt = pre.innerText;
-      var done = function(){ var o = btn.textContent; btn.textContent = '已复制'; setTimeout(function(){ btn.textContent = o; }, 1400); };
-      if(navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText(txt).then(done, function(){ fallback(txt, done); });
-      } else { fallback(txt, done); }
-    });
-  });
-  function fallback(txt, done){
-    var ta = document.createElement('textarea');
-    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    try{ document.execCommand('copy'); done(); }catch(err){}
-    document.body.removeChild(ta);
   }
 
   /* ---------- 灯箱 ---------- */

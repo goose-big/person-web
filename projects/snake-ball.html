@@ -426,6 +426,220 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 
 /* 首屏：整机大图之后接可旋转模型 */
 .phero--model{margin-top:20px}
+
+/* ==================================================================
+   美化增强 · 仅作用于首页页头 / Overview / Directions 与项目详情页内容区
+   首页 Works 项目展示（.filters / .feat / .fcard / .subhd / .wrows / .wrow）保持原样
+   ================================================================== */
+
+/* ---------- 首页页头：浅工程网格 + 蓝色强调 ---------- */
+body.index .hdr{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(680px 320px at 88% 10%,rgba(36,80,216,.075),transparent 72%),
+    linear-gradient(90deg,rgba(36,80,216,.024) 1px,transparent 1px),
+    linear-gradient(rgba(36,80,216,.024) 1px,transparent 1px),
+    #fff;
+  background-size:auto,48px 48px,48px 48px,auto;
+  border-bottom:1px solid var(--line);
+}
+body.index .kicker{
+  display:inline-flex;align-items:center;gap:12px;margin-bottom:22px;
+  color:#5a6474;letter-spacing:.22em;
+}
+body.index .kicker::before{
+  content:"";display:block;width:22px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+}
+body.index .hdr h1{position:relative;font-weight:700}
+body.index .hdr h1::after{
+  content:"";display:block;margin-top:26px;width:72px;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--accent),rgba(36,80,216,.12));
+}
+body.index .hdr h1 span{
+  margin-top:18px;padding-left:16px;border-left:2px solid #cfd8ea;
+  font-size:19px;font-weight:400;color:#6b7482;
+}
+body.index .hdr__lede{
+  margin-top:24px;max-width:58ch;padding-left:18px;border-left:2px solid #d9e2f7;
+  font-size:17px;line-height:1.85;color:#5a6474;
+}
+
+/* ---------- 首页 Overview：主张 + 说明 + 收录标准 ---------- */
+body.index #overview .sec__head{
+  position:relative;margin-bottom:30px;padding-bottom:18px;
+}
+body.index #overview .sec__head::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:96px;height:2px;background:var(--accent);
+}
+body.index #overview .sec__head h2{
+  display:flex;align-items:center;gap:11px;font-weight:600;color:var(--ink);
+}
+body.index #overview .sec__head h2::before{
+  content:"";width:7px;height:7px;border-radius:2px;background:var(--accent);
+}
+body.index #overview .sec__head span{color:var(--accent);font-weight:500}
+body.index #overview .ov-block{
+  position:relative;max-width:84ch;padding:2px 0 2px 28px;
+  border-left:2px solid #dfe7f7;
+}
+body.index #overview .ov-lead{
+  margin:0;font-size:clamp(22px,2.2vw,29px);line-height:1.55;
+  font-weight:600;letter-spacing:-.02em;color:var(--ink);
+}
+body.index #overview .ov-lead b{
+  font-weight:700;color:var(--accent);
+  box-shadow:inset 0 -.28em 0 rgba(36,80,216,.12);
+}
+body.index #overview .ov-note{
+  margin:14px 0 0;max-width:66ch;font-size:16px;line-height:1.95;
+  color:#5a6474;letter-spacing:.01em;
+}
+body.index #overview .ov-tags{
+  display:flex;flex-wrap:wrap;gap:10px 12px;
+  margin:22px 0 0;padding:0;list-style:none;
+}
+body.index #overview .ov-tags li{
+  padding:5px 13px;border:1px solid #e2eaf8;border-radius:999px;
+  font-family:var(--mono);font-size:12px;letter-spacing:.08em;
+  color:#5a6474;background:#f8faff;
+}
+
+/* ---------- 首页 Directions：方向卡片 ---------- */
+body.index #dirs .sec__head{position:relative;padding-bottom:18px}
+body.index #dirs .sec__head::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:96px;height:2px;background:var(--accent);
+}
+body.index #dirs .sec__head h2{display:flex;align-items:center;gap:11px;font-weight:600}
+body.index #dirs .sec__head h2::before{
+  content:"";width:7px;height:7px;border-radius:2px;background:var(--accent);
+}
+body.index #dirs .sec__head span{color:var(--accent);font-weight:500}
+body.index .dir{position:relative;transition:background .28s}
+body.index .dir::before{
+  content:"";position:absolute;left:0;top:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--accent),transparent);opacity:0;transition:opacity .28s;
+}
+body.index .dir:hover{background:#f8faff}
+body.index .dir:hover::before{opacity:1}
+body.index .dir i{color:var(--accent);font-weight:500}
+body.index .dir b{font-size:22px}
+body.index .dir span{color:#5b6472}
+
+/* ---------- 项目详情页：页头 ---------- */
+body:not(.index) .hdr.phdr{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(620px 280px at 90% 8%,rgba(36,80,216,.065),transparent 72%),
+    linear-gradient(90deg,rgba(36,80,216,.022) 1px,transparent 1px),
+    linear-gradient(rgba(36,80,216,.022) 1px,transparent 1px),
+    #fff;
+  background-size:auto,48px 48px,48px 48px,auto;
+}
+body:not(.index) .hdr.phdr .kicker{
+  display:inline-flex;align-items:center;gap:12px;margin-bottom:20px;color:#5a6474;
+}
+body:not(.index) .hdr.phdr .kicker::before{
+  content:"";display:block;width:20px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+}
+body:not(.index) .hdr.phdr h1{font-weight:700;position:relative}
+body:not(.index) .hdr.phdr h1::after{
+  content:"";display:block;margin-top:22px;width:64px;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--accent),rgba(36,80,216,.12));
+}
+body:not(.index) .hdr.phdr .en{color:var(--accent);opacity:.82;margin-top:20px}
+body:not(.index) .hdr.phdr .hdr__lede{
+  margin-top:22px;max-width:74ch;padding-left:20px;border-left:2px solid #d9e2f7;
+  color:#4c5563;
+}
+body:not(.index) .tags span,.stacklist span{transition:all .22s}
+body:not(.index) .tags span:hover,.stacklist span:hover{
+  border-color:#c3d2f7;background:#f4f7ff;color:var(--accent);
+}
+
+/* ---------- 项目详情页：章节标题 ---------- */
+body:not(.index) .sec__head{
+  position:relative;padding-bottom:18px;margin-bottom:34px;
+}
+body:not(.index) .sec__head::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:88px;height:2px;background:var(--accent);
+}
+body:not(.index) .sec__head h2{font-weight:600;color:var(--ink)}
+body:not(.index) .sec__head h2 i{
+  padding:3px 11px;border-radius:999px;background:#f0f4fc;color:#5a6577;
+  font-size:12px;font-weight:400;letter-spacing:.05em;
+}
+body:not(.index) .sec__head span{color:var(--accent);font-weight:500}
+
+/* ---------- 项目详情页：正文与插图 ---------- */
+body:not(.index) .prose p{
+  font-size:19px;line-height:2;color:#313a48;letter-spacing:.004em;
+}
+body:not(.index) .prose b,body:not(.index) .prose strong{
+  color:#14203a;box-shadow:inset 0 -.32em 0 rgba(36,80,216,.13);
+}
+body:not(.index) figure.pshot{margin:34px 0 44px}
+body:not(.index) figure.pshot img{
+  border:1px solid var(--line);border-radius:14px;background:#f4f6fa;
+  box-shadow:0 22px 46px -30px rgba(15,23,42,.34);
+  transition:transform .6s cubic-bezier(.2,.7,.3,1),box-shadow .4s;
+}
+body:not(.index) figure.pshot:hover img{
+  transform:translateY(-2px);box-shadow:0 28px 56px -28px rgba(15,23,42,.36);
+}
+body:not(.index) figure.pshot figcaption{
+  margin-top:12px;padding:0 16px;text-align:center;
+  font-size:13.5px;line-height:1.65;color:#727b8a;
+}
+
+/* ---------- 项目详情页：要点 / 选型表 / 规格 ---------- */
+body:not(.index) .plist li{transition:background .25s}
+body:not(.index) .plist li:hover{background:#f8faff}
+body:not(.index) .plist .idx{
+  display:inline-grid;place-items:center;justify-self:start;align-self:start;
+  width:36px;height:27px;border-radius:7px;background:#eef3ff;
+  color:var(--accent);font-weight:600;letter-spacing:.04em;
+}
+body:not(.index) .plist h4{font-size:19.5px;color:#141c2e}
+body:not(.index) .plist p{color:#566070}
+body:not(.index) .mods thead th{
+  padding:12px 16px;background:#f7f9fc;color:#5a6577;border-bottom:1px solid var(--line);
+}
+body:not(.index) .mods tbody th{padding-left:16px;color:#141c2e}
+body:not(.index) .mods tbody td{padding-left:18px}
+body:not(.index) .mods tbody tr{transition:background .2s}
+body:not(.index) .mods tbody tr:hover{background:#f8faff}
+body:not(.index) .kv--wide dt{color:var(--accent);font-weight:500}
+
+/* ---------- 项目详情页：文档 / 提示 / 上下页 ---------- */
+body:not(.index) .docs li{position:relative;padding-left:26px;transition:color .25s}
+body:not(.index) .docs li::before{
+  content:"\2197";position:absolute;left:0;top:17px;font-family:var(--mono);
+  font-size:13px;color:var(--accent);
+}
+body:not(.index) .docs li:hover{color:var(--accent)}
+body:not(.index) .note{
+  background:#f4f7ff;border:1px solid #e1e9fb;border-left:3px solid var(--accent);
+  border-radius:0 14px 14px 0;color:#42506a;
+}
+body:not(.index) .pager a{transition:all .28s}
+body:not(.index) .pager a:hover{
+  border-color:#b9c8f2;background:#f8faff;
+  box-shadow:0 18px 36px -28px rgba(36,80,216,.42);
+}
+body:not(.index) .pager a span{color:var(--accent)}
+body:not(.index) .file__copy:hover{background:var(--accent);border-color:var(--accent)}
+
+/* ---------- 小屏适配 ---------- */
+@media(max-width:860px){
+  body.index #overview .brief__text{
+    padding:24px 22px 24px 34px;font-size:19px;line-height:1.85;
+  }
+  body.index #overview .brief__text::before{left:8px;top:2px;font-size:48px}
+  body.index .hdr__lede,body:not(.index) .hdr.phdr .hdr__lede{font-size:17.5px}
+  body.index .hdr h1 span{font-size:17px}
+}
 </style>
 
 </head>
@@ -448,381 +662,7 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 <section class="sec rv"><div class="sec__head"><h2>Approach<i>技术路线</i></h2><span>02 / 05</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>先修控制再谈功能</h4><p>PWM 上限直接决定机构能不能稳住，降幅比加算法更有效。</p></div></li><li><span class="idx">02</span><div><h4>角度闭环的起点</h4><p>电位器 + ADC 让每个球知道自己的真实姿态，才有了“按不同角度调整”的前提。</p></div></li><li><span class="idx">03</span><div><h4>静态功耗</h4><p>远程开关把待机电流压到 5–10 mA，是能长期放着的前提。</p></div></li></ul><figure class="pshot"><img src="../assets/img/snake-ball/04.webp?v=cb19268e" alt="内部结构：两轮差速底盘、磁吸配重与编码器装在球壳内" loading="lazy" decoding="async"><figcaption>内部结构：两轮差速底盘、磁吸配重与编码器装在球壳内</figcaption></figure><figure class="pshot"><img src="../assets/img/snake-ball/05.webp?v=d4259965" alt="队列转弯：前车转向时后车跟随，连接杆把三节姿态传下去" loading="lazy" decoding="async"><figcaption>队列转弯：前车转向时后车跟随，连接杆把三节姿态传下去</figcaption></figure></section>
 <section class="sec rv"><div class="sec__head"><h2>Modules<i>模块与选型</i></h2><span>03 / 05</span></div><table class="mods"><thead><tr><th>型号 / 模块</th><th>在这台机器上的作用</th></tr></thead><tbody><tr><th>平衡车主控（球内）</th><td>球内小车负责姿态与前进，球壳滚动即整体位移</td></tr><tr><th>电位器 + ADC</th><td>把球与球之间的相对转角变成电压，替代编码器做低成本测角</td></tr><tr><th>控制板（中转）</th><td>汇总各路角度数据再分发，避免每个球各自组网</td></tr><tr><th>MOS 远程开关</th><td>待机 5–10 mA，可远程上下电，适合多球串联后统一管理</td></tr><tr><th>3D 打印球壳与腿件</th><td>腿撑、钢珠固定、连接件、电位器底座一套打印件</td></tr></tbody></table><dl class="kv kv--wide"><div><dt>形态</dt><dd>球内平衡车 + 多球串联</dd></div><div><dt>测角</dt><dd>电位器 + ADC</dd></div><div><dt>拓扑</dt><dd>控制板中转，角度数据分发</dd></div><div><dt>待机</dt><dd>远程开关 5–10 mA</dd></div></dl><div class="stacklist"><span>Arduino</span><span>平衡车</span><span>ADC</span><span>电位器</span><span>3D 打印</span></div></section>
 <section class="sec rv"><div class="sec__head"><h2>Result<i>实现效果</i></h2><span>04 / 05</span></div><div class="prose"><p>单球验证的是“球内平衡车带动球壳滚动”的可行性，以及用电位器读相对转角的精度是否够用；多球串联时，角度数据不再各球独立处理，而是集中到控制板统一分发，链路更短、时序更可控。</p><p>维修性也是这一版的重点：腿件、钢珠固定、电位器底座都拆成独立打印件，坏了单换一件，不用重做整个球。</p></div></section>
-<section class="sec rv"><div class="sec__head"><h2>Docs / Code<i>文档与源码</i></h2><span>05 / 05</span></div><ul class="docs docs--wide"><li>Samuel 项目推进进度<span>本次修改点、测试与后续工作</span></li><li>全向球蛇形机器人优化及维修进度<span>结构与维修记录</span></li></ul><details class="file" open><summary class="file__bar"><span class="file__name">3daicong.ino</span><span class="file__note">小球运行主程序</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &lt;esp_now.h&gt;
-#include &lt;WiFi.h&gt;
-
-#define STBY  22
-#define PWMA  19
-#define AIN1  23
-#define AIN2  18
-#define BIN1 32
-#define BIN2 33
-#define PWMB 25
-
-#define DEVICE_ID 1  
-
-int motorSpeed = 150;
-
-typedef struct {
-  int to_device;
-  int action;
-} Packet;
-Packet recvData;
-
-void carForward()
-{
-  digitalWrite(AIN1,HIGH);digitalWrite(AIN2,LOW);
-  analogWrite(PWMA,motorSpeed);
-  digitalWrite(BIN1,HIGH);digitalWrite(BIN2,LOW);
-  analogWrite(PWMB,motorSpeed);
-}
-void carBackward()
-{
-  digitalWrite(AIN1,LOW);digitalWrite(AIN2,HIGH);
-  analogWrite(PWMA,motorSpeed);
-  digitalWrite(BIN1,LOW);digitalWrite(BIN2,HIGH);
-  analogWrite(PWMB,motorSpeed);
-}
-void carTurnLeft()
-{
-  digitalWrite(AIN1,LOW);digitalWrite(AIN2,HIGH);
-  analogWrite(PWMA,motorSpeed);
-  digitalWrite(BIN1,HIGH);digitalWrite(BIN2,LOW);
-  analogWrite(PWMB,motorSpeed);
-}
-void carTurnRight()
-{
-  digitalWrite(AIN1,HIGH);digitalWrite(AIN2,LOW);
-  analogWrite(PWMA,motorSpeed);
-  digitalWrite(BIN1,LOW);digitalWrite(BIN2,HIGH);
-  analogWrite(PWMB,motorSpeed);
-}
-void carStop()
-{
-  analogWrite(PWMA,0);
-  digitalWrite(AIN1,HIGH);digitalWrite(AIN2,HIGH);
-  analogWrite(PWMB,0);
-  digitalWrite(BIN1,HIGH);digitalWrite(BIN2,HIGH);
-}
-
-void recvCallback(const esp_now_recv_info_t *recvInfo, const uint8_t *recvBuf, int len)
-{
-  memcpy(&amp;recvData, recvBuf, sizeof(recvData));
-  Serial.print(&quot;目标设备：&quot;);
-  Serial.print(recvData.to_device);
-  Serial.print(&quot;  收到指令 action = &quot;);
-  Serial.println(recvData.action);
-
-  // ========== 新增判断：只执行发给自己的指令 ==========
-  if(recvData.to_device != DEVICE_ID){
-    return; // 不是发给本车，直接退出，不执行电机动作
-  }
-
-  // 每次收到数据包先刹车，再执行新动作，解决指令残留
-  carStop();
-  delay(20);
-
-  switch(recvData.action)
-  {
-    case 1: carForward(); break;
-    case 2: carBackward(); break;
-    case 3: carTurnLeft(); break;
-    case 4: carTurnRight(); break;
-    case 0: carStop(); break;
-  }
-}
-
-void setup()
-{
-  Serial.begin(115200);
-  pinMode(STBY,OUTPUT);
-  pinMode(PWMA,OUTPUT);
-  pinMode(AIN1,OUTPUT);
-  pinMode(AIN2,OUTPUT);
-  pinMode(PWMB,OUTPUT);
-  pinMode(BIN1,OUTPUT);
-  pinMode(BIN2,OUTPUT);
-  
-  digitalWrite(STBY,HIGH);
-  carStop();
-
-  WiFi.mode(WIFI_STA);
-  WiFi.channel(1);
-  delay(500);
-
-  Serial.print(&quot;小车MAC地址：&quot;);
-  Serial.println(WiFi.macAddress());
-  Serial.print(&quot;本车设备ID：&quot;);
-  Serial.println(DEVICE_ID);
-
-  if(esp_now_init() == ESP_OK){
-    esp_now_register_recv_cb(recvCallback);
-    Serial.println(&quot;小车ESP-NOW接收端就绪&quot;);
-  }else{
-    Serial.println(&quot;小车ESP-NOW初始化失败&quot;);
-  }
-}
-
-void loop()
-{
-
-}</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">3dai.ino</span><span class="file__note">遥控端</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &lt;esp_now.h&gt;
-#include &lt;WiFi.h&gt;
-
-// 从机1 小车MAC
-
-uint8_t slaveCar1MAC[] = {0xA8, 0x03, 0x2A, 0xE3, 0x5C, 0x54};
-uint8_t slaveCar2MAC[] = {0x84, 0x1F, 0xE8, 0x1B, 0x15, 0xCC};
-
-// 84:1F:E8:1B:15:CC
-// 绿=前进12 黄=后退14 红=左转27 蓝=右转26 黑=停止25
-
-
-#define KEY_FORWARD  12
-#define KEY_BACKWARD 14
-#define KEY_LEFT     27
-#define KEY_RIGHT    26
-#define KEY_STOP     25
-
-typedef struct {
-  int to_device;  // 1=一号车 2=二号车
-  int action;
-} Packet;
-Packet sendData;
-
-// 发送回调函数
-void sendCallback(const wifi_tx_info_t *tx_info, esp_now_send_status_t status) {
-  Serial.print(&quot;发送状态：&quot;);
-  Serial.println(status == ESP_NOW_SEND_SUCCESS ? &quot;成功&quot; : &quot;失败&quot;);
-}
-
-void setup() {
-  Serial.begin(115200);
-  WiFi.mode(WIFI_STA);
-  WiFi.channel(1);
-
-  // 按键输入
-  pinMode(KEY_FORWARD, INPUT);
-  pinMode(KEY_BACKWARD, INPUT);
-  pinMode(KEY_LEFT, INPUT);
-  pinMode(KEY_RIGHT, INPUT);
-  pinMode(KEY_STOP, INPUT);
-
-  // ESP-NOW初始化
-  if (esp_now_init() != ESP_OK)
-  {
-    Serial.println(&quot;ESP-NOW初始化失败&quot;);
-    return;
-  }
-  esp_now_register_send_cb(sendCallback);
-
-  // ===================== 添加一号小车对等设备 =====================
-  esp_now_del_peer(slaveCar1MAC);
-  esp_now_peer_info_t peerInfo1;
-  memset(&amp;peerInfo1, 0, sizeof(peerInfo1));
-  memcpy(peerInfo1.peer_addr, slaveCar1MAC, 6);
-  peerInfo1.channel = 1;
-  peerInfo1.encrypt = false;
-  esp_now_add_peer(&amp;peerInfo1);
-
-  // ===================== 新增：添加二号小车对等设备 =====================
-  esp_now_del_peer(slaveCar2MAC);
-  esp_now_peer_info_t peerInfo2;
-  memset(&amp;peerInfo2, 0, sizeof(peerInfo2));
-  memcpy(peerInfo2.peer_addr, slaveCar2MAC, 6);
-  peerInfo2.channel = 1;
-  peerInfo2.encrypt = false;
-  esp_now_add_peer(&amp;peerInfo2);
-
-  Serial.println(&quot;双小车遥控就绪&quot;);
-}
-
-void loop() {
-  static uint32_t t = 0;
-  if (millis() - t &lt; 80) return;
-  t = millis();
-
-  int action = 0; // 默认停止
-  if (digitalRead(KEY_FORWARD) == HIGH)
-  {
-    action = 1;
-    Serial.println(&quot;前进 action=1&quot;);
-  }
-  else if (digitalRead(KEY_BACKWARD) == HIGH)
-  {
-    action = 2;
-    Serial.println(&quot;后退 action=2&quot;);
-  }
-  else if (digitalRead(KEY_LEFT) == HIGH)
-  {
-    action = 3;
-    Serial.println(&quot;左转 action=3&quot;);
-  }
-  else if (digitalRead(KEY_RIGHT) == HIGH)
-  {
-    action = 4;
-    Serial.println(&quot;右转 action=4&quot;);
-  }
-  else if (digitalRead(KEY_STOP) == HIGH)
-  {
-    action = 0;
-    Serial.println(&quot;停止 action=0&quot;);
-  }
-
-  sendData.action = action;
-
-  // 发给一号小车 to_device=1
-  sendData.to_device = 1;
-  esp_now_send(slaveCar1MAC, (uint8_t *)&amp;sendData, sizeof(sendData));
-
-  // 发给二号小车 to_device=2
-  sendData.to_device = 2;
-  esp_now_send(slaveCar2MAC, (uint8_t *)&amp;sendData, sizeof(sendData));
-}</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">4.ino</span><span class="file__note">按键切换 + 遥控合并版</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &lt;esp_now.h&gt;
-#include &lt;WiFi.h&gt;
-
-uint8_t slaveCar1MAC[] = {0xA8, 0x03, 0x2A, 0xE3, 0x5C, 0x54};
-uint8_t slaveCar2MAC[] = {0x84, 0x1F, 0xE8, 0x1B, 0x15, 0xCC};
-
-// 绿=前进12 黄=后退14 红=左转27 蓝=右转26 黑=模式切换25
-#define KEY_FORWARD  12
-#define KEY_BACKWARD 14
-#define KEY_LEFT     27
-#define KEY_RIGHT    26
-#define KEY_SWITCH   25
-
-typedef struct {
-  int to_device;  // 1=一号车 2=二号车
-  int action;
-} Packet;
-Packet sendData;
-
-// 控制模式 1:仅1号 2:仅2号 3:双车同控
-uint8_t ctrlMode = 1;
-// 按键消抖标记
-bool switchKeyLast = false;
-
-void sendCallback(const wifi_tx_info_t *tx_info, esp_now_send_status_t status) {
-  Serial.print(&quot;发送状态：&quot;);
-  Serial.println(status == ESP_NOW_SEND_SUCCESS ? &quot;成功&quot; : &quot;失败&quot;);
-}
-
-void printModeTip()
-{
-  Serial.print(&quot;当前控制模式：&quot;);
-  if(ctrlMode == 1) Serial.println(&quot;仅1号小车&quot;);
-  else if(ctrlMode == 2) Serial.println(&quot;仅2号小车&quot;);
-  else if(ctrlMode == 3) Serial.println(&quot;1+2号小车同步控制&quot;);
-}
-
-void setup() {
-  Serial.begin(115200);
-  WiFi.mode(WIFI_STA);
-  WiFi.channel(1);
-
-  // 按键输入
-  pinMode(KEY_FORWARD, INPUT);
-  pinMode(KEY_BACKWARD, INPUT);
-  pinMode(KEY_LEFT, INPUT);
-  pinMode(KEY_RIGHT, INPUT);
-  pinMode(KEY_SWITCH, INPUT);
-
-  // ESP-NOW初始化
-  if (esp_now_init() != ESP_OK)
-  {
-    Serial.println(&quot;ESP-NOW初始化失败&quot;);
-    return;
-  }
-  esp_now_register_send_cb(sendCallback);
-
-  // 添加一号小车对等设备
-  esp_now_del_peer(slaveCar1MAC);
-  esp_now_peer_info_t peerInfo1;
-  memset(&amp;peerInfo1, 0, sizeof(peerInfo1));
-  memcpy(peerInfo1.peer_addr, slaveCar1MAC, 6);
-  peerInfo1.channel = 1;
-  peerInfo1.encrypt = false;
-  esp_now_add_peer(&amp;peerInfo1);
-
-  // 添加二号小车对等设备
-  esp_now_del_peer(slaveCar2MAC);
-  esp_now_peer_info_t peerInfo2;
-  memset(&amp;peerInfo2, 0, sizeof(peerInfo2));
-  memcpy(peerInfo2.peer_addr, slaveCar2MAC, 6);
-  peerInfo2.channel = 1;
-  peerInfo2.encrypt = false;
-  esp_now_add_peer(&amp;peerInfo2);
-
-  Serial.println(&quot;双小车遥控就绪，按键25切换控制对象&quot;);
-  printModeTip();
-}
-
-void sendCmd(int act)
-{
-  sendData.action = act;
-  if(ctrlMode == 1)
-  {
-    sendData.to_device = 1;
-    esp_now_send(slaveCar1MAC, (uint8_t *)&amp;sendData, sizeof(sendData));
-  }
-  else if(ctrlMode == 2)
-  {
-    sendData.to_device = 2;
-    esp_now_send(slaveCar2MAC, (uint8_t *)&amp;sendData, sizeof(sendData));
-  }
-  else if(ctrlMode == 3)
-  {
-    sendData.to_device = 1;
-    esp_now_send(slaveCar1MAC, (uint8_t *)&amp;sendData, sizeof(sendData));
-    sendData.to_device = 2;
-    esp_now_send(slaveCar2MAC, (uint8_t *)&amp;sendData, sizeof(sendData));
-  }
-}
-
-void loop() {
-  static uint32_t t = 0;
-  if (millis() - t &lt; 80) return;
-  t = millis();
-
-  // 模式切换按键消抖检测
-  bool switchKeyNow = digitalRead(KEY_SWITCH);
-  if(switchKeyNow == HIGH &amp;&amp; switchKeyLast == false)
-  {
-    // 循环切换 1→2→3→1
-    ctrlMode++;
-    if(ctrlMode &gt; 3) ctrlMode = 1;
-    printModeTip();
-  }
-  switchKeyLast = switchKeyNow;
-
-  int action = 0;
-  if (digitalRead(KEY_FORWARD) == HIGH)
-  {
-    action = 1;
-    Serial.println(&quot;前进 action=1&quot;);
-  }
-  else if (digitalRead(KEY_BACKWARD) == HIGH)
-  {
-    action = 2;
-    Serial.println(&quot;后退 action=2&quot;);
-  }
-  else if (digitalRead(KEY_LEFT) == HIGH)
-  {
-    action = 3;
-    Serial.println(&quot;左转 action=3&quot;);
-  }
-  else if (digitalRead(KEY_RIGHT) == HIGH)
-  {
-    action = 4;
-    Serial.println(&quot;右转 action=4&quot;);
-  }
-  else
-  {
-    action = 0;
-  }
-
-  sendCmd(action);
-}</code></pre></details></section>
+<section class="sec rv"><div class="sec__head"><h2>Docs<i>文档资料</i></h2><span>05 / 05</span></div><ul class="docs docs--wide"><li>Samuel 项目推进进度<span>本次修改点、测试与后续工作</span></li><li>全向球蛇形机器人优化及维修进度<span>结构与维修记录</span></li></ul></section>
   
   <div class="pager">
   <a href="climbing-robot.html"><span>← 上一个</span><b>四足攀爬机器人 + 三自由度机械臂</b></a>
@@ -830,7 +670,6 @@ void loop() {
 </div>
   <footer class="foot">
     <span>04 / 2026</span>
-    <a href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">Source ↗</a>
   </footer>
 </main>
 </div>
@@ -875,27 +714,6 @@ void loop() {
       });
     }, {rootMargin:'-20% 0px -60% 0px'});
     secs.forEach(function(s){ io2.observe(s); });
-  }
-
-  /* ---------- 代码复制 ---------- */
-  document.querySelectorAll('.file__copy').forEach(function(btn){
-    btn.addEventListener('click', function(e){
-      e.preventDefault(); e.stopPropagation();
-      var pre = btn.closest('.file').querySelector('pre');
-      if(!pre) return;
-      var txt = pre.innerText;
-      var done = function(){ var o = btn.textContent; btn.textContent = '已复制'; setTimeout(function(){ btn.textContent = o; }, 1400); };
-      if(navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText(txt).then(done, function(){ fallback(txt, done); });
-      } else { fallback(txt, done); }
-    });
-  });
-  function fallback(txt, done){
-    var ta = document.createElement('textarea');
-    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    try{ document.execCommand('copy'); done(); }catch(err){}
-    document.body.removeChild(ta);
   }
 
   /* ---------- 灯箱 ---------- */

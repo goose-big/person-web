@@ -426,6 +426,220 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 
 /* 首屏：整机大图之后接可旋转模型 */
 .phero--model{margin-top:20px}
+
+/* ==================================================================
+   美化增强 · 仅作用于首页页头 / Overview / Directions 与项目详情页内容区
+   首页 Works 项目展示（.filters / .feat / .fcard / .subhd / .wrows / .wrow）保持原样
+   ================================================================== */
+
+/* ---------- 首页页头：浅工程网格 + 蓝色强调 ---------- */
+body.index .hdr{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(680px 320px at 88% 10%,rgba(36,80,216,.075),transparent 72%),
+    linear-gradient(90deg,rgba(36,80,216,.024) 1px,transparent 1px),
+    linear-gradient(rgba(36,80,216,.024) 1px,transparent 1px),
+    #fff;
+  background-size:auto,48px 48px,48px 48px,auto;
+  border-bottom:1px solid var(--line);
+}
+body.index .kicker{
+  display:inline-flex;align-items:center;gap:12px;margin-bottom:22px;
+  color:#5a6474;letter-spacing:.22em;
+}
+body.index .kicker::before{
+  content:"";display:block;width:22px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+}
+body.index .hdr h1{position:relative;font-weight:700}
+body.index .hdr h1::after{
+  content:"";display:block;margin-top:26px;width:72px;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--accent),rgba(36,80,216,.12));
+}
+body.index .hdr h1 span{
+  margin-top:18px;padding-left:16px;border-left:2px solid #cfd8ea;
+  font-size:19px;font-weight:400;color:#6b7482;
+}
+body.index .hdr__lede{
+  margin-top:24px;max-width:58ch;padding-left:18px;border-left:2px solid #d9e2f7;
+  font-size:17px;line-height:1.85;color:#5a6474;
+}
+
+/* ---------- 首页 Overview：主张 + 说明 + 收录标准 ---------- */
+body.index #overview .sec__head{
+  position:relative;margin-bottom:30px;padding-bottom:18px;
+}
+body.index #overview .sec__head::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:96px;height:2px;background:var(--accent);
+}
+body.index #overview .sec__head h2{
+  display:flex;align-items:center;gap:11px;font-weight:600;color:var(--ink);
+}
+body.index #overview .sec__head h2::before{
+  content:"";width:7px;height:7px;border-radius:2px;background:var(--accent);
+}
+body.index #overview .sec__head span{color:var(--accent);font-weight:500}
+body.index #overview .ov-block{
+  position:relative;max-width:84ch;padding:2px 0 2px 28px;
+  border-left:2px solid #dfe7f7;
+}
+body.index #overview .ov-lead{
+  margin:0;font-size:clamp(22px,2.2vw,29px);line-height:1.55;
+  font-weight:600;letter-spacing:-.02em;color:var(--ink);
+}
+body.index #overview .ov-lead b{
+  font-weight:700;color:var(--accent);
+  box-shadow:inset 0 -.28em 0 rgba(36,80,216,.12);
+}
+body.index #overview .ov-note{
+  margin:14px 0 0;max-width:66ch;font-size:16px;line-height:1.95;
+  color:#5a6474;letter-spacing:.01em;
+}
+body.index #overview .ov-tags{
+  display:flex;flex-wrap:wrap;gap:10px 12px;
+  margin:22px 0 0;padding:0;list-style:none;
+}
+body.index #overview .ov-tags li{
+  padding:5px 13px;border:1px solid #e2eaf8;border-radius:999px;
+  font-family:var(--mono);font-size:12px;letter-spacing:.08em;
+  color:#5a6474;background:#f8faff;
+}
+
+/* ---------- 首页 Directions：方向卡片 ---------- */
+body.index #dirs .sec__head{position:relative;padding-bottom:18px}
+body.index #dirs .sec__head::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:96px;height:2px;background:var(--accent);
+}
+body.index #dirs .sec__head h2{display:flex;align-items:center;gap:11px;font-weight:600}
+body.index #dirs .sec__head h2::before{
+  content:"";width:7px;height:7px;border-radius:2px;background:var(--accent);
+}
+body.index #dirs .sec__head span{color:var(--accent);font-weight:500}
+body.index .dir{position:relative;transition:background .28s}
+body.index .dir::before{
+  content:"";position:absolute;left:0;top:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--accent),transparent);opacity:0;transition:opacity .28s;
+}
+body.index .dir:hover{background:#f8faff}
+body.index .dir:hover::before{opacity:1}
+body.index .dir i{color:var(--accent);font-weight:500}
+body.index .dir b{font-size:22px}
+body.index .dir span{color:#5b6472}
+
+/* ---------- 项目详情页：页头 ---------- */
+body:not(.index) .hdr.phdr{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(620px 280px at 90% 8%,rgba(36,80,216,.065),transparent 72%),
+    linear-gradient(90deg,rgba(36,80,216,.022) 1px,transparent 1px),
+    linear-gradient(rgba(36,80,216,.022) 1px,transparent 1px),
+    #fff;
+  background-size:auto,48px 48px,48px 48px,auto;
+}
+body:not(.index) .hdr.phdr .kicker{
+  display:inline-flex;align-items:center;gap:12px;margin-bottom:20px;color:#5a6474;
+}
+body:not(.index) .hdr.phdr .kicker::before{
+  content:"";display:block;width:20px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+}
+body:not(.index) .hdr.phdr h1{font-weight:700;position:relative}
+body:not(.index) .hdr.phdr h1::after{
+  content:"";display:block;margin-top:22px;width:64px;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--accent),rgba(36,80,216,.12));
+}
+body:not(.index) .hdr.phdr .en{color:var(--accent);opacity:.82;margin-top:20px}
+body:not(.index) .hdr.phdr .hdr__lede{
+  margin-top:22px;max-width:74ch;padding-left:20px;border-left:2px solid #d9e2f7;
+  color:#4c5563;
+}
+body:not(.index) .tags span,.stacklist span{transition:all .22s}
+body:not(.index) .tags span:hover,.stacklist span:hover{
+  border-color:#c3d2f7;background:#f4f7ff;color:var(--accent);
+}
+
+/* ---------- 项目详情页：章节标题 ---------- */
+body:not(.index) .sec__head{
+  position:relative;padding-bottom:18px;margin-bottom:34px;
+}
+body:not(.index) .sec__head::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:88px;height:2px;background:var(--accent);
+}
+body:not(.index) .sec__head h2{font-weight:600;color:var(--ink)}
+body:not(.index) .sec__head h2 i{
+  padding:3px 11px;border-radius:999px;background:#f0f4fc;color:#5a6577;
+  font-size:12px;font-weight:400;letter-spacing:.05em;
+}
+body:not(.index) .sec__head span{color:var(--accent);font-weight:500}
+
+/* ---------- 项目详情页：正文与插图 ---------- */
+body:not(.index) .prose p{
+  font-size:19px;line-height:2;color:#313a48;letter-spacing:.004em;
+}
+body:not(.index) .prose b,body:not(.index) .prose strong{
+  color:#14203a;box-shadow:inset 0 -.32em 0 rgba(36,80,216,.13);
+}
+body:not(.index) figure.pshot{margin:34px 0 44px}
+body:not(.index) figure.pshot img{
+  border:1px solid var(--line);border-radius:14px;background:#f4f6fa;
+  box-shadow:0 22px 46px -30px rgba(15,23,42,.34);
+  transition:transform .6s cubic-bezier(.2,.7,.3,1),box-shadow .4s;
+}
+body:not(.index) figure.pshot:hover img{
+  transform:translateY(-2px);box-shadow:0 28px 56px -28px rgba(15,23,42,.36);
+}
+body:not(.index) figure.pshot figcaption{
+  margin-top:12px;padding:0 16px;text-align:center;
+  font-size:13.5px;line-height:1.65;color:#727b8a;
+}
+
+/* ---------- 项目详情页：要点 / 选型表 / 规格 ---------- */
+body:not(.index) .plist li{transition:background .25s}
+body:not(.index) .plist li:hover{background:#f8faff}
+body:not(.index) .plist .idx{
+  display:inline-grid;place-items:center;justify-self:start;align-self:start;
+  width:36px;height:27px;border-radius:7px;background:#eef3ff;
+  color:var(--accent);font-weight:600;letter-spacing:.04em;
+}
+body:not(.index) .plist h4{font-size:19.5px;color:#141c2e}
+body:not(.index) .plist p{color:#566070}
+body:not(.index) .mods thead th{
+  padding:12px 16px;background:#f7f9fc;color:#5a6577;border-bottom:1px solid var(--line);
+}
+body:not(.index) .mods tbody th{padding-left:16px;color:#141c2e}
+body:not(.index) .mods tbody td{padding-left:18px}
+body:not(.index) .mods tbody tr{transition:background .2s}
+body:not(.index) .mods tbody tr:hover{background:#f8faff}
+body:not(.index) .kv--wide dt{color:var(--accent);font-weight:500}
+
+/* ---------- 项目详情页：文档 / 提示 / 上下页 ---------- */
+body:not(.index) .docs li{position:relative;padding-left:26px;transition:color .25s}
+body:not(.index) .docs li::before{
+  content:"\2197";position:absolute;left:0;top:17px;font-family:var(--mono);
+  font-size:13px;color:var(--accent);
+}
+body:not(.index) .docs li:hover{color:var(--accent)}
+body:not(.index) .note{
+  background:#f4f7ff;border:1px solid #e1e9fb;border-left:3px solid var(--accent);
+  border-radius:0 14px 14px 0;color:#42506a;
+}
+body:not(.index) .pager a{transition:all .28s}
+body:not(.index) .pager a:hover{
+  border-color:#b9c8f2;background:#f8faff;
+  box-shadow:0 18px 36px -28px rgba(36,80,216,.42);
+}
+body:not(.index) .pager a span{color:var(--accent)}
+body:not(.index) .file__copy:hover{background:var(--accent);border-color:var(--accent)}
+
+/* ---------- 小屏适配 ---------- */
+@media(max-width:860px){
+  body.index #overview .brief__text{
+    padding:24px 22px 24px 34px;font-size:19px;line-height:1.85;
+  }
+  body.index #overview .brief__text::before{left:8px;top:2px;font-size:48px}
+  body.index .hdr__lede,body:not(.index) .hdr.phdr .hdr__lede{font-size:17.5px}
+  body.index .hdr h1 span{font-size:17px}
+}
 </style>
 
 </head>
@@ -447,718 +661,7 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
   <section class="sec rv"><div class="sec__head"><h2>Overview<i>概览</i></h2><span>01 / 04</span></div><div class="prose"><p>要回答的工程问题很具体：ACL 重建术后，在规定的膝关节姿态和外力下，胫骨相对股骨发生了多大前向移动。贴片只负责记录表面机械响应，加载过程与医学判断仍由专业人员完成——它不替代关节测量仪，也不宣称能诊断松弛。</p><figure class="pshot"><img src="../assets/img/acl-kirigami/02.webp?v=c46c6b18" alt="采集链路：贴片 → 电荷放大 → ESP32 1 kHz 采样 → TCP 推流 → 上位机波形与 CSV" loading="lazy" decoding="async"><figcaption>采集链路：贴片 → 电荷放大 → ESP32 1 kHz 采样 → TCP 推流 → 上位机波形与 CSV</figcaption></figure><p>贴片本体是一层带上下电极的已极化 PVDF 薄膜，外侧做软封装绝缘，底面用皮肤接触层稳定贴附。Kirigami 切割让薄膜里的连接单元能转动、展开，从而在膝面弯曲拉伸时仍贴合；切割长度、桥宽与单元间距决定“够不够顺应”和“信号会不会被吞掉”，所以先做单通道，用未切割 PVDF 与两种切割密度作对照。</p><p>读出链路已经跑通：PVDF 经高输入阻抗电荷放大器、硬件 RC 抗混叠滤波进 ESP32 的 ADC（GPIO34，12 位、11 dB 衰减，量程 0~3.3 V）；同时用 HX711 24 位模块读加载力（DOUT 32 / SCK 33，通道 A 增益 128）。两路在同一个采样节拍里取值，写成一行文本发送，波形与力值天然对齐。</p><p>网络这块不依赖路由器：ESP32 自己开热点（ESP32-Kirigami），TCP Server 监听 8080，电脑连上热点直连 192.168.4.1。采样率 1 kHz，每 20 ms 批量推流一次，兼顾实时性和网络效率；断线时清空缓冲，等下一次连接重新推流，避免旧数据混进新一段。</p><p>上位机是 PyQt6 + pyqtgraph：2000 点窗口（1 kHz 下约 2 秒波形）、33 ms 刷新，断线 3 秒自动重连，一键录制把数据写成 CSV 存到 records/，文件名带时间戳。协议只有两种行：包头 #fs,&lt;采样率&gt;，数据行 序号,pvdf,hx711，解析失败的行直接丢弃不计数。</p><p>台架还在建模阶段：两个刚性构件分别代表股骨与胫骨，铰链负责屈伸，独立直线导轨负责有限的前后移动，加载机构推胫骨、换不同刚度的弹簧改变约束强弱，表面覆盖可更换的硅胶层。位移由独立位移表或编码器测、力由独立传感器记录——电机指令不算真值，先量空载摩擦与装配回差，再往上贴传感器。</p><p>实验设计写清楚了边界：强/中/弱三种约束下比较同一加载过程的响应，位移控制与力控制两类任务分开做，测完拆下按模板重贴、用原标定去预测，检验重装误差；微振动只做到“能否检出已知振动、检测限在哪”，真人部分只做健康人坐姿屈伸的佩戴可行性验证。目前采集链路与上位机已实现，贴片工艺与台架实验待开展，页面不写没做出来的结论。</p></div></section>
 <section class="sec rv"><div class="sec__head"><h2>Approach<i>技术路线</i></h2><span>02 / 04</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>切割几何是可调的折中</h4><p>桥太窄易断、留料太多不柔顺、切太密又吃掉有效面积，几何参数本质上是在“顺应”和“信号”之间选点。</p></div></li><li><span class="idx">02</span><div><h4>双路同帧落盘</h4><p>PVDF 与 HX711 在同一节拍取值、写进同一行，事后不需要再猜时间对齐。</p></div></li><li><span class="idx">03</span><div><h4>自己开热点</h4><p>ESP32 做 AP + TCP Server，实验室里不用配路由器，电脑连上就能收 1 kHz 数据流。</p></div></li><li><span class="idx">04</span><div><h4>输入必须有独立参考</h4><p>位移与力都用独立仪器测，参考误差要明显小于想分辨的位移差，否则测到的是装置本身。</p></div></li></ul></section>
 <section class="sec rv"><div class="sec__head"><h2>Modules<i>模块与选型</i></h2><span>03 / 04</span></div><dl class="kv kv--wide"><div><dt>感知</dt><dd>PVDF 压电薄膜 · 上下电极 + 软封装 · 单通道</dd></div><div><dt>读出</dt><dd>电荷放大器 + 硬件 RC 抗混叠</dd></div><div><dt>ADC</dt><dd>ESP32 GPIO34 · 12 bit · 11 dB（0~3.3 V）</dd></div><div><dt>力</dt><dd>HX711 24 bit · 通道 A 增益 128（DOUT32/SCK33）</dd></div><div><dt>采样</dt><dd>1 kHz · 每 20 ms 批量推流</dd></div><div><dt>链路</dt><dd>WiFi AP（ESP32-Kirigami）· TCP 8080</dd></div><div><dt>上位机</dt><dd>PyQt6 + pyqtgraph · 2 s 波形窗 · CSV</dd></div><div><dt>台架</dt><dd>屈伸铰链 + 前后导轨 + 可换弹簧（建模阶段）</dd></div></dl><div class="stacklist"><span>PVDF</span><span>Kirigami</span><span>ESP32-S3</span><span>HX711</span><span>TCP/WiFi</span><span>PyQt6</span><span>Fusion 360</span></div></section>
-<section class="sec rv"><div class="sec__head"><h2>Docs / Code<i>文档与源码</i></h2><span>04 / 04</span></div><ul class="docs docs--wide"><li>开题研究方案<span>ACL_Kirigami 开题方案（中文原文恢复版）</span></li><li>采集系统教学课件<span>12 页：链路、协议、烧录与验收</span></li></ul><details class="file"><summary class="file__bar"><span class="file__name">ESP32_Kirigami_Acquisition.ino</span><span class="file__note">主程序：引脚定义、1 kHz 节拍、loop 拼接</span><button class="file__copy" type="button">复制</button></summary><pre><code>/*
- * Kirigami 柔性传感贴片 —— ESP32 数据采集主程序
- * ------------------------------------------------------------
- * 硬件链路：
- *   PVDF 薄膜 -&gt; 高输入阻抗电荷放大器 -&gt; 硬件抗混叠 RC 滤波 -&gt; ESP32 ADC(GPIO34)
- *   HX711 静态压力模块(DOUT/SCK) -&gt; ESP32 数字引脚
- *
- * 网络架构：ESP32 开 WiFi 热点(AP)，TCP Server 监听 8080，电脑端直连接收。
- * 数据协议：包头 #fs,&lt;采样率&gt;，数据行 序号,pvdf,hx711
- *
- * 各模块已封装为独立库文件(src/)：
- *   HX711Driver.*    —— HX711 非阻塞驱动
- *   DataProtocol.*   —— 协议格式化
- *   TcpStreamServer.*—— WiFi AP + TCP 推流
- *   KirigamiConfig.h —— 网络/采样配置
- */
-
-// ============================================================
-// 引脚定义（统一放在文件最上方，便于接线核对）
-// ============================================================
-#define PIN_PVDF_ADC      34   // PVDF 电荷放大器输出 -&gt; ADC1 输入(仅输入脚)
-#define PIN_HX711_DOUT    32   // HX711 DOUT(数据输出) -&gt; ESP32 输入
-#define PIN_HX711_SCK     33   // HX711 SCK(时钟)      -&gt; ESP32 输出
-
-#include &quot;KirigamiConfig.h&quot;
-#include &quot;HX711Driver.h&quot;
-#include &quot;DataProtocol.h&quot;
-#include &quot;TcpStreamServer.h&quot;
-
-// ============================================================
-// 全局对象与运行时状态
-// ============================================================
-HX711Driver     hx(PIN_HX711_DOUT, PIN_HX711_SCK, HX711_GAIN_PULSES);
-TcpStreamServer server(TCP_PORT, SAMPLE_RATE_HZ);
-
-static const uint32_t SAMPLE_PERIOD_US = 1000000UL / SAMPLE_RATE_HZ;
-
-uint32_t seq          = 0;   // 采样序号
-uint32_t lastSampleUs = 0;   // 上次采样时刻(micros)
-uint32_t lastFlushMs  = 0;   // 上次发送时刻(millis)
-
-// ============================================================
-// 初始化
-// ============================================================
-void setup() {
-  Serial.begin(115200);
-
-  // ADC：12 位分辨率，11dB 衰减 -&gt; 量程约 0~3.3V
-  analogReadResolution(12);
-  analogSetPinAttenuation(PIN_PVDF_ADC, ADC_11db);
-
-  hx.begin();
-  server.begin(AP_SSID, AP_PASS);
-
-  Serial.printf(&quot;[AP] SSID: %s  密码: %s\n&quot;, AP_SSID, AP_PASS);
-  Serial.printf(&quot;[TCP] 连接地址: %s:%u\n&quot;, server.ip().toString().c_str(), TCP_PORT);
-  Serial.printf(&quot;[SAM] 采样率: %lu Hz\n&quot;, (unsigned long)SAMPLE_RATE_HZ);
-
-  lastSampleUs = micros();
-  lastFlushMs  = millis();
-}
-
-// ============================================================
-// 主循环
-// ============================================================
-void loop() {
-  server.ensureClient(); // 等待/维护电脑端连接
-  hx.poll();             // 非阻塞刷新 HX711 最近一次数值
-
-  uint32_t now = micros();
-  if ((uint32_t)(now - lastSampleUs) &gt;= SAMPLE_PERIOD_US) {
-    lastSampleUs += SAMPLE_PERIOD_US;
-    // 若因偶发阻塞导致严重落后，重置基准，避免&quot;追赶式&quot;突发
-    if ((uint32_t)(now - lastSampleUs) &gt; SAMPLE_PERIOD_US * 4) lastSampleUs = now;
-
-    int    pvdf = analogRead(PIN_PVDF_ADC);
-    char   line[40];
-    size_t n = DataProtocol::format(line, sizeof(line), seq++, pvdf, hx.value());
-    server.push(line, n);
-  }
-
-  // 定时批量发送，兼顾实时性与网络效率
-  uint32_t nowMs = millis();
-  if (nowMs - lastFlushMs &gt;= FLUSH_INTERVAL_MS) {
-    lastFlushMs = nowMs;
-    server.flush();
-  }
-}
-</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">KirigamiConfig.h</span><span class="file__note">网络与采样配置（热点、端口、采样率）</span><button class="file__copy" type="button">复制</button></summary><pre><code>/*
- * KirigamiConfig.h —— 全局配置（网络 / 采样参数）
- * 说明：硬件引脚定义统一放在主程序 ESP32_Kirigami_Acquisition.ino 的最上方。
- */
-#ifndef KIRIGAMI_CONFIG_H
-#define KIRIGAMI_CONFIG_H
-
-#include &lt;Arduino.h&gt;
-
-// ============ 网络配置 ============
-static const char*    AP_SSID   = &quot;ESP32-Kirigami&quot;; // 热点名称
-static const char*    AP_PASS   = &quot;12345678&quot;;       // 热点密码(至少 8 位)
-static const uint16_t TCP_PORT  = 8080;             // 与电脑端一致
-
-// ============ 采样配置 ============
-static const uint32_t SAMPLE_RATE_HZ    = 1000; // PVDF 目标采样率 1kHz
-static const uint16_t FLUSH_INTERVAL_MS = 20;   // 每 20ms 打包发送一次
-static const uint8_t  HX711_GAIN_PULSES = 1;    // 通道A 增益128
-
-#endif // KIRIGAMI_CONFIG_H
-</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">HX711Driver.cpp</span><span class="file__note">HX711 非阻塞驱动</span><button class="file__copy" type="button">复制</button></summary><pre><code>/*
- * HX711Driver.cpp —— HX711 驱动实现
- */
-#include &quot;HX711Driver.h&quot;
-
-HX711Driver::HX711Driver(uint8_t dout, uint8_t sck, uint8_t gainPulses)
-  : _dout(dout), _sck(sck), _gainPulses(gainPulses), _value(0), _hasValue(false) {}
-
-void HX711Driver::begin() {
-  pinMode(_sck, OUTPUT);
-  pinMode(_dout, INPUT);
-  digitalWrite(_sck, LOW);
-}
-
-bool HX711Driver::poll() {
-  if (digitalRead(_dout) == HIGH) return false; // 数据未就绪
-
-  long v = 0;
-  for (uint8_t i = 0; i &lt; 24; i++) {            // 读取 24 位数据
-    digitalWrite(_sck, HIGH);
-    delayMicroseconds(1);
-    v = (v &lt;&lt; 1) | (digitalRead(_dout) ? 1L : 0L);
-    digitalWrite(_sck, LOW);
-    delayMicroseconds(1);
-  }
-  for (uint8_t i = 0; i &lt; _gainPulses; i++) {   // 第 25+ 个脉冲选择增益/通道
-    digitalWrite(_sck, HIGH);
-    delayMicroseconds(1);
-    digitalWrite(_sck, LOW);
-    delayMicroseconds(1);
-  }
-
-  if (v &amp; 0x800000L) v |= 0xFF000000L;          // 24 位补码 -&gt; 有符号扩展
-  _value = v;
-  _hasValue = true;
-  return true;
-}
-
-long HX711Driver::value() const    { return _value; }
-bool HX711Driver::hasValue() const { return _hasValue; }
-</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">HX711Driver.h</span><span class="file__note">HX711 驱动接口</span><button class="file__copy" type="button">复制</button></summary><pre><code>/*
- * HX711Driver.h —— HX711 静态压力模块驱动库
- * 非阻塞轮询读取，自带 24 位补码解析，不依赖第三方库。
- */
-#ifndef HX711_DRIVER_H
-#define HX711_DRIVER_H
-
-#include &lt;Arduino.h&gt;
-
-class HX711Driver {
-public:
-  // dout/sck: 数据/时钟引脚；gainPulses: 第25+个脉冲数(通道A增益128=1, 通道B增益32=2/64=3)
-  HX711Driver(uint8_t dout, uint8_t sck, uint8_t gainPulses = 1);
-
-  void begin();
-
-  // 非阻塞轮询：仅当 HX711 就绪(DOUT 拉低)时读取，返回 true 表示数值已刷新
-  bool poll();
-
-  long value() const;     // 最近一次原始值
-  bool hasValue() const;  // 是否已成功读到过数据
-
-private:
-  uint8_t _dout, _sck, _gainPulses;
-  long    _value;
-  bool    _hasValue;
-};
-
-#endif // HX711_DRIVER_H
-</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">DataProtocol.cpp</span><span class="file__note">文本协议格式化：包头与数据行</span><button class="file__copy" type="button">复制</button></summary><pre><code>/*
- * DataProtocol.cpp —— 数据协议实现
- */
-#include &quot;DataProtocol.h&quot;
-
-void DataProtocol::writeHeader(WiFiClient&amp; c, uint32_t fs) {
-  c.printf(&quot;#fs,%lu\n&quot;, (unsigned long)fs);
-}
-
-size_t DataProtocol::format(char* buf, size_t n, uint32_t idx, int pvdf, long hx) {
-  return snprintf(buf, n, &quot;%lu,%d,%ld\n&quot;, (unsigned long)idx, pvdf, hx);
-}
-</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">TcpStreamServer.cpp</span><span class="file__note">WiFi AP + TCP 推流与缓冲</span><button class="file__copy" type="button">复制</button></summary><pre><code>/*
- * TcpStreamServer.cpp —— WiFi AP + TCP 推流服务实现
- */
-#include &quot;TcpStreamServer.h&quot;
-
-TcpStreamServer::TcpStreamServer(uint16_t port, uint32_t fs)
-  : _server(port), _fs(fs), _bufLen(0) {}
-
-void TcpStreamServer::begin(const char* ssid, const char* pass) {
-  WiFi.mode(WIFI_AP);
-  WiFi.softAP(ssid, pass);
-  _server.begin();
-  _bufLen = 0;
-}
-
-void TcpStreamServer::ensureClient() {
-  if (_client &amp;&amp; _client.connected()) return;
-
-  WiFiClient c = _server.available();
-  if (c) {
-    _client = c;
-    _client.setNoDelay(true);       // 关闭 Nagle，降低延迟
-    _bufLen = 0;
-    DataProtocol::writeHeader(_client, _fs);
-  }
-}
-
-bool TcpStreamServer::connected() {
-  if (_client &amp;&amp; !_client.connected()) { _bufLen = 0; } // 掉线即清缓冲
-  return _client &amp;&amp; _client.connected();
-}
-
-void TcpStreamServer::push(const char* line, size_t len) {
-  if (!connected()) return;
-  if (_bufLen + len &gt;= BUF_SIZE) flush();
-  memcpy(_buf + _bufLen, line, len);
-  _bufLen += len;
-}
-
-void TcpStreamServer::flush() {
-  if (_bufLen == 0) return;
-  if (connected()) _client.write((const uint8_t*)_buf, _bufLen);
-  _bufLen = 0;
-}
-
-IPAddress TcpStreamServer::ip() { return WiFi.softAPIP(); }
-</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">main.py</span><span class="file__note">上位机：连接、实时波形、CSV 录制</span><button class="file__copy" type="button">复制</button></summary><pre><code># -*- coding: utf-8 -*-
-&quot;&quot;&quot;
-Kirigami 柔性传感贴片 —— 电脑端实时可视化程序
-================================================
-功能：
-  1. 连接 ESP32 热点(AP) 上的 TCP Server，实时接收数据流；
-  2. 用折线图实时显示 PVDF 波形(GPIO34) 与 HX711 压力值；
-  3. 可一键录制，把数据导出为 CSV 存档。
-
-数据协议(与 ESP32 端一致)：
-  包头：#fs,&lt;采样率&gt;\n
-  数据：序号,pvdf,hx711\n
-
-运行：双击同目录下的 run.bat
-&quot;&quot;&quot;
-
-import os
-import csv
-import sys
-import time
-import socket
-import threading
-from datetime import datetime, timedelta
-from collections import deque
-
-import numpy as np
-import pyqtgraph as pg
-from PyQt6 import QtCore, QtGui, QtWidgets
-
-
-# ============================================================
-# 配置（统一放最上方，便于修改）
-# ============================================================
-ESP32_HOST        = &quot;192.168.4.1&quot;  # ESP32 热点网关地址
-ESP32_PORT        = 8080           # 与 ESP32 TCP Server 端口一致
-DISPLAY_POINTS    = 2000           # 波形窗口内保留的点数(1kHz 下约 2 秒)
-PLOT_REFRESH_MS   = 33             # 界面刷新周期(约 30fps)
-RECONNECT_DELAY_S = 3              # 断线后重连间隔(秒)
-RECORD_DIR        = &quot;records&quot;      # CSV 存档目录
-
-
-# ============================================================
-# 协议解析
-# ============================================================
-class DataProtocol:
-    &quot;&quot;&quot;负责把 ESP32 传来的文本行解析成结构化数据。&quot;&quot;&quot;
-    HEADER_PREFIX = &quot;#fs,&quot;
-    FIELD_COUNT   = 3  # 序号,pvdf,hx711
-
-    @staticmethod
-    def parse_header(line):
-        &quot;&quot;&quot;若是包头 &#x27;#fs,1000&#x27; 返回采样率，否则返回 None。&quot;&quot;&quot;
-        if not line.startswith(DataProtocol.HEADER_PREFIX):
-            return None
-        try:
-            return int(line[len(DataProtocol.HEADER_PREFIX):])
-        except ValueError:
-            return None
-
-    @staticmethod
-    def parse_sample(line):
-        &quot;&quot;&quot;解析 &#x27;序号,pvdf,hx711&#x27;，成功返回 (seq, pvdf, hx711)，失败返回 None。&quot;&quot;&quot;
-        parts = line.split(&#x27;,&#x27;)
-        if len(parts) != DataProtocol.FIELD_COUNT:
-            return None
-        try:
-            return int(parts[0]), int(parts[1]), int(parts[2])
-        except ValueError:
-            return None
-
-
-# ============================================================
-# TCP 接收线程（独立于 UI，防止界面卡死）
-# ============================================================
-class TcpReceiver(QtCore.QThread):
-    &quot;&quot;&quot;后台线程：连接 ESP32、按行解析、把数据放进线程安全队列。&quot;&quot;&quot;
-
-    statusChanged  = QtCore.pyqtSignal(str, bool)  # (提示文字, 是否已连接)
-    headerReceived = QtCore.pyqtSignal(int)        # 采样率
-    errorOccurred  = QtCore.pyqtSignal(str)        # 错误信息
-
-    def __init__(self, host, port, parent=None):
-        super().__init__(parent)
-        self._host = host
-        self._port = port
-        self._running = False
-        self._lock = threading.Lock()
-        self._samples = deque()  # 待 UI 取走的样本
-
-    # ---------- 对 UI 提供的接口 ----------
-    def drain_samples(self):
-        &quot;&quot;&quot;取出并清空当前缓存的样本(由 UI 线程定时调用)。&quot;&quot;&quot;
-        with self._lock:
-            data = list(self._samples)
-            self._samples.clear()
-        return data
-
-    def stop(self):
-        self._running = False
-
-    # ---------- 线程主体 ----------
-    def run(self):
-        self._running = True
-        while self._running:
-            self.statusChanged.emit(
-                &quot;正在连接 %s:%d ...&quot; % (self._host, self._port), False)
-            sock = None
-            try:
-                sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-                sock.settimeout(1.0)
-                sock.connect((self._host, self._port))
-                sock.settimeout(1.0)
-                self.statusChanged.emit(&quot;已连接，接收数据中&quot;, True)
-                self._recv_loop(sock)
-            except Exception as e:
-                if self._running:
-                    self.errorOccurred.emit(str(e))
-            finally:
-                if sock is not None:
-                    try:
-                        sock.close()
-                    except Exception:
-                        pass
-
-            if not self._running:
-                break
-            self.statusChanged.emit(&quot;%d 秒后重连...&quot; % RECONNECT_DELAY_S, False)
-            for _ in range(int(RECONNECT_DELAY_S * 10)):
-                if not self._running:
-                    break
-                time.sleep(0.1)
-
-    def _recv_loop(self, sock):
-        buf = b&quot;&quot;
-        while self._running:
-            try:
-                chunk = sock.recv(8192)
-            except socket.timeout:
-                continue  # 无数据也继续检查 _running
-            except OSError:
-                break
-            if not chunk:
-                self.statusChanged.emit(&quot;连接已断开&quot;, False)
-                break
-
-            buf += chunk
-            # TCP 是字节流，必须自己按换行符切分成行
-            while b&quot;\n&quot; in buf:
-                raw, buf = buf.split(b&quot;\n&quot;, 1)
-                line = raw.decode(&quot;ascii&quot;, errors=&quot;ignore&quot;).strip()
-                if not line:
-                    continue
-
-                fs = DataProtocol.parse_header(line)
-                if fs is not None:
-                    self.headerReceived.emit(fs)
-                    continue
-
-                sample = DataProtocol.parse_sample(line)
-                if sample is None:
-                    continue
-                with self._lock:
-                    self._samples.append(sample)
-
-
-# ============================================================
-# CSV 数据记录
-# ============================================================
-class DataRecorder:
-    &quot;&quot;&quot;按需把样本写入 CSV 文件（带时间列，文件名按时间命名）。&quot;&quot;&quot;
-
-    def __init__(self):
-        self._file = None
-        self._writer = None
-        self._path = None
-        self._t0 = None    # 本次录制起始时刻
-        self._index = 0    # 已写入行数(用于推算每行时间)
-
-    @property
-    def active(self):
-        return self._file is not None
-
-    @property
-    def count(self):
-        return self._index
-
-    def start(self):
-        &quot;&quot;&quot;开始录制：以当前时间命名文件，写入表头。返回文件路径。&quot;&quot;&quot;
-        os.makedirs(RECORD_DIR, exist_ok=True)
-        name = datetime.now().strftime(&quot;record_%Y%m%d_%H%M%S.csv&quot;)
-        self._path = os.path.join(RECORD_DIR, name)
-        self._file = open(self._path, &quot;w&quot;, newline=&quot;&quot;, encoding=&quot;utf-8&quot;)
-        self._writer = csv.writer(self._file)
-        self._writer.writerow([&quot;time&quot;, &quot;seq&quot;, &quot;pvdf&quot;, &quot;hx711&quot;])
-        self._t0 = datetime.now()
-        self._index = 0
-        return self._path
-
-    def write(self, samples, fs):
-        &quot;&quot;&quot;写入一批样本。时间列 = 起始时刻 + 已写行数/采样率，逐行精确递增。&quot;&quot;&quot;
-        if self._writer is None:
-            return
-        for seq, pv, hx in samples:
-            if self._t0 is not None and fs &gt; 0:
-                t = self._t0 + timedelta(seconds=self._index / float(fs))
-            else:
-                t = datetime.now()
-            self._writer.writerow([t.strftime(&quot;%Y-%m-%d %H:%M:%S.%f&quot;)[:-3], seq, pv, hx])
-            self._index += 1
-
-    def stop(self):
-        if self._file is not None:
-            self._file.flush()
-            self._file.close()
-        path = self._path
-        self._file = None
-        self._writer = None
-        self._path = None
-        return path
-
-
-
-# ============================================================
-# 主窗口
-# ============================================================
-class MainWindow(QtWidgets.QMainWindow):
-
-    def __init__(self):
-        super().__init__()
-        self.setWindowTitle(&quot;Kirigami 柔性传感数据可视化&quot;)
-        self.resize(1000, 700)
-
-        # ---- 运行时状态 ----
-        self.receiver = None
-        self.recorder = DataRecorder()
-        self.fs = 0                 # 采样率
-        self.total = 0              # 累计接收样本数(用于时间轴)
-        self.pvdf_buf = deque(maxlen=DISPLAY_POINTS)
-        self.hx_buf = deque(maxlen=DISPLAY_POINTS)
-
-        self._build_ui()
-
-        # ---- 界面刷新定时器 ----
-        self.timer = QtCore.QTimer(self)
-        self.timer.setInterval(PLOT_REFRESH_MS)
-        self.timer.timeout.connect(self._on_refresh)
-        self.timer.start()
-
-        # ---- 启动时自动连接 ----
-        self._start_receiver()
-
-    # ---------- 界面搭建 ----------
-    def _build_ui(self):
-        central = QtWidgets.QWidget()
-        self.setCentralWidget(central)
-        root = QtWidgets.QVBoxLayout(central)
-
-        # 顶部控制栏
-        bar = QtWidgets.QHBoxLayout()
-        self.status_label = QtWidgets.QLabel(&quot;未连接&quot;)
-        self.status_label.setStyleSheet(&quot;color:#d32f2f;font-weight:bold;&quot;)
-        self.fs_label = QtWidgets.QLabel(&quot;采样率: -- Hz&quot;)
-        self.connect_btn = QtWidgets.QPushButton(&quot;断开&quot;)
-        self.record_btn = QtWidgets.QPushButton(&quot;开始保存&quot;)
-        self.clear_btn = QtWidgets.QPushButton(&quot;清空&quot;)
-        self.connect_btn.clicked.connect(self._toggle_connect)
-        self.record_btn.clicked.connect(self._toggle_record)
-        self.clear_btn.clicked.connect(self._clear_data)
-
-        bar.addWidget(self.status_label)
-        bar.addSpacing(16)
-        bar.addWidget(self.fs_label)
-        bar.addStretch(1)
-        bar.addWidget(self.connect_btn)
-        bar.addWidget(self.record_btn)
-        bar.addWidget(self.clear_btn)
-        root.addLayout(bar)
-
-        # ---- 中部：左侧波形 + 右侧实时数值面板 ----
-        mid = QtWidgets.QHBoxLayout()
-        root.addLayout(mid, stretch=1)
-
-        # 波形区（上下两幅折线图）
-        pg.setConfigOptions(antialias=False)
-        self.plots = pg.GraphicsLayoutWidget()
-        self.plots.setMinimumWidth(500)
-        mid.addWidget(self.plots, stretch=1)
-
-        self.pvdf_plot = self.plots.addPlot(title=&quot;PVDF 波形 (GPIO34 ADC)&quot;)
-        self.pvdf_plot.setLabel(&quot;left&quot;, &quot;ADC 原始值&quot;)
-        self.pvdf_plot.setLabel(&quot;bottom&quot;, &quot;时间&quot;, units=&quot;s&quot;)
-        self.pvdf_plot.showGrid(x=True, y=True, alpha=0.3)
-        self.pvdf_curve = self.pvdf_plot.plot(pen=pg.mkPen(&quot;#00b0ff&quot;, width=1))
-
-        self.plots.nextRow()
-        self.hx_plot = self.plots.addPlot(title=&quot;HX711 压力值&quot;)
-        self.hx_plot.setLabel(&quot;left&quot;, &quot;计数&quot;)
-        self.hx_plot.setLabel(&quot;bottom&quot;, &quot;时间&quot;, units=&quot;s&quot;)
-        self.hx_plot.showGrid(x=True, y=True, alpha=0.3)
-        self.hx_curve = self.hx_plot.plot(pen=pg.mkPen(&quot;#ff9100&quot;, width=1))
-
-        # 实时数值面板
-        mid.addWidget(self._build_value_panel())
-
-        # 底部：当前录制文件提示
-        self.file_label = QtWidgets.QLabel(&quot;未录制（点“开始保存”后自动以时间命名 CSV）&quot;)
-        self.file_label.setStyleSheet(&quot;color:#555;&quot;)
-        self.file_label.setTextInteractionFlags(QtCore.Qt.TextInteractionFlag.TextSelectableByMouse)
-        root.addWidget(self.file_label)
-
-    def _build_value_panel(self):
-        &quot;&quot;&quot;构建右侧实时数值面板。&quot;&quot;&quot;
-        box = QtWidgets.QGroupBox(&quot;实时数值&quot;)
-        box.setFixedWidth(240)
-        form = QtWidgets.QFormLayout(box)
-        form.setLabelAlignment(QtCore.Qt.AlignmentFlag.AlignRight)
-        form.setSpacing(8)
-
-        mono = QtGui.QFont(&quot;Consolas&quot;)
-        mono.setPointSize(12)
-        mono.setBold(True)
-
-        def add_row(title, color=&quot;#00b0ff&quot;):
-            val = QtWidgets.QLabel(&quot;--&quot;)
-            val.setFont(mono)
-            val.setStyleSheet(&quot;color:%s;&quot; % color)
-            form.addRow(title, val)
-            return val
-
-        self.val_fs        = add_row(&quot;采样率:&quot;)
-        self.val_pvdf      = add_row(&quot;当前 PVDF:&quot;)
-        self.val_hx        = add_row(&quot;当前 HX711:&quot;, &quot;#ff9100&quot;)
-        self.val_pvdf_min  = add_row(&quot;PVDF 最小:&quot;, &quot;#888888&quot;)
-        self.val_pvdf_max  = add_row(&quot;PVDF 最大:&quot;, &quot;#888888&quot;)
-        self.val_pvdf_avg  = add_row(&quot;PVDF 均值:&quot;, &quot;#888888&quot;)
-        self.val_points    = add_row(&quot;窗口点数:&quot;, &quot;#888888&quot;)
-        self.val_total     = add_row(&quot;累计接收:&quot;, &quot;#888888&quot;)
-        self.val_record    = add_row(&quot;已保存行数:&quot;, &quot;#2e7d32&quot;)
-        return box
-
-
-    # ---------- 连接控制 ----------
-    def _start_receiver(self):
-        self.receiver = TcpReceiver(ESP32_HOST, ESP32_PORT)
-        self.receiver.statusChanged.connect(self._on_status)
-        self.receiver.headerReceived.connect(self._on_header)
-        self.receiver.errorOccurred.connect(
-            lambda msg: self._on_status(&quot;连接错误: &quot; + msg, False))
-        self.receiver.start()
-        self.connect_btn.setText(&quot;断开&quot;)
-
-    def _toggle_connect(self):
-        if self.receiver is not None and self.receiver.isRunning():
-            self.receiver.stop()
-            self.receiver.wait(2000)
-            self.receiver = None
-            self.connect_btn.setText(&quot;连接&quot;)
-            self._on_status(&quot;已停止&quot;, False)
-        else:
-            self._start_receiver()
-
-    # ---------- 保存控制 ----------
-    def _toggle_record(self):
-        if self.recorder.active:
-            path = self.recorder.stop()
-            rows = self.recorder.count
-            self.record_btn.setText(&quot;开始保存&quot;)
-            self.file_label.setText(&quot;已保存 %d 行 → %s&quot; % (rows, path))
-            self.val_record.setText(&quot;--&quot;)
-        else:
-            path = self.recorder.start()
-            self.record_btn.setText(&quot;结束保存&quot;)
-            self.file_label.setText(&quot;正在保存: &quot; + path)
-            self._on_status(&quot;保存中&quot;, True)
-
-    def _clear_data(self):
-        self.pvdf_buf.clear()
-        self.hx_buf.clear()
-        self.total = 0
-        self.pvdf_curve.clear()
-        self.hx_curve.clear()
-
-    # ---------- 信号回调 ----------
-    def _on_status(self, text, connected):
-        self.status_label.setText(text)
-        self.status_label.setStyleSheet(
-            &quot;color:%s;font-weight:bold;&quot; % (&quot;#2e7d32&quot; if connected else &quot;#d32f2f&quot;))
-
-    def _on_header(self, fs):
-        self.fs = fs
-        self.fs_label.setText(&quot;采样率: %d Hz&quot; % fs)
-        self.val_fs.setText(&quot;%d Hz&quot; % fs)
-
-    # ---------- 界面刷新 ----------
-    def _on_refresh(self):
-        samples = self.receiver.drain_samples() if self.receiver else []
-        if samples:
-            for _, pv, hx in samples:
-                self.pvdf_buf.append(pv)
-                self.hx_buf.append(hx)
-            self.total += len(samples)
-            # 面板：显示最新一条数值
-            self.val_pvdf.setText(str(samples[-1][1]))
-            self.val_hx.setText(str(samples[-1][2]))
-            if self.recorder.active:
-                self.recorder.write(samples, self.fs)
-                self.val_record.setText(str(self.recorder.count))
-
-        n = len(self.pvdf_buf)
-        if n == 0:
-            return
-
-        # 时间轴：以采样率为基准换算成秒
-        if self.fs &gt; 0:
-            start = max(0, self.total - n)
-            x = np.arange(start, start + n) / float(self.fs)
-        else:
-            x = np.arange(n)
-        arr = np.fromiter(self.pvdf_buf, dtype=float, count=n)
-        self.pvdf_curve.setData(x, arr)
-        self.hx_curve.setData(x, np.fromiter(self.hx_buf, dtype=float, count=n))
-
-        # 面板：窗口统计
-        self.val_pvdf_min.setText(&quot;%.0f&quot; % arr.min())
-        self.val_pvdf_max.setText(&quot;%.0f&quot; % arr.max())
-        self.val_pvdf_avg.setText(&quot;%.1f&quot; % arr.mean())
-        self.val_points.setText(str(n))
-        self.val_total.setText(str(self.total))
-
-    # ---------- 关闭处理 ----------
-    def closeEvent(self, event):
-        if self.recorder.active:
-            self.recorder.stop()
-        if self.receiver is not None:
-            self.receiver.stop()
-            self.receiver.wait(2000)
-        event.accept()
-
-
-def main():
-    app = QtWidgets.QApplication(sys.argv)
-    win = MainWindow()
-    win.show()
-    sys.exit(app.exec())
-
-
-if __name__ == &quot;__main__&quot;:
-    main()
-</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">run.bat</span><span class="file__note">一键启动上位机</span><button class="file__copy" type="button">复制</button></summary><pre><code>@echo off
-setlocal
-
-rem ==== Pick the correct Python interpreter ====
-rem The GUI libs (PyQt6/pyqtgraph/numpy) are installed in the Microsoft Store
-rem Python 3.11. The plain &quot;python&quot; on PATH here is the ESP-IDF python, so we
-rem must point at the Store one explicitly.
-set &quot;PY=%LOCALAPPDATA%\Microsoft\WindowsApps\python.exe&quot;
-if not exist &quot;%PY%&quot; set &quot;PY=python&quot;
-
-rem ==== Ensure dependencies ====
-&quot;%PY%&quot; -c &quot;import PyQt6, pyqtgraph, numpy&quot; &gt;nul 2&gt;&amp;1
-if errorlevel 1 (
-  echo Dependencies missing. Installing from internet, please wait...
-  &quot;%PY%&quot; -m pip install PyQt6 pyqtgraph numpy
-  if errorlevel 1 (
-    echo [ERROR] Failed to install dependencies. Check your network and retry.
-    pause
-    exit /b 1
-  )
-)
-
-rem ==== Run ====
-echo Starting Kirigami visualizer...
-&quot;%PY%&quot; &quot;%~dp0main.py&quot;
-echo.
-echo Program exited. Press any key to close.
-pause
-</code></pre></details></section>
+<section class="sec rv"><div class="sec__head"><h2>Docs<i>文档资料</i></h2><span>04 / 04</span></div><ul class="docs docs--wide"><li>开题研究方案<span>ACL_Kirigami 开题方案（中文原文恢复版）</span></li><li>采集系统教学课件<span>12 页：链路、协议、烧录与验收</span></li></ul></section>
   
   <div class="pager">
   <a href="insole-rehab.html"><span>← 上一个</span><b>主动康复鞋垫 · 六点压力与选垫</b></a>
@@ -1166,7 +669,6 @@ pause
 </div>
   <footer class="foot">
     <span>12 / 2026</span>
-    <a href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">Source ↗</a>
   </footer>
 </main>
 </div>
@@ -1211,27 +713,6 @@ pause
       });
     }, {rootMargin:'-20% 0px -60% 0px'});
     secs.forEach(function(s){ io2.observe(s); });
-  }
-
-  /* ---------- 代码复制 ---------- */
-  document.querySelectorAll('.file__copy').forEach(function(btn){
-    btn.addEventListener('click', function(e){
-      e.preventDefault(); e.stopPropagation();
-      var pre = btn.closest('.file').querySelector('pre');
-      if(!pre) return;
-      var txt = pre.innerText;
-      var done = function(){ var o = btn.textContent; btn.textContent = '已复制'; setTimeout(function(){ btn.textContent = o; }, 1400); };
-      if(navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText(txt).then(done, function(){ fallback(txt, done); });
-      } else { fallback(txt, done); }
-    });
-  });
-  function fallback(txt, done){
-    var ta = document.createElement('textarea');
-    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    try{ document.execCommand('copy'); done(); }catch(err){}
-    document.body.removeChild(ta);
   }
 
   /* ---------- 灯箱 ---------- */

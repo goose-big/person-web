@@ -426,6 +426,220 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 
 /* 首屏：整机大图之后接可旋转模型 */
 .phero--model{margin-top:20px}
+
+/* ==================================================================
+   美化增强 · 仅作用于首页页头 / Overview / Directions 与项目详情页内容区
+   首页 Works 项目展示（.filters / .feat / .fcard / .subhd / .wrows / .wrow）保持原样
+   ================================================================== */
+
+/* ---------- 首页页头：浅工程网格 + 蓝色强调 ---------- */
+body.index .hdr{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(680px 320px at 88% 10%,rgba(36,80,216,.075),transparent 72%),
+    linear-gradient(90deg,rgba(36,80,216,.024) 1px,transparent 1px),
+    linear-gradient(rgba(36,80,216,.024) 1px,transparent 1px),
+    #fff;
+  background-size:auto,48px 48px,48px 48px,auto;
+  border-bottom:1px solid var(--line);
+}
+body.index .kicker{
+  display:inline-flex;align-items:center;gap:12px;margin-bottom:22px;
+  color:#5a6474;letter-spacing:.22em;
+}
+body.index .kicker::before{
+  content:"";display:block;width:22px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+}
+body.index .hdr h1{position:relative;font-weight:700}
+body.index .hdr h1::after{
+  content:"";display:block;margin-top:26px;width:72px;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--accent),rgba(36,80,216,.12));
+}
+body.index .hdr h1 span{
+  margin-top:18px;padding-left:16px;border-left:2px solid #cfd8ea;
+  font-size:19px;font-weight:400;color:#6b7482;
+}
+body.index .hdr__lede{
+  margin-top:24px;max-width:58ch;padding-left:18px;border-left:2px solid #d9e2f7;
+  font-size:17px;line-height:1.85;color:#5a6474;
+}
+
+/* ---------- 首页 Overview：主张 + 说明 + 收录标准 ---------- */
+body.index #overview .sec__head{
+  position:relative;margin-bottom:30px;padding-bottom:18px;
+}
+body.index #overview .sec__head::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:96px;height:2px;background:var(--accent);
+}
+body.index #overview .sec__head h2{
+  display:flex;align-items:center;gap:11px;font-weight:600;color:var(--ink);
+}
+body.index #overview .sec__head h2::before{
+  content:"";width:7px;height:7px;border-radius:2px;background:var(--accent);
+}
+body.index #overview .sec__head span{color:var(--accent);font-weight:500}
+body.index #overview .ov-block{
+  position:relative;max-width:84ch;padding:2px 0 2px 28px;
+  border-left:2px solid #dfe7f7;
+}
+body.index #overview .ov-lead{
+  margin:0;font-size:clamp(22px,2.2vw,29px);line-height:1.55;
+  font-weight:600;letter-spacing:-.02em;color:var(--ink);
+}
+body.index #overview .ov-lead b{
+  font-weight:700;color:var(--accent);
+  box-shadow:inset 0 -.28em 0 rgba(36,80,216,.12);
+}
+body.index #overview .ov-note{
+  margin:14px 0 0;max-width:66ch;font-size:16px;line-height:1.95;
+  color:#5a6474;letter-spacing:.01em;
+}
+body.index #overview .ov-tags{
+  display:flex;flex-wrap:wrap;gap:10px 12px;
+  margin:22px 0 0;padding:0;list-style:none;
+}
+body.index #overview .ov-tags li{
+  padding:5px 13px;border:1px solid #e2eaf8;border-radius:999px;
+  font-family:var(--mono);font-size:12px;letter-spacing:.08em;
+  color:#5a6474;background:#f8faff;
+}
+
+/* ---------- 首页 Directions：方向卡片 ---------- */
+body.index #dirs .sec__head{position:relative;padding-bottom:18px}
+body.index #dirs .sec__head::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:96px;height:2px;background:var(--accent);
+}
+body.index #dirs .sec__head h2{display:flex;align-items:center;gap:11px;font-weight:600}
+body.index #dirs .sec__head h2::before{
+  content:"";width:7px;height:7px;border-radius:2px;background:var(--accent);
+}
+body.index #dirs .sec__head span{color:var(--accent);font-weight:500}
+body.index .dir{position:relative;transition:background .28s}
+body.index .dir::before{
+  content:"";position:absolute;left:0;top:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--accent),transparent);opacity:0;transition:opacity .28s;
+}
+body.index .dir:hover{background:#f8faff}
+body.index .dir:hover::before{opacity:1}
+body.index .dir i{color:var(--accent);font-weight:500}
+body.index .dir b{font-size:22px}
+body.index .dir span{color:#5b6472}
+
+/* ---------- 项目详情页：页头 ---------- */
+body:not(.index) .hdr.phdr{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(620px 280px at 90% 8%,rgba(36,80,216,.065),transparent 72%),
+    linear-gradient(90deg,rgba(36,80,216,.022) 1px,transparent 1px),
+    linear-gradient(rgba(36,80,216,.022) 1px,transparent 1px),
+    #fff;
+  background-size:auto,48px 48px,48px 48px,auto;
+}
+body:not(.index) .hdr.phdr .kicker{
+  display:inline-flex;align-items:center;gap:12px;margin-bottom:20px;color:#5a6474;
+}
+body:not(.index) .hdr.phdr .kicker::before{
+  content:"";display:block;width:20px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+}
+body:not(.index) .hdr.phdr h1{font-weight:700;position:relative}
+body:not(.index) .hdr.phdr h1::after{
+  content:"";display:block;margin-top:22px;width:64px;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--accent),rgba(36,80,216,.12));
+}
+body:not(.index) .hdr.phdr .en{color:var(--accent);opacity:.82;margin-top:20px}
+body:not(.index) .hdr.phdr .hdr__lede{
+  margin-top:22px;max-width:74ch;padding-left:20px;border-left:2px solid #d9e2f7;
+  color:#4c5563;
+}
+body:not(.index) .tags span,.stacklist span{transition:all .22s}
+body:not(.index) .tags span:hover,.stacklist span:hover{
+  border-color:#c3d2f7;background:#f4f7ff;color:var(--accent);
+}
+
+/* ---------- 项目详情页：章节标题 ---------- */
+body:not(.index) .sec__head{
+  position:relative;padding-bottom:18px;margin-bottom:34px;
+}
+body:not(.index) .sec__head::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:88px;height:2px;background:var(--accent);
+}
+body:not(.index) .sec__head h2{font-weight:600;color:var(--ink)}
+body:not(.index) .sec__head h2 i{
+  padding:3px 11px;border-radius:999px;background:#f0f4fc;color:#5a6577;
+  font-size:12px;font-weight:400;letter-spacing:.05em;
+}
+body:not(.index) .sec__head span{color:var(--accent);font-weight:500}
+
+/* ---------- 项目详情页：正文与插图 ---------- */
+body:not(.index) .prose p{
+  font-size:19px;line-height:2;color:#313a48;letter-spacing:.004em;
+}
+body:not(.index) .prose b,body:not(.index) .prose strong{
+  color:#14203a;box-shadow:inset 0 -.32em 0 rgba(36,80,216,.13);
+}
+body:not(.index) figure.pshot{margin:34px 0 44px}
+body:not(.index) figure.pshot img{
+  border:1px solid var(--line);border-radius:14px;background:#f4f6fa;
+  box-shadow:0 22px 46px -30px rgba(15,23,42,.34);
+  transition:transform .6s cubic-bezier(.2,.7,.3,1),box-shadow .4s;
+}
+body:not(.index) figure.pshot:hover img{
+  transform:translateY(-2px);box-shadow:0 28px 56px -28px rgba(15,23,42,.36);
+}
+body:not(.index) figure.pshot figcaption{
+  margin-top:12px;padding:0 16px;text-align:center;
+  font-size:13.5px;line-height:1.65;color:#727b8a;
+}
+
+/* ---------- 项目详情页：要点 / 选型表 / 规格 ---------- */
+body:not(.index) .plist li{transition:background .25s}
+body:not(.index) .plist li:hover{background:#f8faff}
+body:not(.index) .plist .idx{
+  display:inline-grid;place-items:center;justify-self:start;align-self:start;
+  width:36px;height:27px;border-radius:7px;background:#eef3ff;
+  color:var(--accent);font-weight:600;letter-spacing:.04em;
+}
+body:not(.index) .plist h4{font-size:19.5px;color:#141c2e}
+body:not(.index) .plist p{color:#566070}
+body:not(.index) .mods thead th{
+  padding:12px 16px;background:#f7f9fc;color:#5a6577;border-bottom:1px solid var(--line);
+}
+body:not(.index) .mods tbody th{padding-left:16px;color:#141c2e}
+body:not(.index) .mods tbody td{padding-left:18px}
+body:not(.index) .mods tbody tr{transition:background .2s}
+body:not(.index) .mods tbody tr:hover{background:#f8faff}
+body:not(.index) .kv--wide dt{color:var(--accent);font-weight:500}
+
+/* ---------- 项目详情页：文档 / 提示 / 上下页 ---------- */
+body:not(.index) .docs li{position:relative;padding-left:26px;transition:color .25s}
+body:not(.index) .docs li::before{
+  content:"\2197";position:absolute;left:0;top:17px;font-family:var(--mono);
+  font-size:13px;color:var(--accent);
+}
+body:not(.index) .docs li:hover{color:var(--accent)}
+body:not(.index) .note{
+  background:#f4f7ff;border:1px solid #e1e9fb;border-left:3px solid var(--accent);
+  border-radius:0 14px 14px 0;color:#42506a;
+}
+body:not(.index) .pager a{transition:all .28s}
+body:not(.index) .pager a:hover{
+  border-color:#b9c8f2;background:#f8faff;
+  box-shadow:0 18px 36px -28px rgba(36,80,216,.42);
+}
+body:not(.index) .pager a span{color:var(--accent)}
+body:not(.index) .file__copy:hover{background:var(--accent);border-color:var(--accent)}
+
+/* ---------- 小屏适配 ---------- */
+@media(max-width:860px){
+  body.index #overview .brief__text{
+    padding:24px 22px 24px 34px;font-size:19px;line-height:1.85;
+  }
+  body.index #overview .brief__text::before{left:8px;top:2px;font-size:48px}
+  body.index .hdr__lede,body:not(.index) .hdr.phdr .hdr__lede{font-size:17.5px}
+  body.index .hdr h1 span{font-size:17px}
+}
 </style>
 
 </head>
@@ -447,552 +661,7 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
   <section class="sec rv"><div class="sec__head"><h2>Overview<i>概览</i></h2><span>01 / 04</span></div><div class="prose"><p>整车分两端。手势端是一块板载 MPU6050 的 ESP32，读姿态角判断手往哪个方向倾，转成前 / 后 / 左 / 右的方向字符加一个速度值发出去；车端 ESP32 收到后把字符塞进 TB6612 的两路 PWM，速度值直接当占空比用。</p><figure class="pshot"><img src="../assets/img/gesture-car/02.webp?v=e900462c" alt="整车布线：电源、驱动与传感器的线束从底板中间穿过，接口做成可插拔" loading="lazy" decoding="async"><figcaption>整车布线：电源、驱动与传感器的线束从底板中间穿过，接口做成可插拔</figcaption></figure><p>车端的主循环按模块拆开：oled 负责 128×64 屏上的状态显示，dht11 读温湿度，hcsr04 每 150 ms 量一次前方距离，espcomm 管收指令，tb6612 管两个轮子的正反转与调速。指令只取缓冲区里最后一条——消息积压时不会把过期的方向一条条执行完。</p><p>安全逻辑写在主循环里：超过 3 秒没收到新指令就停车并把状态复位；测到 20 cm 以内进入避障状态机，先按 300 ms 后退、再按 300 ms 转向，走完一轮再回到手动控制。这套状态机是用计时器分步走的，不阻塞主循环。</p><figure class="pshot"><img src="../assets/img/gesture-car/03.webp?v=8a7927d3" alt="手势端实物：手持板载 MPU6050 与 ESP32，倾斜方向就是小车的方向" loading="lazy" decoding="async"><figcaption>手势端实物：手持板载 MPU6050 与 ESP32，倾斜方向就是小车的方向</figcaption></figure><p>数据侧除了 OLED，还有一路 WiFi 网页：温度与距离上传到页面里看，串口同时打印原始读数。答辩材料（PPT）里把手势识别、无线透传、WiFi 上传、避障巡航四条线各讲了一遍。</p><p>这是课程/竞赛型项目：机构是现成的双轮差速底盘加亚克力底板，重点在把五六个模块的通信与调度拼稳。</p></div></section>
 <section class="sec rv"><div class="sec__head"><h2>Approach<i>技术路线</i></h2><span>02 / 04</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>只认最后一条指令</h4><p>缓冲区里积压的旧方向不会一条条执行，手一停就停。</p></div></li><li><span class="idx">02</span><div><h4>超时保护</h4><p>3 秒没有新指令自动停车，链路断了不会自己一直跑。</p></div></li><li><span class="idx">03</span><div><h4>避障不阻塞</h4><p>后退 / 转向用计时器分步走，避障期间主循环还在收指令。</p></div></li><li><span class="idx">04</span><div><h4>一套数据两处看</h4><p>OLED 上看即时值，网页上看温度和距离。</p></div></li></ul><figure class="pshot"><img src="../assets/img/gesture-car/04.webp?v=8e2aa3cd" alt="主控板：ESP32 模组与下载口，串口既接手势端也接上位机看数据" loading="lazy" decoding="async"><figcaption>主控板：ESP32 模组与下载口，串口既接手势端也接上位机看数据</figcaption></figure></section>
 <section class="sec rv"><div class="sec__head"><h2>Modules<i>模块与选型</i></h2><span>03 / 04</span></div><dl class="kv kv--wide"><div><dt>主控</dt><dd>ESP32（车端 + 手势端各一片）</dd></div><div><dt>驱动</dt><dd>TB6612 双路电机驱动</dd></div><div><dt>测距</dt><dd>HC-SR04 超声波 · 150 ms 一次</dd></div><div><dt>环境</dt><dd>DHT11 温湿度</dd></div><div><dt>显示</dt><dd>SSD1306 OLED 128×64</dd></div><div><dt>手势</dt><dd>MPU6050 姿态角 → 方向字符 + 速度</dd></div></dl><div class="stacklist"><span>ESP32</span><span>MPU6050</span><span>TB6612</span><span>HC-SR04</span><span>DHT11</span><span>OLED</span></div></section>
-<section class="sec rv"><div class="sec__head"><h2>Docs / Code<i>文档与源码</i></h2><span>04 / 04</span></div><ul class="docs docs--wide"><li>答辩与讲解材料<span>手势控制Arduino小车.pptx：四条通信线、接线说明与效果演示</span></li></ul><details class="file"><summary class="file__bar"><span class="file__name">mian.ino</span><span class="file__note">车端主循环：收指令、超时停车、超声波避障状态机</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &quot;oled.h&quot;
-#include &quot;dht11.h&quot;
-#include &quot;hcsr04.h&quot;
-#include &quot;espcomm.h&quot;
-#include &quot;tb6612.h&quot;
-
-OLEDDisplay oled;
-DHT11Sensor dht11;
-HCSR04Sensor sonar;
-ESPComm esp;
-TB6612Motor motor;
-
-void setup() {
-  Serial.begin(9600);
-  Serial.println(F(&quot;System boot&quot;));
-
-  oled.begin();
-  dht11.begin();
-  sonar.begin();
-  esp.begin();
-  motor.begin();
-
-  Serial.println(F(&quot;Init done&quot;));
-}
-
-#define AVOID_DISTANCE  20
-#define AVOID_SPEED    100
-#define AVOID_BACK_MS   300
-#define AVOID_TURN_MS   300
-#define SONAR_INTERVAL  150
-
-void loop() {
-  static unsigned long lastCmdTime = 0;
-  static unsigned long lastSend = 0;
-  static unsigned long lastSonar = 0;
-  static char cmdDir = &#x27;S&#x27;;
-  static uint8_t cmdSpeed = 0;
-  static bool avoiding = false;
-  static uint8_t avoidStep = 0;
-  static unsigned long avoidTimer = 0;
-
-  // 读取最新一条命令（不是全部，只取最后一条）
-  while (esp.read() == ESPCOMM_OK) {
-    String msg = esp.getMessage();
-    if (msg.length() &gt;= 4) {
-      cmdDir = msg.charAt(0);
-      cmdSpeed = (uint8_t)msg.substring(1).toInt();
-      lastCmdTime = millis();
-    }
-  }
-
-  // 超时保护：3秒没新命令就停止
-  if (lastCmdTime &gt; 0 &amp;&amp; millis() - lastCmdTime &gt; 3000) {
-    motor.stop();
-    lastCmdTime = 0;
-    avoiding = false;
-    cmdDir = &#x27;S&#x27;;
-  }
-
-  // 超声波检测（150ms一次）
-  if (millis() - lastSonar &gt;= SONAR_INTERVAL) {
-    lastSonar = millis();
-    sonar.read();
-    float dist = sonar.getDistance();
-
-    if (!avoiding &amp;&amp; dist &gt;= 2 &amp;&amp; dist &lt; AVOID_DISTANCE) {
-      avoiding = true;
-      avoidStep = 0;
-      avoidTimer = millis();
-      Serial.print(F(&quot;OBSTACLE at &quot;));
-      Serial.print(dist, 1);
-      Serial.println(F(&quot;cm !!!&quot;));
-    }
-  }
-
-  // 避障状态机
-  if (avoiding) {
-    unsigned long elapsed = millis() - avoidTimer;
-    switch (avoidStep) {
-      case 0:
-        motor.stop();
-        if (elapsed &gt;= 200) {
-          avoidStep = 1;
-          avoidTimer = millis();
-        }
-        break;
-      case 1:
-        motor.turnRight(AVOID_SPEED);
-        if (elapsed &gt;= AVOID_BACK_MS) {
-          avoidStep = 2;
-          avoidTimer = millis();
-        }
-        break;
-      case 2:
-        motor.backward(AVOID_SPEED);
-        if (elapsed &gt;= AVOID_TURN_MS) {
-          avoiding = false;
-          avoidStep = 0;
-          lastCmdTime = millis();
-          cmdDir = &#x27;S&#x27;;
-          Serial.println(F(&quot;Avoid done, resume&quot;));
-        }
-        break;
-    }
-    return;  // 避障期间不执行任何遥控命令
-  }
-
-  // 正常遥控
-  switch (cmdDir) {
-    case &#x27;F&#x27;: motor.forward(cmdSpeed);   break;
-    case &#x27;B&#x27;: motor.backward(cmdSpeed);  break;
-    case &#x27;L&#x27;: motor.turnLeft(cmdSpeed);  break;
-    case &#x27;R&#x27;: motor.turnRight(cmdSpeed); break;
-    case &#x27;S&#x27;:
-    default:  motor.stop();              break;
-  }
-
-  // 传感器上报（500ms一次）
-  if (millis() - lastSend &gt;= 500) {
-    lastSend = millis();
-
-    dht11.read();
-    float t = dht11.getTemperature();
-    float h = dht11.getHumidity();
-    float d = sonar.getDistance();
-
-    oled.showAll(t, h, d);
-    esp.sendSensorData(t, h, d);
-
-    Serial.print(F(&quot;T:&quot;));
-    Serial.print(t, 1);
-    Serial.print(F(&quot;C  H:&quot;));
-    Serial.print(h, 1);
-    Serial.print(F(&quot;%  D:&quot;));
-    Serial.print(d, 1);
-    Serial.println(F(&quot;cm&quot;));
-  }
-}</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">espcomm.cpp</span><span class="file__note">通信层：按行收指令，只保留最后一条</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &quot;espcomm.h&quot;
-
-ESPComm::ESPComm()
-  : espSerial(ESPCOMM_RX, ESPCOMM_TX), message(&quot;&quot;), hasNewData(false) {
-}
-
-void ESPComm::begin() {
-  espSerial.begin(ESPCOMM_BAUDRATE);
-}
-
-int ESPComm::read() {
-  if (hasNewData) {
-    message = &quot;&quot;;
-    hasNewData = false;
-  }
-  while (espSerial.available()) {
-    char c = espSerial.read();
-    if (c == &#x27;\n&#x27;) {
-      message.trim();
-      hasNewData = true;
-      return ESPCOMM_OK;
-    }
-    message += c;
-    if (message.length() &gt; 16) {
-      message = &quot;&quot;;
-    }
-  }
-  return ESPCOMM_NO_DATA;
-}
-
-bool ESPComm::available() {
-  return hasNewData;
-}
-
-String ESPComm::getMessage() {
-  return message;
-}
-
-void ESPComm::sendSensorData(float temp, float humi, float dist) {
-  espSerial.print(&quot;T:&quot;);
-  espSerial.print(temp, 1);
-  espSerial.print(&quot;,H:&quot;);
-  espSerial.print(humi, 1);
-  espSerial.print(&quot;,D:&quot;);
-  espSerial.print(dist, 1);
-  espSerial.println();
-}
-
-int ESPComm::getCommand() {
-  if (!espSerial.available()) {
-    return ESPCOMM_CMD_NONE;
-  }
-
-  String cmd = espSerial.readStringUntil(&#x27;\n&#x27;);
-  cmd.trim();
-
-  Serial.print(&quot;ESP raw: [&quot;);
-  Serial.print(cmd);
-  Serial.println(&quot;]&quot;);
-
-  if (cmd == &quot;1000&quot;) return ESPCOMM_CMD_FORWARD;
-  if (cmd == &quot;0001&quot;) return ESPCOMM_CMD_BACKWARD;
-  if (cmd == &quot;0100&quot;) return ESPCOMM_CMD_LEFT;
-  if (cmd == &quot;0010&quot;) return ESPCOMM_CMD_RIGHT;
-
-  return ESPCOMM_CMD_NONE;
-}</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">tb6612.cpp</span><span class="file__note">电机驱动：方向字符映射到两路 PWM 与正反转</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &quot;tb6612.h&quot;
-
-TB6612Motor::TB6612Motor()
-  : pwma(TB6612_PWMA), ain1(TB6612_AIN1), ain2(TB6612_AIN2),
-    pwmb(TB6612_PWMB), bin1(TB6612_BIN1), bin2(TB6612_BIN2),
-    currentSpeed(TB6612_DEFAULT_SPEED) {
-}
-
-void TB6612Motor::begin() {
-  pinMode(pwma, OUTPUT);
-  pinMode(ain1, OUTPUT);
-  pinMode(ain2, OUTPUT);
-  pinMode(pwmb, OUTPUT);
-  pinMode(bin1, OUTPUT);
-  pinMode(bin2, OUTPUT);
-  stop();
-}
-
-void TB6612Motor::forward(uint8_t speed) {
-  motorA(HIGH, LOW, speed);
-  motorB(HIGH, LOW, speed);
-}
-
-void TB6612Motor::backward(uint8_t speed) {
-  motorA(LOW, HIGH, speed);
-  motorB(LOW, HIGH, speed);
-}
-
-void TB6612Motor::turnLeft(uint8_t speed) {
-  motorA(LOW, HIGH, speed);
-  motorB(HIGH, LOW, speed);
-}
-
-void TB6612Motor::turnRight(uint8_t speed) {
-  motorA(HIGH, LOW, speed);
-  motorB(LOW, HIGH, speed);
-}
-
-void TB6612Motor::stop() {
-  motorA(LOW, LOW, 0);
-  motorB(LOW, LOW, 0);
-}
-
-void TB6612Motor::setSpeed(uint8_t speed) {
-  currentSpeed = speed;
-}
-
-void TB6612Motor::motorA(bool in1, bool in2, uint8_t speed) {
-  digitalWrite(ain1, in1);
-  digitalWrite(ain2, in2);
-  analogWrite(pwma, speed);
-}
-
-void TB6612Motor::motorB(bool in1, bool in2, uint8_t speed) {
-  digitalWrite(bin1, in1);
-  digitalWrite(bin2, in2);
-  analogWrite(pwmb, speed);
-}</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">hcsr04.cpp</span><span class="file__note">超声波测距：触发-回响计时换算成厘米</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &quot;hcsr04.h&quot;
-
-HCSR04Sensor::HCSR04Sensor()
-  : trigPin(HCSR04_DEFAULT_TRIG), echoPin(HCSR04_DEFAULT_ECHO), distance(0.0) {
-}
-
-void HCSR04Sensor::begin() {
-  pinMode(trigPin, OUTPUT);
-  pinMode(echoPin, INPUT);
-  digitalWrite(trigPin, LOW);
-}
-
-int HCSR04Sensor::read() {
-  return readSensor();
-}
-
-float HCSR04Sensor::getDistance() {
-  return distance;
-}
-
-int HCSR04Sensor::readSensor() {
-  digitalWrite(trigPin, LOW);
-  delayMicroseconds(2);
-  digitalWrite(trigPin, HIGH);
-  delayMicroseconds(10);
-  digitalWrite(trigPin, LOW);
-
-  unsigned long duration = pulseIn(echoPin, HIGH, 30000);
-
-  if (duration == 0) {
-    distance = 999.0;
-    return HCSR04_ERROR_TIMEOUT;
-  }
-
-  distance = (float)duration * 0.034 / 2.0;
-  if (distance &lt; 2.0) {
-    distance = 2.0;
-  }
-  return HCSR04_OK;
-}</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">dht11.cpp</span><span class="file__note">温湿度：单总线时序读取</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &quot;dht11.h&quot;
-
-DHT11Sensor::DHT11Sensor()
-  : pin(DHT11_DEFAULT_PIN), temperature(0.0), humidity(0.0), useFahrenheit(false) {
-}
-
-void DHT11Sensor::begin() {
-  pinMode(pin, INPUT_PULLUP);
-  delay(1000);
-}
-
-int DHT11Sensor::read() {
-  int result = readSensor();
-  if (result == DHT11_OK) {
-    humidity    = (float)data[0] + (float)data[1] * 0.1;
-    temperature = (float)data[2] + (float)data[3] * 0.1;
-
-    if (useFahrenheit) {
-      temperature = temperature * 1.8 + 32.0;
-    }
-  }
-  return result;
-}
-
-float DHT11Sensor::getTemperature() {
-  return temperature;
-}
-
-float DHT11Sensor::getHumidity() {
-  return humidity;
-}
-
-void DHT11Sensor::setFahrenheit(bool useF) {
-  useFahrenheit = useF;
-}
-
-bool DHT11Sensor::isFahrenheit() const {
-  return useFahrenheit;
-}
-
-int DHT11Sensor::readSensor() {
-  memset(data, 0, sizeof(data));
-
-  // 发送起始信号
-  pinMode(pin, OUTPUT);
-  digitalWrite(pin, LOW);
-  delay(20);
-  digitalWrite(pin, HIGH);
-  delayMicroseconds(40);
-  pinMode(pin, INPUT_PULLUP);
-  delayMicroseconds(10);
-
-  unsigned long t;
-
-  // 等待 DHT11 响应：拉低 80us
-  unsigned long timeout = micros() + 200;
-  while (digitalRead(pin) == HIGH) {
-    if (micros() &gt; timeout) return DHT11_ERROR_TIMEOUT;
-  }
-  // 等待 DHT11 响应：拉高 80us
-  timeout = micros() + 200;
-  while (digitalRead(pin) == LOW) {
-    if (micros() &gt; timeout) return DHT11_ERROR_TIMEOUT;
-  }
-  timeout = micros() + 200;
-  while (digitalRead(pin) == HIGH) {
-    if (micros() &gt; timeout) return DHT11_ERROR_TIMEOUT;
-  }
-
-  // 读取 40 位数据
-  for (int i = 0; i &lt; 40; i++) {
-    // 等待每个 bit 的低电平开始
-    timeout = micros() + 200;
-    while (digitalRead(pin) == LOW) {
-      if (micros() &gt; timeout) return DHT11_ERROR_TIMEOUT;
-    }
-
-    // 测量高电平持续时间
-    t = micros();
-    timeout = t + 200;
-    while (digitalRead(pin) == HIGH) {
-      if (micros() &gt; timeout) return DHT11_ERROR_TIMEOUT;
-    }
-
-    // &gt;40us 为 bit 1，否则为 bit 0
-    if (micros() - t &gt; 40) {
-      data[i / 8] |= (1 &lt;&lt; (7 - (i % 8)));
-    }
-  }
-
-  uint8_t checksum = data[0] + data[1] + data[2] + data[3];
-  if (data[4] == checksum) {
-    return DHT11_OK;
-  }
-  return DHT11_ERROR_CHECKSUM;
-}</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">oled.cpp</span><span class="file__note">OLED 显示：状态、距离与温湿度</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &quot;oled.h&quot;
-
-OLEDDisplay::OLEDDisplay()
-  : _display(SCREEN_WIDTH, SCREEN_HEIGHT, &amp;Wire, OLED_RESET) {
-}
-
-bool OLEDDisplay::begin() {
-  if (!_display.begin(SSD1306_SWITCHCAPVCC, OLED_ADDR)) {
-    return false;
-  }
-  _display.clearDisplay();
-  _display.setTextColor(SSD1306_WHITE);
-
-  _display.setTextSize(1);
-  _display.setCursor(0, 0);
-  _display.print(F(&quot;DHT11 Sensor&quot;));
-  _display.display();
-
-  return true;
-}
-
-void OLEDDisplay::clear() {
-  _display.clearDisplay();
-}
-
-void OLEDDisplay::display() {
-  _display.display();
-}
-
-void OLEDDisplay::drawText(int x, int y, int size, const char* text) {
-  _display.setTextSize(size);
-  _display.setCursor(x, y);
-  _display.print(text);
-}
-
-void OLEDDisplay::drawCenterText(int y, int size, const char* text) {
-  _display.setTextSize(size);
-  int16_t x1, y1;
-  uint16_t w, h;
-  _display.getTextBounds(text, 0, 0, &amp;x1, &amp;y1, &amp;w, &amp;h);
-  int x = (SCREEN_WIDTH - w) / 2;
-  _display.setCursor(x, y);
-  _display.print(text);
-}
-
-void OLEDDisplay::drawLine(int x0, int y0, int x1, int y1) {
-  _display.drawLine(x0, y0, x1, y1, SSD1306_WHITE);
-}
-
-void OLEDDisplay::drawRect(int x, int y, int w, int h) {
-  _display.drawRect(x, y, w, h, SSD1306_WHITE);
-}
-
-void OLEDDisplay::drawCircle(int x, int y, int r) {
-  _display.drawCircle(x, y, r, SSD1306_WHITE);
-}
-
-void OLEDDisplay::showWelcome(const char* line1, const char* line2) {
-  _display.clearDisplay();
-  drawCenterText(10, 2, line1);
-  if (line2 != nullptr) {
-    drawCenterText(35, 1, line2);
-  }
-  _display.display();
-}
-
-void OLEDDisplay::showTempHumidity(float temp, float humidity) {
-  _display.clearDisplay();
-
-  _display.setTextSize(1);
-  _display.setCursor(0, 0);
-  _display.print(F(&quot;=== DHT11 Sensor ===&quot;));
-
-  drawLine(0, 12, SCREEN_WIDTH, 12);
-
-  _display.setTextSize(2);
-  _display.setCursor(10, 22);
-  _display.print(F(&quot;T:&quot;));
-  _display.print(temp, 1);
-  _display.print(F(&quot;C&quot;));
-
-  _display.setTextSize(2);
-  _display.setCursor(10, 44);
-  _display.print(F(&quot;H:&quot;));
-  _display.print(humidity, 1);
-  _display.print(F(&quot;%&quot;));
-
-  _display.display();
-}
-
-void OLEDDisplay::showAll(float temp, float humidity, float distance) {
-  _display.clearDisplay();
-
-  _display.setTextSize(2);
-
-  _display.setCursor(0, 0);
-  _display.print(F(&quot;T:&quot;));
-  _display.print(temp, 1);
-  _display.print(F(&quot;C&quot;));
-
-  _display.setCursor(0, 22);
-  _display.print(F(&quot;H:&quot;));
-  _display.print(humidity, 1);
-  _display.print(F(&quot;%&quot;));
-
-  _display.setCursor(0, 44);
-  _display.print(F(&quot;D:&quot;));
-  _display.print(distance, 1);
-  _display.print(F(&quot;cm&quot;));
-
-  _display.display();
-}
-
-Adafruit_SSD1306&amp; OLEDDisplay::getDisplay() {
-  return _display;
-}
-
-void OLEDDisplay::showStatus(const char* action) {
-  _display.clearDisplay();
-  drawCenterText(20, 3, action);
-  _display.display();
-}
-
-void OLEDDisplay::showAction(const char* action, float temp, float humidity, float distance) {
-  _display.clearDisplay();
-
-  _display.setTextSize(1);
-  _display.setCursor(0, 0);
-  _display.print(F(&quot;Status: &quot;));
-  _display.print(action);
-
-  drawLine(0, 11, SCREEN_WIDTH, 11);
-
-  _display.setTextSize(2);
-  _display.setCursor(0, 16);
-  _display.print(F(&quot;T:&quot;));
-  _display.print(temp, 1);
-  _display.print(F(&quot;C&quot;));
-
-  _display.setCursor(0, 36);
-  _display.print(F(&quot;H:&quot;));
-  _display.print(humidity, 1);
-  _display.print(F(&quot;%&quot;));
-
-  _display.setTextSize(1);
-  _display.setCursor(0, 56);
-  _display.print(F(&quot;D:&quot;));
-  _display.print(distance, 1);
-  _display.print(F(&quot;cm&quot;));
-
-  _display.display();
-}</code></pre></details></section>
+<section class="sec rv"><div class="sec__head"><h2>Docs<i>文档资料</i></h2><span>04 / 04</span></div><ul class="docs docs--wide"><li>答辩与讲解材料<span>手势控制Arduino小车.pptx：四条通信线、接线说明与效果演示</span></li></ul></section>
   
   <div class="pager">
   <a href="bionic-squid.html"><span>← 上一个</span><b>仿生鱿鱼 · 河道水质巡检</b></a>
@@ -1000,7 +669,6 @@ void OLEDDisplay::showAction(const char* action, float temp, float humidity, flo
 </div>
   <footer class="foot">
     <span>06 / 2026</span>
-    <a href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">Source ↗</a>
   </footer>
 </main>
 </div>
@@ -1045,27 +713,6 @@ void OLEDDisplay::showAction(const char* action, float temp, float humidity, flo
       });
     }, {rootMargin:'-20% 0px -60% 0px'});
     secs.forEach(function(s){ io2.observe(s); });
-  }
-
-  /* ---------- 代码复制 ---------- */
-  document.querySelectorAll('.file__copy').forEach(function(btn){
-    btn.addEventListener('click', function(e){
-      e.preventDefault(); e.stopPropagation();
-      var pre = btn.closest('.file').querySelector('pre');
-      if(!pre) return;
-      var txt = pre.innerText;
-      var done = function(){ var o = btn.textContent; btn.textContent = '已复制'; setTimeout(function(){ btn.textContent = o; }, 1400); };
-      if(navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText(txt).then(done, function(){ fallback(txt, done); });
-      } else { fallback(txt, done); }
-    });
-  });
-  function fallback(txt, done){
-    var ta = document.createElement('textarea');
-    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    try{ document.execCommand('copy'); done(); }catch(err){}
-    document.body.removeChild(ta);
   }
 
   /* ---------- 灯箱 ---------- */

@@ -426,6 +426,220 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 
 /* 首屏：整机大图之后接可旋转模型 */
 .phero--model{margin-top:20px}
+
+/* ==================================================================
+   美化增强 · 仅作用于首页页头 / Overview / Directions 与项目详情页内容区
+   首页 Works 项目展示（.filters / .feat / .fcard / .subhd / .wrows / .wrow）保持原样
+   ================================================================== */
+
+/* ---------- 首页页头：浅工程网格 + 蓝色强调 ---------- */
+body.index .hdr{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(680px 320px at 88% 10%,rgba(36,80,216,.075),transparent 72%),
+    linear-gradient(90deg,rgba(36,80,216,.024) 1px,transparent 1px),
+    linear-gradient(rgba(36,80,216,.024) 1px,transparent 1px),
+    #fff;
+  background-size:auto,48px 48px,48px 48px,auto;
+  border-bottom:1px solid var(--line);
+}
+body.index .kicker{
+  display:inline-flex;align-items:center;gap:12px;margin-bottom:22px;
+  color:#5a6474;letter-spacing:.22em;
+}
+body.index .kicker::before{
+  content:"";display:block;width:22px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+}
+body.index .hdr h1{position:relative;font-weight:700}
+body.index .hdr h1::after{
+  content:"";display:block;margin-top:26px;width:72px;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--accent),rgba(36,80,216,.12));
+}
+body.index .hdr h1 span{
+  margin-top:18px;padding-left:16px;border-left:2px solid #cfd8ea;
+  font-size:19px;font-weight:400;color:#6b7482;
+}
+body.index .hdr__lede{
+  margin-top:24px;max-width:58ch;padding-left:18px;border-left:2px solid #d9e2f7;
+  font-size:17px;line-height:1.85;color:#5a6474;
+}
+
+/* ---------- 首页 Overview：主张 + 说明 + 收录标准 ---------- */
+body.index #overview .sec__head{
+  position:relative;margin-bottom:30px;padding-bottom:18px;
+}
+body.index #overview .sec__head::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:96px;height:2px;background:var(--accent);
+}
+body.index #overview .sec__head h2{
+  display:flex;align-items:center;gap:11px;font-weight:600;color:var(--ink);
+}
+body.index #overview .sec__head h2::before{
+  content:"";width:7px;height:7px;border-radius:2px;background:var(--accent);
+}
+body.index #overview .sec__head span{color:var(--accent);font-weight:500}
+body.index #overview .ov-block{
+  position:relative;max-width:84ch;padding:2px 0 2px 28px;
+  border-left:2px solid #dfe7f7;
+}
+body.index #overview .ov-lead{
+  margin:0;font-size:clamp(22px,2.2vw,29px);line-height:1.55;
+  font-weight:600;letter-spacing:-.02em;color:var(--ink);
+}
+body.index #overview .ov-lead b{
+  font-weight:700;color:var(--accent);
+  box-shadow:inset 0 -.28em 0 rgba(36,80,216,.12);
+}
+body.index #overview .ov-note{
+  margin:14px 0 0;max-width:66ch;font-size:16px;line-height:1.95;
+  color:#5a6474;letter-spacing:.01em;
+}
+body.index #overview .ov-tags{
+  display:flex;flex-wrap:wrap;gap:10px 12px;
+  margin:22px 0 0;padding:0;list-style:none;
+}
+body.index #overview .ov-tags li{
+  padding:5px 13px;border:1px solid #e2eaf8;border-radius:999px;
+  font-family:var(--mono);font-size:12px;letter-spacing:.08em;
+  color:#5a6474;background:#f8faff;
+}
+
+/* ---------- 首页 Directions：方向卡片 ---------- */
+body.index #dirs .sec__head{position:relative;padding-bottom:18px}
+body.index #dirs .sec__head::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:96px;height:2px;background:var(--accent);
+}
+body.index #dirs .sec__head h2{display:flex;align-items:center;gap:11px;font-weight:600}
+body.index #dirs .sec__head h2::before{
+  content:"";width:7px;height:7px;border-radius:2px;background:var(--accent);
+}
+body.index #dirs .sec__head span{color:var(--accent);font-weight:500}
+body.index .dir{position:relative;transition:background .28s}
+body.index .dir::before{
+  content:"";position:absolute;left:0;top:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--accent),transparent);opacity:0;transition:opacity .28s;
+}
+body.index .dir:hover{background:#f8faff}
+body.index .dir:hover::before{opacity:1}
+body.index .dir i{color:var(--accent);font-weight:500}
+body.index .dir b{font-size:22px}
+body.index .dir span{color:#5b6472}
+
+/* ---------- 项目详情页：页头 ---------- */
+body:not(.index) .hdr.phdr{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(620px 280px at 90% 8%,rgba(36,80,216,.065),transparent 72%),
+    linear-gradient(90deg,rgba(36,80,216,.022) 1px,transparent 1px),
+    linear-gradient(rgba(36,80,216,.022) 1px,transparent 1px),
+    #fff;
+  background-size:auto,48px 48px,48px 48px,auto;
+}
+body:not(.index) .hdr.phdr .kicker{
+  display:inline-flex;align-items:center;gap:12px;margin-bottom:20px;color:#5a6474;
+}
+body:not(.index) .hdr.phdr .kicker::before{
+  content:"";display:block;width:20px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+}
+body:not(.index) .hdr.phdr h1{font-weight:700;position:relative}
+body:not(.index) .hdr.phdr h1::after{
+  content:"";display:block;margin-top:22px;width:64px;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--accent),rgba(36,80,216,.12));
+}
+body:not(.index) .hdr.phdr .en{color:var(--accent);opacity:.82;margin-top:20px}
+body:not(.index) .hdr.phdr .hdr__lede{
+  margin-top:22px;max-width:74ch;padding-left:20px;border-left:2px solid #d9e2f7;
+  color:#4c5563;
+}
+body:not(.index) .tags span,.stacklist span{transition:all .22s}
+body:not(.index) .tags span:hover,.stacklist span:hover{
+  border-color:#c3d2f7;background:#f4f7ff;color:var(--accent);
+}
+
+/* ---------- 项目详情页：章节标题 ---------- */
+body:not(.index) .sec__head{
+  position:relative;padding-bottom:18px;margin-bottom:34px;
+}
+body:not(.index) .sec__head::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:88px;height:2px;background:var(--accent);
+}
+body:not(.index) .sec__head h2{font-weight:600;color:var(--ink)}
+body:not(.index) .sec__head h2 i{
+  padding:3px 11px;border-radius:999px;background:#f0f4fc;color:#5a6577;
+  font-size:12px;font-weight:400;letter-spacing:.05em;
+}
+body:not(.index) .sec__head span{color:var(--accent);font-weight:500}
+
+/* ---------- 项目详情页：正文与插图 ---------- */
+body:not(.index) .prose p{
+  font-size:19px;line-height:2;color:#313a48;letter-spacing:.004em;
+}
+body:not(.index) .prose b,body:not(.index) .prose strong{
+  color:#14203a;box-shadow:inset 0 -.32em 0 rgba(36,80,216,.13);
+}
+body:not(.index) figure.pshot{margin:34px 0 44px}
+body:not(.index) figure.pshot img{
+  border:1px solid var(--line);border-radius:14px;background:#f4f6fa;
+  box-shadow:0 22px 46px -30px rgba(15,23,42,.34);
+  transition:transform .6s cubic-bezier(.2,.7,.3,1),box-shadow .4s;
+}
+body:not(.index) figure.pshot:hover img{
+  transform:translateY(-2px);box-shadow:0 28px 56px -28px rgba(15,23,42,.36);
+}
+body:not(.index) figure.pshot figcaption{
+  margin-top:12px;padding:0 16px;text-align:center;
+  font-size:13.5px;line-height:1.65;color:#727b8a;
+}
+
+/* ---------- 项目详情页：要点 / 选型表 / 规格 ---------- */
+body:not(.index) .plist li{transition:background .25s}
+body:not(.index) .plist li:hover{background:#f8faff}
+body:not(.index) .plist .idx{
+  display:inline-grid;place-items:center;justify-self:start;align-self:start;
+  width:36px;height:27px;border-radius:7px;background:#eef3ff;
+  color:var(--accent);font-weight:600;letter-spacing:.04em;
+}
+body:not(.index) .plist h4{font-size:19.5px;color:#141c2e}
+body:not(.index) .plist p{color:#566070}
+body:not(.index) .mods thead th{
+  padding:12px 16px;background:#f7f9fc;color:#5a6577;border-bottom:1px solid var(--line);
+}
+body:not(.index) .mods tbody th{padding-left:16px;color:#141c2e}
+body:not(.index) .mods tbody td{padding-left:18px}
+body:not(.index) .mods tbody tr{transition:background .2s}
+body:not(.index) .mods tbody tr:hover{background:#f8faff}
+body:not(.index) .kv--wide dt{color:var(--accent);font-weight:500}
+
+/* ---------- 项目详情页：文档 / 提示 / 上下页 ---------- */
+body:not(.index) .docs li{position:relative;padding-left:26px;transition:color .25s}
+body:not(.index) .docs li::before{
+  content:"\2197";position:absolute;left:0;top:17px;font-family:var(--mono);
+  font-size:13px;color:var(--accent);
+}
+body:not(.index) .docs li:hover{color:var(--accent)}
+body:not(.index) .note{
+  background:#f4f7ff;border:1px solid #e1e9fb;border-left:3px solid var(--accent);
+  border-radius:0 14px 14px 0;color:#42506a;
+}
+body:not(.index) .pager a{transition:all .28s}
+body:not(.index) .pager a:hover{
+  border-color:#b9c8f2;background:#f8faff;
+  box-shadow:0 18px 36px -28px rgba(36,80,216,.42);
+}
+body:not(.index) .pager a span{color:var(--accent)}
+body:not(.index) .file__copy:hover{background:var(--accent);border-color:var(--accent)}
+
+/* ---------- 小屏适配 ---------- */
+@media(max-width:860px){
+  body.index #overview .brief__text{
+    padding:24px 22px 24px 34px;font-size:19px;line-height:1.85;
+  }
+  body.index #overview .brief__text::before{left:8px;top:2px;font-size:48px}
+  body.index .hdr__lede,body:not(.index) .hdr.phdr .hdr__lede{font-size:17.5px}
+  body.index .hdr h1 span{font-size:17px}
+}
 </style>
 
 </head>
@@ -449,2106 +663,7 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 <section class="sec rv"><div class="sec__head"><h2>Modules<i>模块与选型</i></h2><span>03 / 06</span></div><table class="mods"><thead><tr><th>型号 / 模块</th><th>在这台机器上的作用</th></tr></thead><tbody><tr><th>ESP32-S3</th><td>BLE HID 主机角色，配对后自动回连；按键扫描与编码都在片上完成</td></tr><tr><th>12 个核心键</th><td>声母 + 韵母并击，最多四键同按出一音，符合亚伟速录的指法习惯</td></tr><tr><th>ADNS9800 光学传感器</th><td>指取定位，替代轨迹球做光标移动</td></tr><tr><th>21 声码 / 34 韵码</th><td>编码表在 jianpan_keymap.h 里，改表即可换一套输入方案</td></tr><tr><th>PCB 键矩阵</th><td>12 键与功能键走矩阵扫描，光学传感器走 SPI，全部收在同一块板上</td></tr></tbody></table><dl class="kv kv--wide"><div><dt>主控</dt><dd>ESP32-S3</dd></div><div><dt>连接</dt><dd>BLE HID（自动回连）</dd></div><div><dt>键位</dt><dd>12 核心键 + 功能键</dd></div><div><dt>指取</dt><dd>ADNS9800 光学传感器</dd></div><div><dt>编码</dt><dd>21 声码 / 34 韵码</dd></div></dl><div class="stacklist"><span>ESP32-S3</span><span>BLE HID</span><span>C++</span><span>ADNS9800</span><span>亚伟速录编码</span></div></section>
 <section class="sec rv"><div class="sec__head"><h2>Circuit / PCB<i>电路与 PCB</i></h2><span>04 / 06</span></div><div class="prose"><p>这块板的目标很具体：一只手能按住的所有键、加一个指取传感器，必须落在手掌可及的范围内，所以键位不是等距网格，而是按手指自然落点做扇形排布，PCB 外形跟着手型走。</p><p>电气上把“按键”和“指取”分开处理：12 个核心键与功能键组成矩阵，靠行列扫描读出同时按下的组合（最多四键），避免一键一线导致引脚不够；ADNS9800 走 SPI 单独一组，电源与地去耦分开，防止光学传感器的采样被扫描电流干扰。板子直接打样后贴键帽使用，键位图与固件里的 keymap 一一对应。</p></div></section>
 <section class="sec rv"><div class="sec__head"><h2>Result<i>实现效果</i></h2><span>05 / 06</span></div><div class="prose"><p>成品是一块能单手操作的键盘：BLE 连上电脑即用，12 个核心键按声韵并击出字，最多四键同时按下；指取传感器负责光标，左右键与功能键在同一块板上。</p><p>编码可换：21 声码与 34 韵码的表集中在头文件里，换一套速录方案只改表、不改扫描逻辑；这也是为什么按键扫描、编码、HID 上报被拆成三个独立模块。</p></div></section>
-<section class="sec rv"><div class="sec__head"><h2>Docs / Code<i>文档与源码</i></h2><span>06 / 06</span></div><ul class="docs docs--wide"><li>键盘按键布局表<span>键位与编码对照表（xlsx）</span></li><li>1 普通26键盘 → 12 键演进<span>三种方案取舍记录</span></li></ul><details class="file"><summary class="file__bar"><span class="file__name">test2.ino</span><span class="file__note">主程序：模式切换与调度</span><button class="file__copy" type="button">复制</button></summary><pre><code>/*
- * ESP32-S3 键盘 - 和弦打字测试
- *
- * 功能：
- *   1) 和弦输出到串口：按和弦拼出的音节，会通过串口输出。
- *   2) 单键打字：非和弦字母键、空格、数字、回车等直接输入（如果需要串口输出）。
- *   3) 模式切换：TAB 开启/关闭和弦；CAPS 切换和弦模式。
- */
-
-#include &quot;jianpan_pins.h&quot;
-#include &quot;jianpan_keymap.h&quot;
-#include &quot;jianpan_keyboard.h&quot;
-#include &quot;jianpan_chord.h&quot;
-#include &quot;jianpan_peripheral.h&quot;
-#include &quot;USB.h&quot;
-#include &quot;USBHIDKeyboard.h&quot;
-#include &quot;USBHID.h&quot;
-// 补齐一个基础的 HID 鼠标（虽然不发数据，但有时候为了描述符完整性需要它）
-#include &quot;USBHIDMouse.h&quot;
-USBHIDMouse Mouse;
-#include &lt;Arduino.h&gt;
-#include &lt;Adafruit_NeoPixel.h&gt;
-
-USBHIDKeyboard Keyboard;
-
-// ==========================================
-// 传输模式配置
-// ==========================================
-enum TransportMode {
-    MODE_USB,
-    MODE_BLE
-};
-static TransportMode currentMode = MODE_USB; // 默认为有线模式
-
-// ==========================================
-// WS2812 LED 配置
-// ==========================================
-#define LED_PIN 21
-#define NUM_LEDS 42
-Adafruit_NeoPixel strip(NUM_LEDS, LED_PIN, NEO_GRB + NEO_KHZ800);
-
-void update_led_status() {
-    strip.clear();
-    
-    // 获取当前模式对应的颜色
-    uint32_t mode_color = (currentMode == MODE_USB) ? strip.Color(255, 0, 0) : strip.Color(0, 0, 255);
-
-    // 蓝牙和有线模式对应的灯珠位置是 col1 和 col2 的所有键
-    // 根据键位图布局，只有物理按键位置才有灯珠，NC 位置会被跳过
-    int led_idx = 0;
-    for (int r = 0; r &lt; JP_ROW_NUM; r++) {
-        for (int c = 0; c &lt; JP_COL_NUM; c++) {
-            // 如果该位置有物理按键，则对应一个灯珠
-            if (jp_keymap_get_keycode(r, c) != KC_NO) {
-                // COL1 (index 0) 和 COL2 (index 1)
-                if (c == 0 || c == 1) {
-                    strip.setPixelColor(led_idx, mode_color);
-                }
-                led_idx++;
-            }
-        }
-    }
-    
-    strip.show();
-}
-
-#include &quot;ble_hid.h&quot;
-
-// 切换传输模式
-void set_transport_mode(TransportMode mode) {
-    if (currentMode == mode) return;
-
-    // 错峰点灯：切换模式前先关闭所有 LED，防止蓝牙启动瞬间电流过大导致 BROWNOUT
-    strip.clear();
-    strip.show();
-    // 增加延时，让电源完全稳定下来，再开启蓝牙射频
-    delay(200); 
-
-    if (mode == MODE_BLE) {
-        // 切换到蓝牙：停止 USB，启动蓝牙
-        Serial.println(&quot;&gt;&gt;&gt; 切换到蓝牙模式...&quot;);
-        // 确保输出完日志
-        Serial.flush();
-        // USB.end(); // ESP32-S3 Arduino 核心中 USB.end() 可能会导致串口断开，如果用户正在用 CDC 串口，这会断开连接
-        // 为了互斥，我们可以只在逻辑上停止发送 HID
-        
-        // 分配蓝牙所需的内存资源前，强制释放一些可能占用内存的资源
-        // 因为 ESP32-S3 的 BLE 协议栈初始化需要占用较多内存
-        ble_hid_init();
-    } else {
-        // 切换到有线：停止蓝牙，启动 USB
-        Serial.println(&quot;&gt;&gt;&gt; 切换到有线模式...&quot;);
-        ble_hid_deinit();
-        // USB.begin();
-    }
-    currentMode = mode;
-    update_led_status();
-}
-
-/* ============================================================
- *  全局状态
- * ============================================================ */
-static bool s_prev_pressed[JP_ROW_NUM][JP_COL_NUM];
-uint8_t g_mouse_buttons = 0;
-
-/* ============================================================
- * HID 上报任务
- * ============================================================ */
-static void send_hid_reports()
-{
-    uint8_t modifier = 0;
-    uint8_t keycodes[6] = {0};
-    uint8_t key_idx = 0;
-
-    uint8_t current_mouse_buttons = 0;
-    bool any_key_pressed = false;
-
-    // 遍历当前按下的所有键
-    for (int r = 0; r &lt; JP_ROW_NUM; r++) {
-        for (int c = 0; c &lt; JP_COL_NUM; c++) {
-            if (s_prev_pressed[r][c]) {
-                any_key_pressed = true;
-                
-                // 如果和弦开启，并且该键是和弦键，则过滤掉，不直接上报原始键值
-                uint16_t chord_bit = jianpan_chord_rowcol_to_bit(r + 1, c + 1);
-                if (jianpan_chord_is_enabled() &amp;&amp; chord_bit != 0) {
-                    continue; // 跳过此键，不放入 HID 数组中
-                }
-
-                uint16_t kc = jp_keymap_get_keycode(r, c);
-                
-                // 处理修饰键
-                if (IS_MODIFIER_KEY(kc)) {
-                    modifier |= MODIFIER_TO_BIT(kc);
-                }
-                // 处理鼠标按键
-                else if (IS_MOUSE_KEY(kc)) {
-                    if (kc == KC_MS_BTN1) current_mouse_buttons |= 0x01; // 左键
-                    if (kc == KC_MS_BTN2) current_mouse_buttons |= 0x02; // 右键
-                    if (kc == KC_MS_BTN3) current_mouse_buttons |= 0x04; // 中键
-                    // 确保按键按下的标志被置位，触发 HID 报告发送
-                    any_key_pressed = true;
-                }
-                // 处理普通键盘按键
-                else if (kc != KC_NO &amp;&amp; !IS_MODIFIER_KEY(kc) &amp;&amp; !IS_MOUSE_KEY(kc)) {
-                    // 对于特殊功能键 (如TAB, CAPS)，可以根据需要选择是否上报。
-                    // 此处我们正常上报所有的标准 HID 键码
-                    if (key_idx &lt; 6) {
-                        keycodes[key_idx++] = (uint8_t)(kc &amp; 0xFF);
-                    }
-                }
-            }
-        }
-    }
-
-    // 上报键盘状态 (有按键按下，或者之前有按键现在全松开了)
-    static bool was_pressed = false;
-    // 当任意和弦键按下时，any_key_pressed 可能为 true 但 keycodes 是空的，依然可以上报空的 modifier 和 keycodes，以清空电脑上的按键状态
-    if (any_key_pressed || was_pressed) {
-        if (currentMode == MODE_USB) {
-            KeyReport report = { modifier, 0, { keycodes[0], keycodes[1], keycodes[2], keycodes[3], keycodes[4], keycodes[5] } };
-            Keyboard.sendReport(&amp;report);
-        } else {
-            ble_hid_keyboard_report(modifier, keycodes);
-        }
-        was_pressed = any_key_pressed;
-    }
-
-    // 上报鼠标状态
-    if (current_mouse_buttons != g_mouse_buttons) {
-        g_mouse_buttons = current_mouse_buttons;
-        if (currentMode == MODE_USB) {
-            for(int i = 0; i &lt; 3; i++) {
-                uint8_t mask = 1 &lt;&lt; i;
-                if (g_mouse_buttons &amp; mask) Mouse.press(mask);
-                else Mouse.release(mask);
-            }
-        } else {
-            ble_hid_mouse_report(g_mouse_buttons, 0, 0, 0);
-        }
-    }
-}
-
-// 将单个字符转换为对应的 HID keycode 并发送
-static void send_char_over_hid(char c) {
-    uint8_t keycode = 0;
-    if (c &gt;= &#x27;a&#x27; &amp;&amp; c &lt;= &#x27;z&#x27;) {
-        keycode = KC_A + (c - &#x27;a&#x27;);
-    } else if (c &gt;= &#x27;A&#x27; &amp;&amp; c &lt;= &#x27;Z&#x27;) {
-        keycode = KC_A + (c - &#x27;A&#x27;);
-    } else if (c &gt;= &#x27;1&#x27; &amp;&amp; c &lt;= &#x27;9&#x27;) {
-        keycode = KC_1 + (c - &#x27;1&#x27;);
-    } else if (c == &#x27;0&#x27;) {
-        keycode = KC_0;
-    } else if (c == &#x27; &#x27;) {
-        keycode = KC_SPC;
-    }
-
-    if (keycode != 0) {
-        if (currentMode == MODE_USB) {
-            KeyReport press_report = { 0, 0, { keycode, 0, 0, 0, 0, 0 } };
-            Keyboard.sendReport(&amp;press_report);
-            delay(10);
-            KeyReport release_report = { 0, 0, { 0, 0, 0, 0, 0, 0 } };
-            Keyboard.sendReport(&amp;release_report);
-            delay(10);
-        } else {
-            uint8_t kcs[6] = {keycode, 0, 0, 0, 0, 0};
-            ble_hid_keyboard_report(0, kcs);
-            delay(10);
-            uint8_t empty_kcs[6] = {0};
-            ble_hid_keyboard_report(0, empty_kcs);
-            delay(10);
-        }
-    }
-}
-
-static void chord_cb(const char *pinyin, void *user_data)
-{
-    (void)user_data;
-    if (pinyin &amp;&amp; pinyin[0]) {
-        Serial.print(&quot;[输出和弦] → &quot;);
-        Serial.println(pinyin);
-        
-        // 将和弦拼音逐字发送到电脑
-        for (int i = 0; pinyin[i] != &#x27;\0&#x27;; i++) {
-            send_char_over_hid(pinyin[i]);
-            delay(15); // 给蓝牙协议栈一点缓冲时间
-        }
-        
-        // 恢复当前实际按下的物理按键状态
-        // send_hid_reports(); // 注释掉这行，防止拼音打完后又把还没松开的按键重新发一遍
-    }
-}
-
-/* ============================================================
- *  键盘回调 —— 分发处理与硬件状态记录
- * ============================================================ */
-static void keyboard_cb(jp_keyboard_report_t report, void *user_data)
-{
-    (void)user_data;
-    bool state_changed = false;
-
-    /* ── 1. 处理松开键 ── */
-    for (uint32_t i = 0; i &lt; report.key_release_num; i++) {
-        uint8_t row = report.key_release_data[i].output_index;
-        uint8_t col = report.key_release_data[i].input_index;
-        s_prev_pressed[row][col] = false;
-        state_changed = true;
-        
-        uint16_t kc = jp_keymap_get_keycode(row, col);
-        Serial.printf(&quot;[Release] Row:%d Col:%d KC:0x%04X\n&quot;, row, col, kc);
-        
-        jianpan_chord_process_key(row + 1, col + 1, false);
-    }
-
-    /* ── 2. 检测新按下键 ── */
-    for (uint32_t i = 0; i &lt; report.key_pressed_num; i++) {
-        uint8_t row = report.key_data[i].output_index;
-        uint8_t col = report.key_data[i].input_index;
-
-        if (!s_prev_pressed[row][col]) {
-            s_prev_pressed[row][col] = true;
-            state_changed = true;
-
-            uint16_t kc = jp_keymap_get_keycode(row, col);
-            Serial.printf(&quot;[Press] Row:%d Col:%d KC:0x%04X\n&quot;, row, col, kc);
-            
-            // 模式切换检测：FN + X
-            if (kc == KC_X &amp;&amp; s_prev_pressed[3][2]) { // 3,2 是物理矩阵中的 FN 键位置
-                if (currentMode == MODE_USB) {
-                    set_transport_mode(MODE_BLE);
-                } else {
-                    set_transport_mode(MODE_USB);
-                }
-                continue;
-            }
-
-            // TAB 键切换：开启/关闭和弦功能
-            if (kc == KC_TAB) {
-                bool is_en = jianpan_chord_is_enabled();
-                jianpan_chord_enable(!is_en);
-                Serial.print(&quot;\n&gt;&gt;&gt; 和弦功能: &quot;);
-                Serial.println(!is_en ? &quot;已开启 [ON]&quot; : &quot;已关闭 [OFF]&quot;);
-                update_led_status();
-                continue;
-            }
-
-            // CAPS 键切换：DIRECT / SEQUENTIAL 模式
-            if (kc == KC_CAPS) {
-                if (jianpan_chord_get_mode() == CHORD_MODE_SEQUENTIAL) {
-                    jianpan_chord_set_mode(CHORD_MODE_DIRECT);
-                    Serial.println(&quot;\n&gt;&gt;&gt; 切换和弦模式: DIRECT&quot;);
-                } else {
-                    jianpan_chord_set_mode(CHORD_MODE_SEQUENTIAL);
-                    Serial.println(&quot;\n&gt;&gt;&gt; 切换和弦模式: SEQUENTIAL&quot;);
-                }
-                update_led_status();
-                continue;
-            }
-
-            // 和弦功能启用时的特殊拦截
-            uint16_t chord_bit = jianpan_chord_rowcol_to_bit(row + 1, col + 1);
-            bool chord_en = jianpan_chord_is_enabled();
-
-            if (chord_en &amp;&amp; chord_bit != 0) {
-                // 是和弦键，交给和弦库
-                jianpan_chord_process_key(row + 1, col + 1, true);
-            } else {
-                // 如果是单键，强制结算缓冲区和弦拼音
-                if (chord_en) {
-                    jianpan_chord_tick(millis() + 10000);
-                    jianpan_chord_process_key(row + 1, col + 1, true);
-                }
-            }
-        }
-    }
-
-    // 若按键矩阵发生变化，统算按下的按键并上报蓝牙
-    if (state_changed) {
-        send_hid_reports();
-    }
-}
-
-/* ============================================================
- *  setup
- * ============================================================ */
-void setup()
-{
-    delay(100);
-    Serial.begin(115200);
-    delay(500);
-
-    // 初始化 LED
-    strip.begin();
-    strip.setBrightness(20); // 降低默认亮度，防止初始电流过大
-    strip.clear();
-    strip.show();
-
-    Serial.println();
-    Serial.println(&quot;╔════════════════════════════════════════════╗&quot;);
-    Serial.println(&quot;║  ESP32-S3 键盘测试 (USB Type-C HID 模式)   ║&quot;);
-    Serial.println(&quot;╠════════════════════════════════════════════╣&quot;);
-    Serial.println(&quot;║  USB HID 已启用，插上线即可打字            ║&quot;);
-    Serial.println(&quot;╚════════════════════════════════════════════╝&quot;);
-    Serial.println();
-
-    // 键盘扫描初始化
-    jianpan_keyboard_init();
-    jianpan_keyboard_register_cb(keyboard_cb, NULL);
-
-    // 和弦初始化
-    jianpan_chord_init();
-    jianpan_chord_register_cb(chord_cb, NULL);
-    jianpan_chord_enable(true);
-    jianpan_chord_set_mode(CHORD_MODE_SEQUENTIAL);
-
-    // 外设初始化 (轨迹球、滚轮)
-    jianpan_trackball_init();
-    jianpan_encoder_init();
-
-    // ======== USB HID 初始化 (对齐 s3 官方逻辑) ========
-    
-    // 1. 设置设备描述符信息 (在 begin 之前设置)
-    USB.VID(0x303A); 
-    USB.PID(0x8204); // 再次修改以强制 Windows 刷新 HID 缓存，识别键盘+鼠标复合设备
-    USB.productName(&quot;ESP32-S3 MultiDevice&quot;);
-    USB.manufacturerName(&quot;Espressif&quot;);
-    USB.usbPower(100); 
-    
-    // 2. 先启动 USB 物理层
-    USB.begin();
-
-    // 3. 启动 HID 接口
-    Keyboard.begin();
-    Mouse.begin();
-
-    // 给系统一点枚举时间
-    delay(1000);
-    
-    Serial.begin(115200);
-    Serial.println(&quot;USB HID (Keyboard/Mouse) Initialized&quot;);
-
-    memset(s_prev_pressed, 0, sizeof(s_prev_pressed));
-
-    // 更新初始灯光状态
-    update_led_status();
-}
-
-/* ============================================================
- *  loop
- * ============================================================ */
-void loop()
-{
-    jianpan_keyboard_task();
-
-    // 1. 处理轨迹球移动
-    int16_t dx, dy;
-    jianpan_trackball_read(&amp;dx, &amp;dy);
-    if (dx != 0 || dy != 0) {
-        Serial.printf(&quot;Trackball: dx=%d, dy=%d\n&quot;, dx, dy);
-        if (currentMode == MODE_USB) {
-            Mouse.move(dx, dy, 0);
-        } else {
-            ble_hid_mouse_report(g_mouse_buttons, dx, dy, 0);
-        }
-    }
-
-    // 2. 处理滚轮滚动
-    int8_t scroll = jianpan_encoder_read();
-    if (scroll != 0) {
-        Serial.printf(&quot;Scroll: %d\n&quot;, scroll);
-        if (currentMode == MODE_USB) {
-            Mouse.move(0, 0, scroll);
-        } else {
-            ble_hid_mouse_report(g_mouse_buttons, 0, 0, scroll);
-        }
-    }
-
-    // 3. 处理和弦超时自动补全
-    jianpan_chord_tick(millis());
-
-    delayMicroseconds(JP_TICKS_INTERVAL_US);
-}
-</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">jianpan_chord.cpp</span><span class="file__note">和弦解析：声码 + 韵码 → 拼音</span><button class="file__copy" type="button">复制</button></summary><pre><code>/*
- * ESP32-S3 键盘库 - 和弦并击实现 (基于亚伟速录按键说明)
- *
- * 单手 12 键：A N I G D / O E U W Z / B X
- *
- * 两种输入方式：
- *   a) 一键并击 (DIRECT)：多键同按 -&gt; 查表直接输出 (最快)
- *   b) 两声并击 (SEQUENTIAL)：第一击(声母) -&gt; 第二击(韵母) -&gt; 合并输出
- */
-
-#include &quot;jianpan_chord.h&quot;
-#include &lt;string.h&gt;
-#include &lt;stddef.h&gt;
-#include &lt;stdio.h&gt;
-
-/* ============================================================
- *  数据结构
- * ============================================================ */
-typedef struct {
-    uint16_t mask;
-    const char *str;
-} chord_entry_t;
-
-/* ============================================================
- *  一键并击映射表 (s_chord_table)
- * ============================================================ */
-static const chord_entry_t s_chord_table[] = {
-    {CHORD_A, &quot;a&quot;},
-    {CHORD_O, &quot;o&quot;},
-    {CHORD_E, &quot;e&quot;},
-    {CHORD_I, &quot;yi&quot;},
-    {CHORD_U, &quot;wu&quot;},
-    {CHORD_I | CHORD_U, &quot;yu&quot;},
-    {CHORD_I | CHORD_O, &quot;ai&quot;},
-    {CHORD_A | CHORD_O, &quot;ao&quot;},
-    {CHORD_E | CHORD_O, &quot;ou&quot;},
-    {CHORD_A | CHORD_N, &quot;an&quot;},
-    {CHORD_N, &quot;en&quot;},
-    {CHORD_N | CHORD_O, &quot;ang&quot;},
-    {CHORD_E | CHORD_N, &quot;eng&quot;},
-    {CHORD_E | CHORD_X, &quot;er&quot;},
-    {CHORD_A | CHORD_I, &quot;ya&quot;},
-    {CHORD_A | CHORD_U, &quot;wa&quot;},
-    {CHORD_A | CHORD_I | CHORD_O, &quot;yao&quot;},
-    {CHORD_E | CHORD_I | CHORD_O, &quot;yu&quot;},
-    {CHORD_A | CHORD_I | CHORD_N, &quot;yan&quot;},
-    {CHORD_A | CHORD_N | CHORD_U, &quot;wan&quot;},
-    {CHORD_A | CHORD_I | CHORD_N | CHORD_U, &quot;yan&quot;},
-    {CHORD_I | CHORD_N, &quot;yin&quot;},
-    {CHORD_N | CHORD_U, &quot;wen&quot;},
-    {CHORD_I | CHORD_N | CHORD_O, &quot;yang&quot;},
-    {CHORD_N | CHORD_O | CHORD_U, &quot;wang&quot;},
-    {CHORD_E | CHORD_I | CHORD_O | CHORD_U, &quot;yong&quot;},
-    {CHORD_E | CHORD_O | CHORD_U, &quot;weng&quot;},
-    {CHORD_E | CHORD_I | CHORD_N, &quot;ying&quot;},
-    {CHORD_E | CHORD_I | CHORD_U, &quot;ye&quot;},
-    {CHORD_A | CHORD_E, &quot;yo&quot;},
-    {CHORD_E | CHORD_I, &quot;ye&quot;},
-    {CHORD_I | CHORD_O | CHORD_U, &quot;wai&quot;},
-    {CHORD_E | CHORD_U, &quot;wei&quot;},
-    {CHORD_A | CHORD_B, &quot;ba&quot;},
-    {CHORD_B | CHORD_O, &quot;bo&quot;},
-    {CHORD_B | CHORD_E, &quot;bei&quot;},
-    {CHORD_B | CHORD_I, &quot;bi&quot;},
-    {CHORD_B | CHORD_U, &quot;bu&quot;},
-    {CHORD_B | CHORD_I | CHORD_O, &quot;bai&quot;},
-    {CHORD_A | CHORD_B | CHORD_O, &quot;bao&quot;},
-    {CHORD_A | CHORD_B | CHORD_N, &quot;ban&quot;},
-    {CHORD_B | CHORD_N, &quot;ben&quot;},
-    {CHORD_B | CHORD_N | CHORD_O, &quot;bang&quot;},
-    {CHORD_B | CHORD_E | CHORD_N, &quot;beng&quot;},
-    {CHORD_A | CHORD_B | CHORD_I | CHORD_O, &quot;biao&quot;},
-    {CHORD_A | CHORD_B | CHORD_I | CHORD_N, &quot;bian&quot;},
-    {CHORD_B | CHORD_I | CHORD_N, &quot;bin&quot;},
-    {CHORD_B | CHORD_E | CHORD_I | CHORD_N, &quot;bing&quot;},
-    {CHORD_B | CHORD_E | CHORD_I, &quot;bie&quot;},
-    {CHORD_A | CHORD_B | CHORD_G, &quot;pa&quot;},
-    {CHORD_B | CHORD_G | CHORD_O, &quot;po&quot;},
-    {CHORD_B | CHORD_E | CHORD_G, &quot;pei&quot;},
-    {CHORD_B | CHORD_G | CHORD_I, &quot;pi&quot;},
-    {CHORD_B | CHORD_G | CHORD_U, &quot;pu&quot;},
-    {CHORD_B | CHORD_G | CHORD_I | CHORD_O, &quot;pai&quot;},
-    {CHORD_A | CHORD_B | CHORD_G | CHORD_O, &quot;pao&quot;},
-    {CHORD_B | CHORD_E | CHORD_G | CHORD_O, &quot;pou&quot;},
-    {CHORD_A | CHORD_B | CHORD_G | CHORD_N, &quot;pan&quot;},
-    {CHORD_B | CHORD_G | CHORD_N, &quot;pen&quot;},
-    {CHORD_B | CHORD_G | CHORD_N | CHORD_O, &quot;pang&quot;},
-    {CHORD_B | CHORD_E | CHORD_G | CHORD_N, &quot;peng&quot;},
-    {CHORD_A | CHORD_B | CHORD_G | CHORD_I | CHORD_O, &quot;piao&quot;},
-    {CHORD_A | CHORD_B | CHORD_G | CHORD_I | CHORD_N, &quot;pian&quot;},
-    {CHORD_B | CHORD_G | CHORD_I | CHORD_N, &quot;pin&quot;},
-    {CHORD_B | CHORD_E | CHORD_G | CHORD_I | CHORD_N, &quot;ping&quot;},
-    {CHORD_B | CHORD_E | CHORD_G | CHORD_I, &quot;pie&quot;},
-    {CHORD_A | CHORD_B | CHORD_X, &quot;ma&quot;},
-    {CHORD_B | CHORD_O | CHORD_X, &quot;mo&quot;},
-    {CHORD_B | CHORD_E | CHORD_X, &quot;me&quot;},
-    {CHORD_B | CHORD_I | CHORD_X, &quot;mi&quot;},
-    {CHORD_B | CHORD_U | CHORD_X, &quot;mu&quot;},
-    {CHORD_B | CHORD_I | CHORD_O | CHORD_X, &quot;mai&quot;},
-    {CHORD_A | CHORD_B | CHORD_O | CHORD_X, &quot;mao&quot;},
-    {CHORD_B | CHORD_E | CHORD_O | CHORD_X, &quot;mou&quot;},
-    {CHORD_A | CHORD_B | CHORD_N | CHORD_X, &quot;man&quot;},
-    {CHORD_B | CHORD_N | CHORD_X, &quot;men&quot;},
-    {CHORD_B | CHORD_N | CHORD_O | CHORD_X, &quot;mang&quot;},
-    {CHORD_B | CHORD_E | CHORD_N | CHORD_X, &quot;meng&quot;},
-    {CHORD_A | CHORD_B | CHORD_I | CHORD_O | CHORD_X, &quot;miao&quot;},
-    {CHORD_B | CHORD_E | CHORD_I | CHORD_O | CHORD_X, &quot;miu&quot;},
-    {CHORD_A | CHORD_B | CHORD_I | CHORD_N | CHORD_X, &quot;mian&quot;},
-    {CHORD_B | CHORD_I | CHORD_N | CHORD_X, &quot;min&quot;},
-    {CHORD_B | CHORD_E | CHORD_I | CHORD_N | CHORD_X, &quot;ming&quot;},
-    {CHORD_B | CHORD_E | CHORD_I | CHORD_X, &quot;mie&quot;},
-    {CHORD_A | CHORD_B | CHORD_U | CHORD_X, &quot;fa&quot;},
-    {CHORD_B | CHORD_O | CHORD_U | CHORD_X, &quot;fo&quot;},
-    {CHORD_B | CHORD_E | CHORD_U | CHORD_X, &quot;fei&quot;},
-    {CHORD_B | CHORD_E | CHORD_O | CHORD_U | CHORD_X, &quot;fou&quot;},
-    {CHORD_A | CHORD_B | CHORD_N | CHORD_U | CHORD_X, &quot;fan&quot;},
-    {CHORD_B | CHORD_N | CHORD_U | CHORD_X, &quot;fen&quot;},
-    {CHORD_B | CHORD_N | CHORD_O | CHORD_U | CHORD_X, &quot;fang&quot;},
-    {CHORD_B | CHORD_E | CHORD_N | CHORD_U | CHORD_X, &quot;feng&quot;},
-    {CHORD_A | CHORD_D, &quot;da&quot;},
-    {CHORD_D | CHORD_O, &quot;duo&quot;},
-    {CHORD_D | CHORD_E, &quot;de&quot;},
-    {CHORD_D | CHORD_I, &quot;di&quot;},
-    {CHORD_D | CHORD_U, &quot;du&quot;},
-    {CHORD_D | CHORD_I | CHORD_O, &quot;dai&quot;},
-    {CHORD_A | CHORD_D | CHORD_O, &quot;dao&quot;},
-    {CHORD_D | CHORD_E | CHORD_O, &quot;dou&quot;},
-    {CHORD_A | CHORD_D | CHORD_N, &quot;dan&quot;},
-    {CHORD_D | CHORD_N, &quot;den&quot;},
-    {CHORD_D | CHORD_N | CHORD_O, &quot;dang&quot;},
-    {CHORD_D | CHORD_E | CHORD_N, &quot;deng&quot;},
-    {CHORD_A | CHORD_D | CHORD_I | CHORD_O, &quot;diao&quot;},
-    {CHORD_D | CHORD_E | CHORD_I | CHORD_O, &quot;diu&quot;},
-    {CHORD_A | CHORD_D | CHORD_I | CHORD_N, &quot;dian&quot;},
-    {CHORD_A | CHORD_D | CHORD_N | CHORD_U, &quot;duan&quot;},
-    {CHORD_D | CHORD_N | CHORD_U, &quot;dun&quot;},
-    {CHORD_D | CHORD_E | CHORD_O | CHORD_U, &quot;dong&quot;},
-    {CHORD_D | CHORD_E | CHORD_I | CHORD_N, &quot;ding&quot;},
-    {CHORD_D | CHORD_E | CHORD_I, &quot;die&quot;},
-    {CHORD_D | CHORD_E | CHORD_U, &quot;dui&quot;},
-    {CHORD_A | CHORD_B | CHORD_D, &quot;ta&quot;},
-    {CHORD_B | CHORD_D | CHORD_O, &quot;tuo&quot;},
-    {CHORD_B | CHORD_D | CHORD_E, &quot;te&quot;},
-    {CHORD_B | CHORD_D | CHORD_I, &quot;ti&quot;},
-    {CHORD_B | CHORD_D | CHORD_U, &quot;tu&quot;},
-    {CHORD_B | CHORD_D | CHORD_I | CHORD_O, &quot;tai&quot;},
-    {CHORD_A | CHORD_B | CHORD_D | CHORD_O, &quot;tao&quot;},
-    {CHORD_B | CHORD_D | CHORD_E | CHORD_O, &quot;tou&quot;},
-    {CHORD_A | CHORD_B | CHORD_D | CHORD_N, &quot;tan&quot;},
-    {CHORD_B | CHORD_D | CHORD_N | CHORD_O, &quot;tang&quot;},
-    {CHORD_B | CHORD_D | CHORD_E | CHORD_N, &quot;teng&quot;},
-    {CHORD_A | CHORD_B | CHORD_D | CHORD_I | CHORD_O, &quot;tiao&quot;},
-    {CHORD_A | CHORD_B | CHORD_D | CHORD_I | CHORD_N, &quot;tian&quot;},
-    {CHORD_A | CHORD_B | CHORD_D | CHORD_N | CHORD_U, &quot;tuan&quot;},
-    {CHORD_B | CHORD_D | CHORD_N | CHORD_U, &quot;tun&quot;},
-    {CHORD_B | CHORD_D | CHORD_E | CHORD_O | CHORD_U, &quot;tong&quot;},
-    {CHORD_B | CHORD_D | CHORD_E | CHORD_I | CHORD_N, &quot;ting&quot;},
-    {CHORD_B | CHORD_D | CHORD_E | CHORD_I, &quot;tie&quot;},
-    {CHORD_B | CHORD_D | CHORD_E | CHORD_U, &quot;tui&quot;},
-    {CHORD_A | CHORD_B | CHORD_D | CHORD_X, &quot;na&quot;},
-    {CHORD_B | CHORD_D | CHORD_O | CHORD_X, &quot;nuo&quot;},
-    {CHORD_B | CHORD_D | CHORD_E | CHORD_X, &quot;ne&quot;},
-    {CHORD_B | CHORD_D | CHORD_I | CHORD_X, &quot;ni&quot;},
-    {CHORD_B | CHORD_D | CHORD_U | CHORD_X, &quot;nu&quot;},
-    {CHORD_B | CHORD_D | CHORD_I | CHORD_U | CHORD_X, &quot;nv&quot;},
-    {CHORD_B | CHORD_D | CHORD_I | CHORD_O | CHORD_X, &quot;nai&quot;},
-    {CHORD_A | CHORD_B | CHORD_D | CHORD_O | CHORD_X, &quot;nao&quot;},
-    {CHORD_B | CHORD_D | CHORD_E | CHORD_O | CHORD_X, &quot;nou&quot;},
-    {CHORD_A | CHORD_B | CHORD_D | CHORD_N | CHORD_X, &quot;nan&quot;},
-    {CHORD_B | CHORD_D | CHORD_N | CHORD_X, &quot;nen&quot;},
-    {CHORD_B | CHORD_D | CHORD_N | CHORD_O | CHORD_X, &quot;nang&quot;},
-    {CHORD_B | CHORD_D | CHORD_E | CHORD_N | CHORD_X, &quot;neng&quot;},
-    {CHORD_A | CHORD_B | CHORD_D | CHORD_I | CHORD_O | CHORD_X, &quot;niao&quot;},
-    {CHORD_B | CHORD_D | CHORD_E | CHORD_I | CHORD_O | CHORD_X, &quot;niu&quot;},
-    {CHORD_A | CHORD_B | CHORD_D | CHORD_I | CHORD_N | CHORD_X, &quot;nian&quot;},
-    {CHORD_A | CHORD_B | CHORD_D | CHORD_N | CHORD_U | CHORD_X, &quot;nuan&quot;},
-    {CHORD_B | CHORD_D | CHORD_I | CHORD_N | CHORD_X, &quot;nin&quot;},
-    {CHORD_B | CHORD_D | CHORD_N | CHORD_U | CHORD_X, &quot;nun&quot;},
-    {CHORD_B | CHORD_D | CHORD_I | CHORD_N | CHORD_O | CHORD_X, &quot;niang&quot;},
-    {CHORD_B | CHORD_D | CHORD_E | CHORD_O | CHORD_U | CHORD_X, &quot;nong&quot;},
-    {CHORD_B | CHORD_D | CHORD_E | CHORD_I | CHORD_N | CHORD_X, &quot;ning&quot;},
-    {CHORD_B | CHORD_D | CHORD_E | CHORD_I | CHORD_U | CHORD_X, &quot;nve&quot;},
-    {CHORD_B | CHORD_D | CHORD_E | CHORD_I | CHORD_X, &quot;nie&quot;},
-    {CHORD_A | CHORD_D | CHORD_X, &quot;la&quot;},
-    {CHORD_D | CHORD_O | CHORD_X, &quot;luo&quot;},
-    {CHORD_D | CHORD_E | CHORD_X, &quot;le&quot;},
-    {CHORD_D | CHORD_I | CHORD_X, &quot;li&quot;},
-    {CHORD_D | CHORD_U | CHORD_X, &quot;lu&quot;},
-    {CHORD_D | CHORD_I | CHORD_U | CHORD_X, &quot;lv&quot;},
-    {CHORD_D | CHORD_I | CHORD_O | CHORD_X, &quot;lai&quot;},
-    {CHORD_A | CHORD_D | CHORD_O | CHORD_X, &quot;lao&quot;},
-    {CHORD_D | CHORD_E | CHORD_O | CHORD_X, &quot;lou&quot;},
-    {CHORD_A | CHORD_D | CHORD_N | CHORD_X, &quot;lan&quot;},
-    {CHORD_D | CHORD_N | CHORD_O | CHORD_X, &quot;lang&quot;},
-    {CHORD_D | CHORD_E | CHORD_N | CHORD_X, &quot;leng&quot;},
-    {CHORD_A | CHORD_D | CHORD_I | CHORD_X, &quot;lia&quot;},
-    {CHORD_A | CHORD_D | CHORD_I | CHORD_O | CHORD_X, &quot;liao&quot;},
-    {CHORD_D | CHORD_E | CHORD_I | CHORD_O | CHORD_X, &quot;liu&quot;},
-    {CHORD_A | CHORD_D | CHORD_I | CHORD_N | CHORD_X, &quot;lian&quot;},
-    {CHORD_A | CHORD_D | CHORD_N | CHORD_U | CHORD_X, &quot;luan&quot;},
-    {CHORD_A | CHORD_D | CHORD_I | CHORD_N | CHORD_U | CHORD_X, &quot;lvan&quot;},
-    {CHORD_D | CHORD_I | CHORD_N | CHORD_X, &quot;lin&quot;},
-    {CHORD_D | CHORD_N | CHORD_U | CHORD_X, &quot;lun&quot;},
-    {CHORD_D | CHORD_I | CHORD_N | CHORD_O | CHORD_X, &quot;liang&quot;},
-    {CHORD_D | CHORD_E | CHORD_O | CHORD_U | CHORD_X, &quot;long&quot;},
-    {CHORD_D | CHORD_E | CHORD_I | CHORD_N | CHORD_X, &quot;ling&quot;},
-    {CHORD_D | CHORD_E | CHORD_I | CHORD_U | CHORD_X, &quot;lve&quot;},
-    {CHORD_D | CHORD_E | CHORD_I | CHORD_X, &quot;lie&quot;},
-    {CHORD_A | CHORD_G, &quot;ga&quot;},
-    {CHORD_G | CHORD_O, &quot;guo&quot;},
-    {CHORD_E | CHORD_G, &quot;ge&quot;},
-    {CHORD_G | CHORD_U, &quot;gu&quot;},
-    {CHORD_G | CHORD_I | CHORD_O, &quot;gai&quot;},
-    {CHORD_A | CHORD_G | CHORD_O, &quot;gao&quot;},
-    {CHORD_E | CHORD_G | CHORD_O, &quot;gou&quot;},
-    {CHORD_A | CHORD_G | CHORD_N, &quot;gan&quot;},
-    {CHORD_G | CHORD_N, &quot;gen&quot;},
-    {CHORD_G | CHORD_N | CHORD_O, &quot;gang&quot;},
-    {CHORD_E | CHORD_G | CHORD_N, &quot;geng&quot;},
-    {CHORD_A | CHORD_G | CHORD_U, &quot;gua&quot;},
-    {CHORD_A | CHORD_G | CHORD_N | CHORD_U, &quot;guan&quot;},
-    {CHORD_G | CHORD_N | CHORD_U, &quot;gun&quot;},
-    {CHORD_G | CHORD_N | CHORD_O | CHORD_U, &quot;guang&quot;},
-    {CHORD_E | CHORD_G | CHORD_O | CHORD_U, &quot;gong&quot;},
-    {CHORD_G | CHORD_I | CHORD_O | CHORD_U, &quot;guai&quot;},
-    {CHORD_E | CHORD_G | CHORD_U, &quot;gui&quot;},
-    {CHORD_A | CHORD_B | CHORD_G | CHORD_X, &quot;ka&quot;},
-    {CHORD_B | CHORD_G | CHORD_O | CHORD_X, &quot;kuo&quot;},
-    {CHORD_B | CHORD_E | CHORD_G | CHORD_X, &quot;ke&quot;},
-    {CHORD_B | CHORD_G | CHORD_U | CHORD_X, &quot;ku&quot;},
-    {CHORD_B | CHORD_G | CHORD_I | CHORD_O | CHORD_X, &quot;kai&quot;},
-    {CHORD_A | CHORD_B | CHORD_G | CHORD_O | CHORD_X, &quot;kao&quot;},
-    {CHORD_B | CHORD_E | CHORD_G | CHORD_O | CHORD_X, &quot;kou&quot;},
-    {CHORD_A | CHORD_B | CHORD_G | CHORD_N | CHORD_X, &quot;kan&quot;},
-    {CHORD_B | CHORD_G | CHORD_N | CHORD_X, &quot;ken&quot;},
-    {CHORD_B | CHORD_G | CHORD_N | CHORD_O | CHORD_X, &quot;kang&quot;},
-    {CHORD_B | CHORD_E | CHORD_G | CHORD_N | CHORD_X, &quot;keng&quot;},
-    {CHORD_A | CHORD_B | CHORD_G | CHORD_U | CHORD_X, &quot;kua&quot;},
-    {CHORD_A | CHORD_B | CHORD_G | CHORD_N | CHORD_U | CHORD_X, &quot;kuan&quot;},
-    {CHORD_B | CHORD_G | CHORD_N | CHORD_U | CHORD_X, &quot;kun&quot;},
-    {CHORD_B | CHORD_G | CHORD_N | CHORD_O | CHORD_U | CHORD_X, &quot;kuang&quot;},
-    {CHORD_B | CHORD_E | CHORD_G | CHORD_O | CHORD_U | CHORD_X, &quot;kong&quot;},
-    {CHORD_B | CHORD_G | CHORD_I | CHORD_O | CHORD_U | CHORD_X, &quot;kuai&quot;},
-    {CHORD_B | CHORD_E | CHORD_G | CHORD_U | CHORD_X, &quot;kui&quot;},
-    {CHORD_A | CHORD_G | CHORD_X, &quot;ha&quot;},
-    {CHORD_G | CHORD_O | CHORD_X, &quot;huo&quot;},
-    {CHORD_E | CHORD_G | CHORD_X, &quot;he&quot;},
-    {CHORD_G | CHORD_U | CHORD_X, &quot;hu&quot;},
-    {CHORD_G | CHORD_I | CHORD_O | CHORD_X, &quot;hai&quot;},
-    {CHORD_A | CHORD_G | CHORD_O | CHORD_X, &quot;hao&quot;},
-    {CHORD_E | CHORD_G | CHORD_O | CHORD_X, &quot;hou&quot;},
-    {CHORD_A | CHORD_G | CHORD_N | CHORD_X, &quot;han&quot;},
-    {CHORD_G | CHORD_N | CHORD_X, &quot;hen&quot;},
-    {CHORD_G | CHORD_N | CHORD_O | CHORD_X, &quot;hang&quot;},
-    {CHORD_E | CHORD_G | CHORD_N | CHORD_X, &quot;heng&quot;},
-    {CHORD_A | CHORD_G | CHORD_U | CHORD_X, &quot;hua&quot;},
-    {CHORD_A | CHORD_G | CHORD_N | CHORD_U | CHORD_X, &quot;huan&quot;},
-    {CHORD_G | CHORD_N | CHORD_U | CHORD_X, &quot;hun&quot;},
-    {CHORD_G | CHORD_N | CHORD_O | CHORD_U | CHORD_X, &quot;huang&quot;},
-    {CHORD_E | CHORD_G | CHORD_O | CHORD_U | CHORD_X, &quot;hong&quot;},
-    {CHORD_G | CHORD_I | CHORD_O | CHORD_U | CHORD_X, &quot;huai&quot;},
-    {CHORD_E | CHORD_G | CHORD_U | CHORD_X, &quot;hui&quot;},
-    {CHORD_G | CHORD_I, &quot;ji&quot;},
-    {CHORD_G | CHORD_I | CHORD_U, &quot;ju&quot;},
-    {CHORD_A | CHORD_G | CHORD_I, &quot;jia&quot;},
-    {CHORD_A | CHORD_G | CHORD_I | CHORD_O, &quot;jiao&quot;},
-    {CHORD_E | CHORD_G | CHORD_I | CHORD_O, &quot;jiu&quot;},
-    {CHORD_A | CHORD_G | CHORD_I | CHORD_N, &quot;jian&quot;},
-    {CHORD_A | CHORD_G | CHORD_I | CHORD_N | CHORD_U, &quot;juan&quot;},
-    {CHORD_G | CHORD_I | CHORD_N, &quot;jin&quot;},
-    {CHORD_G | CHORD_I | CHORD_N | CHORD_U, &quot;jun&quot;},
-    {CHORD_G | CHORD_I | CHORD_N | CHORD_O, &quot;jiang&quot;},
-    {CHORD_E | CHORD_G | CHORD_I | CHORD_O | CHORD_U, &quot;jiong&quot;},
-    {CHORD_E | CHORD_G | CHORD_I | CHORD_N, &quot;jing&quot;},
-    {CHORD_E | CHORD_G | CHORD_I, &quot;jie&quot;},
-    {CHORD_G | CHORD_I | CHORD_X, &quot;qi&quot;},
-    {CHORD_G | CHORD_I | CHORD_U | CHORD_X, &quot;qu&quot;},
-    {CHORD_A | CHORD_G | CHORD_I | CHORD_X, &quot;qia&quot;},
-    {CHORD_A | CHORD_G | CHORD_I | CHORD_O | CHORD_X, &quot;qiao&quot;},
-    {CHORD_E | CHORD_G | CHORD_I | CHORD_O | CHORD_X, &quot;qiu&quot;},
-    {CHORD_A | CHORD_G | CHORD_I | CHORD_N | CHORD_X, &quot;qian&quot;},
-    {CHORD_A | CHORD_G | CHORD_I | CHORD_N | CHORD_U | CHORD_X, &quot;quan&quot;},
-    {CHORD_G | CHORD_I | CHORD_N | CHORD_X, &quot;qin&quot;},
-    {CHORD_G | CHORD_I | CHORD_N | CHORD_U | CHORD_X, &quot;qun&quot;},
-    {CHORD_G | CHORD_I | CHORD_N | CHORD_O | CHORD_X, &quot;qiang&quot;},
-    {CHORD_E | CHORD_G | CHORD_I | CHORD_O | CHORD_U | CHORD_X, &quot;qiong&quot;},
-    {CHORD_E | CHORD_G | CHORD_I | CHORD_N | CHORD_X, &quot;qing&quot;},
-    {CHORD_E | CHORD_G | CHORD_I | CHORD_X, &quot;qie&quot;},
-    {CHORD_I | CHORD_X, &quot;xi&quot;},
-    {CHORD_I | CHORD_U | CHORD_X, &quot;xu&quot;},
-    {CHORD_A | CHORD_I | CHORD_X, &quot;xia&quot;},
-    {CHORD_A | CHORD_I | CHORD_O | CHORD_X, &quot;xiao&quot;},
-    {CHORD_E | CHORD_I | CHORD_O | CHORD_X, &quot;xiu&quot;},
-    {CHORD_A | CHORD_I | CHORD_N | CHORD_X, &quot;xian&quot;},
-    {CHORD_A | CHORD_I | CHORD_N | CHORD_U | CHORD_X, &quot;xuan&quot;},
-    {CHORD_I | CHORD_N | CHORD_X, &quot;xin&quot;},
-    {CHORD_I | CHORD_N | CHORD_U | CHORD_X, &quot;xun&quot;},
-    {CHORD_I | CHORD_N | CHORD_O | CHORD_X, &quot;xiang&quot;},
-    {CHORD_E | CHORD_I | CHORD_O | CHORD_U | CHORD_X, &quot;xiong&quot;},
-    {CHORD_E | CHORD_I | CHORD_N | CHORD_X, &quot;xing&quot;},
-    {CHORD_E | CHORD_I | CHORD_X, &quot;xie&quot;},
-    {CHORD_A | CHORD_Z, &quot;zha&quot;},
-    {CHORD_O | CHORD_Z, &quot;zhuo&quot;},
-    {CHORD_E | CHORD_Z, &quot;zhe&quot;},
-    {CHORD_I | CHORD_Z, &quot;zhi&quot;},
-    {CHORD_U | CHORD_Z, &quot;zhu&quot;},
-    {CHORD_I | CHORD_O | CHORD_Z, &quot;zhai&quot;},
-    {CHORD_A | CHORD_O | CHORD_Z, &quot;zhao&quot;},
-    {CHORD_E | CHORD_O | CHORD_Z, &quot;zhou&quot;},
-    {CHORD_A | CHORD_N | CHORD_Z, &quot;zhan&quot;},
-    {CHORD_N | CHORD_Z, &quot;zhen&quot;},
-    {CHORD_N | CHORD_O | CHORD_Z, &quot;zhang&quot;},
-    {CHORD_E | CHORD_N | CHORD_Z, &quot;zheng&quot;},
-    {CHORD_A | CHORD_U | CHORD_Z, &quot;zhua&quot;},
-    {CHORD_A | CHORD_N | CHORD_U | CHORD_Z, &quot;zhuan&quot;},
-    {CHORD_N | CHORD_U | CHORD_Z, &quot;zhun&quot;},
-    {CHORD_E | CHORD_O | CHORD_U | CHORD_Z, &quot;zhong&quot;},
-    {CHORD_I | CHORD_O | CHORD_U | CHORD_Z, &quot;zhuai&quot;},
-    {CHORD_E | CHORD_U | CHORD_Z, &quot;zhui&quot;},
-    {CHORD_A | CHORD_B | CHORD_Z, &quot;cha&quot;},
-    {CHORD_B | CHORD_O | CHORD_Z, &quot;chuo&quot;},
-    {CHORD_B | CHORD_E | CHORD_Z, &quot;che&quot;},
-    {CHORD_B | CHORD_I | CHORD_Z, &quot;chi&quot;},
-    {CHORD_B | CHORD_U | CHORD_Z, &quot;chu&quot;},
-    {CHORD_B | CHORD_I | CHORD_O | CHORD_Z, &quot;chai&quot;},
-    {CHORD_A | CHORD_B | CHORD_O | CHORD_Z, &quot;chao&quot;},
-    {CHORD_B | CHORD_E | CHORD_O | CHORD_Z, &quot;chou&quot;},
-    {CHORD_A | CHORD_B | CHORD_N | CHORD_Z, &quot;chan&quot;},
-    {CHORD_B | CHORD_N | CHORD_Z, &quot;chen&quot;},
-    {CHORD_B | CHORD_N | CHORD_O | CHORD_Z, &quot;chang&quot;},
-    {CHORD_B | CHORD_E | CHORD_N | CHORD_Z, &quot;cheng&quot;},
-    {CHORD_A | CHORD_B | CHORD_U | CHORD_Z, &quot;chua&quot;},
-    {CHORD_A | CHORD_B | CHORD_N | CHORD_U | CHORD_Z, &quot;chuan&quot;},
-    {CHORD_B | CHORD_N | CHORD_U | CHORD_Z, &quot;chun&quot;},
-    {CHORD_B | CHORD_E | CHORD_O | CHORD_U | CHORD_Z, &quot;chong&quot;},
-    {CHORD_B | CHORD_I | CHORD_O | CHORD_U | CHORD_Z, &quot;chuai&quot;},
-    {CHORD_B | CHORD_E | CHORD_U | CHORD_Z, &quot;chui&quot;},
-    {CHORD_A | CHORD_X | CHORD_Z, &quot;sha&quot;},
-    {CHORD_O | CHORD_X | CHORD_Z, &quot;shuo&quot;},
-    {CHORD_E | CHORD_X | CHORD_Z, &quot;she&quot;},
-    {CHORD_I | CHORD_X | CHORD_Z, &quot;shi&quot;},
-    {CHORD_U | CHORD_X | CHORD_Z, &quot;shu&quot;},
-    {CHORD_I | CHORD_O | CHORD_X | CHORD_Z, &quot;shai&quot;},
-    {CHORD_A | CHORD_O | CHORD_X | CHORD_Z, &quot;shao&quot;},
-    {CHORD_E | CHORD_O | CHORD_X | CHORD_Z, &quot;shou&quot;},
-    {CHORD_A | CHORD_N | CHORD_X | CHORD_Z, &quot;shan&quot;},
-    {CHORD_N | CHORD_X | CHORD_Z, &quot;shen&quot;},
-    {CHORD_N | CHORD_O | CHORD_X | CHORD_Z, &quot;shang&quot;},
-    {CHORD_E | CHORD_N | CHORD_X | CHORD_Z, &quot;sheng&quot;},
-    {CHORD_A | CHORD_U | CHORD_X | CHORD_Z, &quot;shua&quot;},
-    {CHORD_A | CHORD_N | CHORD_U | CHORD_X | CHORD_Z, &quot;shuan&quot;},
-    {CHORD_N | CHORD_U | CHORD_X | CHORD_Z, &quot;shun&quot;},
-    {CHORD_I | CHORD_O | CHORD_U | CHORD_X | CHORD_Z, &quot;shuai&quot;},
-    {CHORD_E | CHORD_U | CHORD_X | CHORD_Z, &quot;shui&quot;},
-    {CHORD_B | CHORD_O | CHORD_X | CHORD_Z, &quot;ruo&quot;},
-    {CHORD_B | CHORD_E | CHORD_X | CHORD_Z, &quot;re&quot;},
-    {CHORD_B | CHORD_I | CHORD_X | CHORD_Z, &quot;ri&quot;},
-    {CHORD_B | CHORD_U | CHORD_X | CHORD_Z, &quot;ru&quot;},
-    {CHORD_A | CHORD_B | CHORD_O | CHORD_X | CHORD_Z, &quot;rao&quot;},
-    {CHORD_B | CHORD_E | CHORD_O | CHORD_X | CHORD_Z, &quot;rou&quot;},
-    {CHORD_A | CHORD_B | CHORD_N | CHORD_X | CHORD_Z, &quot;ran&quot;},
-    {CHORD_B | CHORD_N | CHORD_X | CHORD_Z, &quot;ren&quot;},
-    {CHORD_B | CHORD_N | CHORD_O | CHORD_X | CHORD_Z, &quot;rang&quot;},
-    {CHORD_B | CHORD_E | CHORD_N | CHORD_X | CHORD_Z, &quot;reng&quot;},
-    {CHORD_A | CHORD_B | CHORD_N | CHORD_U | CHORD_X | CHORD_Z, &quot;ruan&quot;},
-    {CHORD_B | CHORD_N | CHORD_U | CHORD_X | CHORD_Z, &quot;run&quot;},
-    {CHORD_B | CHORD_E | CHORD_O | CHORD_U | CHORD_X | CHORD_Z, &quot;rong&quot;},
-    {CHORD_B | CHORD_E | CHORD_U | CHORD_X | CHORD_Z, &quot;rui&quot;},
-    {CHORD_A | CHORD_D | CHORD_Z, &quot;za&quot;},
-    {CHORD_D | CHORD_O | CHORD_Z, &quot;zuo&quot;},
-    {CHORD_D | CHORD_E | CHORD_Z, &quot;ze&quot;},
-    {CHORD_D | CHORD_I | CHORD_Z, &quot;zi&quot;},
-    {CHORD_D | CHORD_U | CHORD_Z, &quot;zu&quot;},
-    {CHORD_D | CHORD_I | CHORD_O | CHORD_Z, &quot;zai&quot;},
-    {CHORD_A | CHORD_D | CHORD_O | CHORD_Z, &quot;zao&quot;},
-    {CHORD_D | CHORD_E | CHORD_O | CHORD_Z, &quot;zou&quot;},
-    {CHORD_A | CHORD_D | CHORD_N | CHORD_Z, &quot;zan&quot;},
-    {CHORD_D | CHORD_N | CHORD_Z, &quot;zen&quot;},
-    {CHORD_D | CHORD_N | CHORD_O | CHORD_Z, &quot;zang&quot;},
-    {CHORD_D | CHORD_E | CHORD_N | CHORD_Z, &quot;zeng&quot;},
-    {CHORD_A | CHORD_D | CHORD_N | CHORD_U | CHORD_Z, &quot;zuan&quot;},
-    {CHORD_D | CHORD_N | CHORD_U | CHORD_Z, &quot;zun&quot;},
-    {CHORD_D | CHORD_E | CHORD_O | CHORD_U | CHORD_Z, &quot;zong&quot;},
-    {CHORD_D | CHORD_E | CHORD_U | CHORD_Z, &quot;zui&quot;},
-    {CHORD_A | CHORD_B | CHORD_D | CHORD_Z, &quot;ca&quot;},
-    {CHORD_B | CHORD_D | CHORD_O | CHORD_Z, &quot;cuo&quot;},
-    {CHORD_B | CHORD_D | CHORD_E | CHORD_Z, &quot;ce&quot;},
-    {CHORD_B | CHORD_D | CHORD_I | CHORD_Z, &quot;ci&quot;},
-    {CHORD_B | CHORD_D | CHORD_U | CHORD_Z, &quot;cu&quot;},
-    {CHORD_B | CHORD_D | CHORD_I | CHORD_O | CHORD_Z, &quot;cai&quot;},
-    {CHORD_A | CHORD_B | CHORD_D | CHORD_O | CHORD_Z, &quot;cao&quot;},
-    {CHORD_B | CHORD_D | CHORD_E | CHORD_O | CHORD_Z, &quot;cou&quot;},
-    {CHORD_A | CHORD_B | CHORD_D | CHORD_N | CHORD_Z, &quot;can&quot;},
-    {CHORD_B | CHORD_D | CHORD_N | CHORD_Z, &quot;cen&quot;},
-    {CHORD_B | CHORD_D | CHORD_N | CHORD_O | CHORD_Z, &quot;cang&quot;},
-    {CHORD_B | CHORD_D | CHORD_E | CHORD_N | CHORD_Z, &quot;ceng&quot;},
-    {CHORD_A | CHORD_B | CHORD_D | CHORD_N | CHORD_U | CHORD_Z, &quot;cuan&quot;},
-    {CHORD_B | CHORD_D | CHORD_N | CHORD_U | CHORD_Z, &quot;cun&quot;},
-    {CHORD_B | CHORD_D | CHORD_E | CHORD_O | CHORD_U | CHORD_Z, &quot;cong&quot;},
-    {CHORD_B | CHORD_D | CHORD_E | CHORD_U | CHORD_Z, &quot;cui&quot;},
-    {CHORD_A | CHORD_D | CHORD_X | CHORD_Z, &quot;sa&quot;},
-    {CHORD_D | CHORD_O | CHORD_X | CHORD_Z, &quot;suo&quot;},
-    {CHORD_D | CHORD_E | CHORD_X | CHORD_Z, &quot;se&quot;},
-    {CHORD_D | CHORD_I | CHORD_X | CHORD_Z, &quot;si&quot;},
-    {CHORD_D | CHORD_U | CHORD_X | CHORD_Z, &quot;su&quot;},
-    {CHORD_D | CHORD_I | CHORD_O | CHORD_X | CHORD_Z, &quot;sai&quot;},
-    {CHORD_A | CHORD_D | CHORD_O | CHORD_X | CHORD_Z, &quot;sao&quot;},
-    {CHORD_D | CHORD_E | CHORD_O | CHORD_X | CHORD_Z, &quot;sou&quot;},
-    {CHORD_A | CHORD_D | CHORD_N | CHORD_X | CHORD_Z, &quot;san&quot;},
-    {CHORD_D | CHORD_N | CHORD_X | CHORD_Z, &quot;sen&quot;},
-    {CHORD_D | CHORD_N | CHORD_O | CHORD_X | CHORD_Z, &quot;sang&quot;},
-    {CHORD_D | CHORD_E | CHORD_N | CHORD_X | CHORD_Z, &quot;seng&quot;},
-    {CHORD_A | CHORD_D | CHORD_N | CHORD_U | CHORD_X | CHORD_Z, &quot;suan&quot;},
-    {CHORD_D | CHORD_N | CHORD_U | CHORD_X | CHORD_Z, &quot;sun&quot;},
-    {CHORD_D | CHORD_E | CHORD_O | CHORD_U | CHORD_X | CHORD_Z, &quot;song&quot;},
-    {CHORD_D | CHORD_E | CHORD_U | CHORD_X | CHORD_Z, &quot;sui&quot;},
-};
-#define CHORD_TABLE_SIZE (sizeof(s_chord_table) / sizeof(s_chord_table[0]))
-
-/* ============================================================
- *  声母映射表 (s_initial_table)
- * ============================================================ */
-static const chord_entry_t s_initial_table[] = {
-    {CHORD_B, &quot;b&quot;},
-    {CHORD_B | CHORD_G, &quot;p&quot;},
-    {CHORD_B | CHORD_X, &quot;m&quot;},
-    {CHORD_B | CHORD_U | CHORD_X, &quot;f&quot;},
-    {CHORD_D, &quot;d&quot;},
-    {CHORD_B | CHORD_D, &quot;t&quot;},
-    {CHORD_B | CHORD_D | CHORD_X, &quot;n&quot;},
-    {CHORD_D | CHORD_X, &quot;l&quot;},
-    {CHORD_G, &quot;g&quot;},
-    {CHORD_B | CHORD_G | CHORD_X, &quot;k&quot;},
-    {CHORD_G | CHORD_X, &quot;h&quot;},
-    {CHORD_G | CHORD_I, &quot;j&quot;},
-    {CHORD_G | CHORD_I | CHORD_X, &quot;q&quot;},
-    {CHORD_I | CHORD_X, &quot;x&quot;},
-    {CHORD_Z, &quot;zh&quot;},
-    {CHORD_B | CHORD_Z, &quot;ch&quot;},
-    {CHORD_X | CHORD_Z, &quot;sh&quot;},
-    {CHORD_B | CHORD_X | CHORD_Z, &quot;r&quot;},
-    {CHORD_D | CHORD_Z, &quot;z&quot;},
-    {CHORD_B | CHORD_D | CHORD_Z, &quot;c&quot;},
-    {CHORD_D | CHORD_X | CHORD_Z, &quot;s&quot;},
-};
-#define INITIAL_TABLE_SIZE (sizeof(s_initial_table) / sizeof(s_initial_table[0]))
-
-/* ============================================================
- *  韵母映射表 (s_final_table)
- * ============================================================ */
-static const chord_entry_t s_final_table[] = {
-    {CHORD_A, &quot;a&quot;},
-    {CHORD_O, &quot;o&quot;},
-    {CHORD_E, &quot;e&quot;},
-    {CHORD_I, &quot;i&quot;},
-    {CHORD_U, &quot;u&quot;},
-    {CHORD_I | CHORD_U, &quot;v&quot;},
-    {CHORD_I | CHORD_O, &quot;ai&quot;},
-    {CHORD_A | CHORD_O, &quot;ao&quot;},
-    {CHORD_E | CHORD_O, &quot;ou&quot;},
-    {CHORD_A | CHORD_N, &quot;an&quot;},
-    {CHORD_N, &quot;en&quot;},
-    {CHORD_N | CHORD_O, &quot;ang&quot;},
-    {CHORD_E | CHORD_N, &quot;eng&quot;},
-    {CHORD_E | CHORD_X, &quot;er&quot;},
-    {CHORD_A | CHORD_I, &quot;ia&quot;},
-    {CHORD_A | CHORD_U, &quot;ua&quot;},
-    {CHORD_A | CHORD_I | CHORD_O, &quot;iao&quot;},
-    {CHORD_E | CHORD_I | CHORD_O, &quot;iu&quot;},
-    {CHORD_A | CHORD_I | CHORD_N, &quot;ian&quot;},
-    {CHORD_A | CHORD_N | CHORD_U, &quot;uan&quot;},
-    {CHORD_A | CHORD_I | CHORD_N | CHORD_U, &quot;van&quot;},
-    {CHORD_I | CHORD_N, &quot;in&quot;},
-    {CHORD_N | CHORD_U, &quot;un&quot;},
-    {CHORD_I | CHORD_N | CHORD_U, &quot;vn&quot;},
-    {CHORD_I | CHORD_N | CHORD_O, &quot;iang&quot;},
-    {CHORD_N | CHORD_O | CHORD_U, &quot;uang&quot;},
-    {CHORD_E | CHORD_I | CHORD_O | CHORD_U, &quot;iong&quot;},
-    {CHORD_E | CHORD_O | CHORD_U, &quot;ong&quot;},
-    {CHORD_E | CHORD_I | CHORD_N, &quot;ing&quot;},
-    {CHORD_E | CHORD_I | CHORD_U, &quot;ve&quot;},
-    {CHORD_A | CHORD_E, &quot;yo&quot;},
-    {CHORD_E | CHORD_I, &quot;ie&quot;},
-    {CHORD_I | CHORD_O | CHORD_U, &quot;uai&quot;},
-    {CHORD_E | CHORD_U, &quot;ui&quot;},
-};
-#define FINAL_TABLE_SIZE (sizeof(s_final_table) / sizeof(s_final_table[0]))
-
-/* ============================================================
- *  合法拼音音节全集
- * ============================================================ */
-static const char *s_all_syllables[] = {
-    &quot;a&quot;, &quot;ai&quot;, &quot;an&quot;, &quot;ang&quot;, &quot;ao&quot;, &quot;ba&quot;, &quot;bai&quot;, &quot;ban&quot;, &quot;bang&quot;, &quot;bao&quot;,
-    &quot;bei&quot;, &quot;ben&quot;, &quot;beng&quot;, &quot;bi&quot;, &quot;bian&quot;, &quot;biao&quot;, &quot;bie&quot;, &quot;bin&quot;, &quot;bing&quot;, &quot;bo&quot;,
-    &quot;bu&quot;, &quot;ca&quot;, &quot;cai&quot;, &quot;can&quot;, &quot;cang&quot;, &quot;cao&quot;, &quot;ce&quot;, &quot;cen&quot;, &quot;ceng&quot;, &quot;cha&quot;,
-    &quot;chai&quot;, &quot;chan&quot;, &quot;chang&quot;, &quot;chao&quot;, &quot;che&quot;, &quot;chen&quot;, &quot;cheng&quot;, &quot;chi&quot;, &quot;chong&quot;, &quot;chou&quot;,
-    &quot;chu&quot;, &quot;chua&quot;, &quot;chuai&quot;, &quot;chuan&quot;, &quot;chui&quot;, &quot;chun&quot;, &quot;chuo&quot;, &quot;ci&quot;, &quot;cong&quot;, &quot;cou&quot;,
-    &quot;cu&quot;, &quot;cuan&quot;, &quot;cui&quot;, &quot;cun&quot;, &quot;cuo&quot;, &quot;da&quot;, &quot;dai&quot;, &quot;dan&quot;, &quot;dang&quot;, &quot;dao&quot;,
-    &quot;de&quot;, &quot;dei&quot;, &quot;den&quot;, &quot;deng&quot;, &quot;di&quot;, &quot;dian&quot;, &quot;diao&quot;, &quot;die&quot;, &quot;ding&quot;, &quot;diu&quot;,
-    &quot;dong&quot;, &quot;dou&quot;, &quot;du&quot;, &quot;duan&quot;, &quot;dui&quot;, &quot;dun&quot;, &quot;duo&quot;, &quot;e&quot;, &quot;ei&quot;, &quot;en&quot;,
-    &quot;eng&quot;, &quot;er&quot;, &quot;fa&quot;, &quot;fan&quot;, &quot;fang&quot;, &quot;fei&quot;, &quot;fen&quot;, &quot;feng&quot;, &quot;fo&quot;, &quot;fou&quot;,
-    &quot;fu&quot;, &quot;ga&quot;, &quot;gai&quot;, &quot;gan&quot;, &quot;gang&quot;, &quot;gao&quot;, &quot;ge&quot;, &quot;gei&quot;, &quot;gen&quot;, &quot;geng&quot;,
-    &quot;gong&quot;, &quot;gou&quot;, &quot;gu&quot;, &quot;gua&quot;, &quot;guai&quot;, &quot;guan&quot;, &quot;guang&quot;, &quot;gui&quot;, &quot;gun&quot;, &quot;guo&quot;,
-    &quot;ha&quot;, &quot;hai&quot;, &quot;han&quot;, &quot;hang&quot;, &quot;hao&quot;, &quot;he&quot;, &quot;hei&quot;, &quot;hen&quot;, &quot;heng&quot;, &quot;hong&quot;,
-    &quot;hou&quot;, &quot;hu&quot;, &quot;hua&quot;, &quot;huai&quot;, &quot;huan&quot;, &quot;huang&quot;, &quot;hui&quot;, &quot;hun&quot;, &quot;huo&quot;, &quot;ji&quot;,
-    &quot;jia&quot;, &quot;jian&quot;, &quot;jiang&quot;, &quot;jiao&quot;, &quot;jie&quot;, &quot;jin&quot;, &quot;jing&quot;, &quot;jiong&quot;, &quot;jiu&quot;, &quot;ju&quot;,
-    &quot;juan&quot;, &quot;jue&quot;, &quot;jun&quot;, &quot;ka&quot;, &quot;kai&quot;, &quot;kan&quot;, &quot;kang&quot;, &quot;kao&quot;, &quot;ke&quot;, &quot;kei&quot;,
-    &quot;ken&quot;, &quot;keng&quot;, &quot;kong&quot;, &quot;kou&quot;, &quot;ku&quot;, &quot;kua&quot;, &quot;kuai&quot;, &quot;kuan&quot;, &quot;kuang&quot;, &quot;kui&quot;,
-    &quot;kun&quot;, &quot;kuo&quot;, &quot;la&quot;, &quot;lai&quot;, &quot;lan&quot;, &quot;lang&quot;, &quot;lao&quot;, &quot;le&quot;, &quot;lei&quot;, &quot;leng&quot;,
-    &quot;li&quot;, &quot;lia&quot;, &quot;lian&quot;, &quot;liang&quot;, &quot;liao&quot;, &quot;lie&quot;, &quot;lin&quot;, &quot;ling&quot;, &quot;liu&quot;, &quot;long&quot;,
-    &quot;lou&quot;, &quot;lu&quot;, &quot;luan&quot;, &quot;lun&quot;, &quot;luo&quot;, &quot;lv&quot;, &quot;lvan&quot;, &quot;lve&quot;, &quot;ma&quot;, &quot;mai&quot;,
-    &quot;man&quot;, &quot;mang&quot;, &quot;mao&quot;, &quot;me&quot;, &quot;mei&quot;, &quot;men&quot;, &quot;meng&quot;, &quot;mi&quot;, &quot;mian&quot;, &quot;miao&quot;,
-    &quot;mie&quot;, &quot;min&quot;, &quot;ming&quot;, &quot;miu&quot;, &quot;mo&quot;, &quot;mou&quot;, &quot;mu&quot;, &quot;na&quot;, &quot;nai&quot;, &quot;nan&quot;,
-    &quot;nang&quot;, &quot;nao&quot;, &quot;ne&quot;, &quot;nei&quot;, &quot;nen&quot;, &quot;neng&quot;, &quot;ni&quot;, &quot;nian&quot;, &quot;niang&quot;, &quot;niao&quot;,
-    &quot;nie&quot;, &quot;nin&quot;, &quot;ning&quot;, &quot;niu&quot;, &quot;nong&quot;, &quot;nou&quot;, &quot;nu&quot;, &quot;nuan&quot;, &quot;nun&quot;, &quot;nuo&quot;,
-    &quot;nv&quot;, &quot;nve&quot;, &quot;o&quot;, &quot;ou&quot;, &quot;pa&quot;, &quot;pai&quot;, &quot;pan&quot;, &quot;pang&quot;, &quot;pao&quot;, &quot;pei&quot;,
-    &quot;pen&quot;, &quot;peng&quot;, &quot;pi&quot;, &quot;pian&quot;, &quot;piao&quot;, &quot;pie&quot;, &quot;pin&quot;, &quot;ping&quot;, &quot;po&quot;, &quot;pou&quot;,
-    &quot;pu&quot;, &quot;qi&quot;, &quot;qia&quot;, &quot;qian&quot;, &quot;qiang&quot;, &quot;qiao&quot;, &quot;qie&quot;, &quot;qin&quot;, &quot;qing&quot;, &quot;qiong&quot;,
-    &quot;qiu&quot;, &quot;qu&quot;, &quot;quan&quot;, &quot;que&quot;, &quot;qun&quot;, &quot;ran&quot;, &quot;rang&quot;, &quot;rao&quot;, &quot;re&quot;, &quot;ren&quot;,
-    &quot;reng&quot;, &quot;ri&quot;, &quot;rong&quot;, &quot;rou&quot;, &quot;ru&quot;, &quot;ruan&quot;, &quot;rui&quot;, &quot;run&quot;, &quot;ruo&quot;, &quot;sa&quot;,
-    &quot;sai&quot;, &quot;san&quot;, &quot;sang&quot;, &quot;sao&quot;, &quot;se&quot;, &quot;sen&quot;, &quot;seng&quot;, &quot;sha&quot;, &quot;shai&quot;, &quot;shan&quot;,
-    &quot;shang&quot;, &quot;shao&quot;, &quot;she&quot;, &quot;shei&quot;, &quot;shen&quot;, &quot;sheng&quot;, &quot;shi&quot;, &quot;shou&quot;, &quot;shu&quot;, &quot;shua&quot;,
-    &quot;shuai&quot;, &quot;shuan&quot;, &quot;shui&quot;, &quot;shun&quot;, &quot;shuo&quot;, &quot;si&quot;, &quot;song&quot;, &quot;sou&quot;, &quot;su&quot;, &quot;suan&quot;,
-    &quot;sui&quot;, &quot;sun&quot;, &quot;suo&quot;, &quot;ta&quot;, &quot;tai&quot;, &quot;tan&quot;, &quot;tang&quot;, &quot;tao&quot;, &quot;te&quot;, &quot;teng&quot;,
-    &quot;ti&quot;, &quot;tian&quot;, &quot;tiao&quot;, &quot;tie&quot;, &quot;ting&quot;, &quot;tong&quot;, &quot;tou&quot;, &quot;tu&quot;, &quot;tuan&quot;, &quot;tui&quot;,
-    &quot;tun&quot;, &quot;tuo&quot;, &quot;wa&quot;, &quot;wai&quot;, &quot;wan&quot;, &quot;wang&quot;, &quot;wei&quot;, &quot;wen&quot;, &quot;weng&quot;, &quot;wo&quot;,
-    &quot;wu&quot;, &quot;xi&quot;, &quot;xia&quot;, &quot;xian&quot;, &quot;xiang&quot;, &quot;xiao&quot;, &quot;xie&quot;, &quot;xin&quot;, &quot;xing&quot;, &quot;xiong&quot;,
-    &quot;xiu&quot;, &quot;xu&quot;, &quot;xuan&quot;, &quot;xue&quot;, &quot;xun&quot;, &quot;ya&quot;, &quot;yan&quot;, &quot;yang&quot;, &quot;yao&quot;, &quot;ye&quot;,
-    &quot;yi&quot;, &quot;yin&quot;, &quot;ying&quot;, &quot;yo&quot;, &quot;yong&quot;, &quot;you&quot;, &quot;yu&quot;, &quot;yuan&quot;, &quot;yue&quot;, &quot;yun&quot;,
-    &quot;za&quot;, &quot;zai&quot;, &quot;zan&quot;, &quot;zang&quot;, &quot;zao&quot;, &quot;ze&quot;, &quot;zei&quot;, &quot;zen&quot;, &quot;zeng&quot;, &quot;zha&quot;,
-    &quot;zhai&quot;, &quot;zhan&quot;, &quot;zhang&quot;, &quot;zhao&quot;, &quot;zhe&quot;, &quot;zhei&quot;, &quot;zhen&quot;, &quot;zheng&quot;, &quot;zhi&quot;, &quot;zhong&quot;,
-    &quot;zhou&quot;, &quot;zhu&quot;, &quot;zhua&quot;, &quot;zhuai&quot;, &quot;zhuan&quot;, &quot;zhui&quot;, &quot;zhun&quot;, &quot;zhuo&quot;, &quot;zi&quot;, &quot;zong&quot;,
-    &quot;zou&quot;, &quot;zu&quot;, &quot;zuan&quot;, &quot;zui&quot;, &quot;zun&quot;, &quot;zuo&quot;,
-};
-#define SYLLABLE_COUNT (sizeof(s_all_syllables) / sizeof(s_all_syllables[0]))
-
-
-/* ============================================================
- *  查找函数
- * ============================================================ */
-static const char *chord_lookup(uint16_t mask)
-{
-    if (mask == 0) return NULL;
-    for (int i = 0; i &lt; (int)CHORD_TABLE_SIZE; i++) {
-        if (s_chord_table[i].mask == mask) return s_chord_table[i].str;
-    }
-    return NULL;
-}
-
-static const char *initial_lookup(uint16_t mask)
-{
-    if (mask == 0) return NULL;
-    for (int i = 0; i &lt; (int)INITIAL_TABLE_SIZE; i++) {
-        if (s_initial_table[i].mask == mask) return s_initial_table[i].str;
-    }
-    return NULL;
-}
-
-static const char *final_lookup(uint16_t mask)
-{
-    if (mask == 0) return NULL;
-    for (int i = 0; i &lt; (int)FINAL_TABLE_SIZE; i++) {
-        if (s_final_table[i].mask == mask) return s_final_table[i].str;
-    }
-    return NULL;
-}
-
-static bool is_valid_syllable(const char *pinyin)
-{
-    for (int i = 0; i &lt; (int)SYLLABLE_COUNT; i++) {
-        if (strcmp(pinyin, s_all_syllables[i]) == 0) return true;
-    }
-    return false;
-}
-
-/* ============================================================
- *  运行时状态
- * ============================================================ */
-#define CHORD_TIMEOUT_MS  600     /* 超时 ms（用于声母孤立时强制输出） */
-
-static jianpan_chord_mode_t s_mode;          /* 输入模式           */
-static uint16_t s_chord_mask;                /* 当前和弦 bitmask   */
-static uint16_t s_chord_accumulated;         /* 单次并击过程中的累积按键 */
-static jianpan_chord_cb_t s_chord_cb;        /* 和弦回调           */
-static void *s_chord_user_data;              /* 回调透传数据       */
-static bool s_chord_enabled;                 /* 和弦模式开关       */
-
-/* ── SEQUENTIAL 模式专用 ── */
-static const char *s_pending_init;           /* 待合并的声母字符串 */
-static uint16_t s_pending_init_bits;         /* 待合并的声母 bits  */
-static uint32_t s_last_key_ms;               /* 上次击键时间       */
-
-/* ============================================================
- *  内部辅助
- * ============================================================ */
-static void reset_seq_state(void)
-{
-    s_pending_init      = NULL;
-    s_pending_init_bits = 0;
-    s_last_key_ms       = 0;
-}
-
-static void fire_callback(const char *pinyin)
-{
-    if (s_chord_cb &amp;&amp; pinyin &amp;&amp; pinyin[0]) {
-        s_chord_cb(pinyin, s_chord_user_data);
-    }
-}
-
-static void output_and_reset(const char *pinyin)
-{
-    fire_callback(pinyin);
-    reset_seq_state();
-}
-
-/* 尝试合并声母+韵母并输出，成功返回 true */
-static bool try_combine_output(const char *init_str, const char *final_str)
-{
-    if (!init_str || !final_str) return false;
-
-    char combined[16];
-    int i_len = (int)strlen(init_str);
-    int f_len = (int)strlen(final_str);
-    if (i_len + f_len &gt;= (int)sizeof(combined)) return false;
-
-    memcpy(combined, init_str, i_len);
-    memcpy(combined + i_len, final_str, f_len);
-    combined[i_len + f_len] = &#x27;\0&#x27;;
-
-    if (is_valid_syllable(combined)) {
-        fire_callback(combined);
-        return true;
-    }
-    return false;
-}
-
-/* ============================================================
- *  和弦完成处理
- * ============================================================ */
-static void on_chord_complete(uint16_t prev_mask)
-{
-    if (prev_mask == 0) return;
-
-    /* 1. 一键并击模式：必须命中完整音节 */
-    if (s_mode == CHORD_MODE_DIRECT) {
-        const char *pinyin = chord_lookup(prev_mask);
-        if (pinyin) {
-            fire_callback(pinyin);
-        }
-        return;
-    }
-
-    /* 2. 两声并击模式 (SEQUENTIAL) */
-    
-    if (s_pending_init == NULL) {
-        /* ── 第一击 ── */
-        
-        /* 优先尝试是否直接命中完整音节（一键并击或零声母） */
-        const char *direct = chord_lookup(prev_mask);
-        if (direct) {
-            output_and_reset(direct);
-            return;
-        }
-        
-        /* 尝试作为声母 */
-        const char *init = initial_lookup(prev_mask);
-        if (init) {
-            s_pending_init = init;
-            s_pending_init_bits = prev_mask;
-            s_last_key_ms = 0; /* 由 tick 更新 */
-            return;
-        }
-        
-        /* 无效击键，忽略 */
-        reset_seq_state();
-    } else {
-        /* ── 第二击 ── */
-        const char *final = final_lookup(prev_mask);
-        const char *init = initial_lookup(prev_mask);
-        
-        if (final) {
-            /* 尝试合并声母和韵母 */
-            if (try_combine_output(s_pending_init, final)) {
-                reset_seq_state();
-            } else {
-                /* 合并失败（例如拼音不合法），先输出前一个声母，再看当前键 */
-                fire_callback(s_pending_init);
-                s_pending_init = NULL;
-                s_pending_init_bits = 0;
-                
-                /* 当前键能否作为新的一键并击？ */
-                const char *direct = chord_lookup(prev_mask);
-                if (direct) {
-                    output_and_reset(direct);
-                } else if (init) {
-                    /* 能否作为新声母？ */
-                    s_pending_init = init;
-                    s_pending_init_bits = prev_mask;
-                    s_last_key_ms = 0;
-                } else {
-                    reset_seq_state();
-                }
-            }
-        } else if (init) {
-            /* 第二击也是声母：输出上一个声母，保存新声母 */
-            fire_callback(s_pending_init);
-            s_pending_init = init;
-            s_pending_init_bits = prev_mask;
-            s_last_key_ms = 0;
-        } else {
-            /* 第二击无效：输出前一声母，取消状态 */
-            fire_callback(s_pending_init);
-            reset_seq_state();
-        }
-    }
-}
-
-/* ============================================================
- *  (row, col) -&gt; chord bit
- * ============================================================ */
-uint16_t jianpan_chord_rowcol_to_bit(uint8_t row, uint8_t col)
-{
-    /* 
-     * ROW2 (row=2): col=3(A), col=4(N), col=5(I), col=6(G), col=7(D)
-     * ROW3 (row=3): col=3(O), col=4(E), col=5(U), col=7(W), col=8(Z)
-     * ROW4 (row=4): col=7(B), col=8(X)
-     */
-    switch (row) {
-    case 2:
-        switch (col) {
-        case 3: return CHORD_A;
-        case 4: return CHORD_N;
-        case 5: return CHORD_I;
-        case 6: return CHORD_G;
-        case 7: return CHORD_D;
-        default: return 0;
-        }
-    case 3:
-        switch (col) {
-        case 3: return CHORD_O;
-        case 4: return CHORD_E;
-        case 5: return CHORD_U;
-        case 7: return CHORD_W;
-        case 8: return CHORD_Z;
-        default: return 0;
-        }
-    case 4:
-        switch (col) {
-        case 7: return CHORD_B;
-        case 8: return CHORD_X;
-        default: return 0;
-        }
-    default:
-        return 0;
-    }
-}
-
-/* ============================================================
- *  API 实现
- * ============================================================ */
-void jianpan_chord_init(void)
-{
-    s_chord_mask    = 0;
-    s_chord_accumulated = 0;
-    s_chord_cb      = NULL;
-    s_chord_user_data = NULL;
-    s_chord_enabled = false;
-    s_mode          = CHORD_MODE_DIRECT;
-    reset_seq_state();
-}
-
-void jianpan_chord_register_cb(jianpan_chord_cb_t cb, void *user_data)
-{
-    s_chord_cb = cb;
-    s_chord_user_data = user_data;
-}
-
-void jianpan_chord_process_key(uint8_t row, uint8_t col, bool pressed)
-{
-    if (!s_chord_enabled) return;
-
-    uint16_t bit = jianpan_chord_rowcol_to_bit(row, col);
-    if (bit == 0) {
-        if (s_chord_mask != 0 &amp;&amp; pressed) {
-            s_chord_mask = 0;
-            s_chord_accumulated = 0;
-        }
-        return;
-    }
-
-    if (pressed) {
-        s_chord_mask |= bit;
-        s_chord_accumulated |= bit;
-    } else {
-        s_chord_mask &amp;= ~bit;
-    }
-
-    if (s_chord_mask == 0 &amp;&amp; s_chord_accumulated != 0) {
-        on_chord_complete(s_chord_accumulated);
-        s_chord_accumulated = 0;
-    }
-}
-
-uint16_t jianpan_chord_get_mask(void)
-{
-    return s_chord_mask;
-}
-
-void jianpan_chord_enable(bool enable)
-{
-    s_chord_enabled = enable;
-    if (!enable) {
-        s_chord_mask = 0;
-        s_chord_accumulated = 0;
-        reset_seq_state();
-    }
-}
-
-bool jianpan_chord_is_enabled(void)
-{
-    return s_chord_enabled;
-}
-
-void jianpan_chord_set_mode(jianpan_chord_mode_t mode)
-{
-    s_mode = mode;
-    reset_seq_state();
-}
-
-jianpan_chord_mode_t jianpan_chord_get_mode(void)
-{
-    return s_mode;
-}
-
-void jianpan_chord_tick(uint32_t now_ms)
-{
-    if (s_mode != CHORD_MODE_SEQUENTIAL) return;
-    if (s_pending_init == NULL) return;
-
-    if (s_last_key_ms == 0) {
-        s_last_key_ms = now_ms;
-        return;
-    }
-
-    if (now_ms - s_last_key_ms &lt; CHORD_TIMEOUT_MS) return;
-
-    /* 超时：强制输出当前挂起的声母 */
-    fire_callback(s_pending_init);
-    reset_seq_state();
-}
-
-void jianpan_chord_cancel(void)
-{
-    reset_seq_state();
-}
-</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">jianpan_keyboard.cpp</span><span class="file__note">HID 报表上报</span><button class="file__copy" type="button">复制</button></summary><pre><code>/*
- * ESP32-S3 键盘库 - 按键矩阵扫描实现
- * Arduino 版本，参考 s3 keyboard_button 组件
- */
-
-#include &quot;jianpan_keyboard.h&quot;
-#include &quot;jianpan_pins.h&quot;
-#include &quot;jianpan_keymap.h&quot;
-
-#include &lt;Arduino.h&gt;
-#include &lt;string.h&gt;
-
-static const int s_row_gpios[JP_ROW_NUM] = JP_OUTPUT_IOS;
-static const int s_col_gpios[JP_COL_NUM] = JP_INPUT_IOS;
-
-/* 当前稳定状态 */
-static bool s_key_state[JP_ROW_NUM][JP_COL_NUM] = {0};
-/* 状态变化追踪（移至全局，便于初始化屏蔽上电幽灵按键） */
-static bool s_last_state[JP_ROW_NUM][JP_COL_NUM] = {0};
-/* 消抖计数器：连续相同采样次数 */
-static uint8_t s_debounce_cnt[JP_ROW_NUM][JP_COL_NUM] = {0};
-/* 原始采样缓冲 */
-static bool s_raw_state[JP_ROW_NUM][JP_COL_NUM] = {0};
-
-static jp_keyboard_cb_t s_cb = NULL;
-static void *s_user_data = NULL;
-
-/* 回调报告用缓冲 */
-static jp_key_data_t s_pressed_buf[JP_ROW_NUM * JP_COL_NUM];
-static jp_key_data_t s_released_buf[JP_ROW_NUM * JP_COL_NUM];
-
-/* 提前声明 scan_matrix 函数 */
-static void scan_matrix(bool raw[JP_ROW_NUM][JP_COL_NUM]);
-
-int jianpan_keyboard_init(void)
-{
-    for (int i = 0; i &lt; JP_ROW_NUM; i++) {
-        pinMode(s_row_gpios[i], OUTPUT);
-        digitalWrite(s_row_gpios[i], LOW);
-    }
-    for (int i = 0; i &lt; JP_COL_NUM; i++) {
-        pinMode(s_col_gpios[i], INPUT_PULLDOWN);
-    }
-    
-    // 预扫描，过滤上电初期的寄生电容干扰及幽灵按键
-    // 强制扫描多次以达到稳定消抖状态，并将初始状态记录为&quot;已按过&quot;
-    for (int k = 0; k &lt; JP_DEBOUNCE_TICKS + 2; k++) {
-        scan_matrix(s_raw_state);
-        for (int r = 0; r &lt; JP_ROW_NUM; r++) {
-            for (int c = 0; c &lt; JP_COL_NUM; c++) {
-                s_key_state[r][c] = s_raw_state[r][c];
-                s_last_state[r][c] = s_raw_state[r][c];
-            }
-        }
-        delay(2);
-    }
-    return 0;
-}
-
-void jianpan_keyboard_register_cb(jp_keyboard_cb_t cb, void *user_data)
-{
-    s_cb = cb;
-    s_user_data = user_data;
-}
-
-static void scan_matrix(bool raw[JP_ROW_NUM][JP_COL_NUM])
-{
-    for (int r = 0; r &lt; JP_ROW_NUM; r++) {
-        // 先把所有行拉低，消除上一行的残余电荷，防止寄生电容导致相邻行串扰
-        for (int i = 0; i &lt; JP_ROW_NUM; i++) {
-            digitalWrite(s_row_gpios[i], LOW);
-        }
-        delayMicroseconds(10);
-        
-        // 再拉高当前需要扫描的行
-        digitalWrite(s_row_gpios[r], HIGH);
-        // 增加延时，让电平充分稳定，克服引脚走线寄生电容，避免幽灵按键
-        delayMicroseconds(50);
-        
-        for (int c = 0; c &lt; JP_COL_NUM; c++) {
-            raw[r][c] = (digitalRead(s_col_gpios[c]) == HIGH);
-        }
-    }
-    // 扫描结束，全部拉低
-    for (int i = 0; i &lt; JP_ROW_NUM; i++) {
-        digitalWrite(s_row_gpios[i], LOW);
-    }
-}
-
-void jianpan_keyboard_task(void)
-{
-    scan_matrix(s_raw_state);
-
-    /* 消抖：与稳定状态比较，连续 JP_DEBOUNCE_TICKS 次相同才更新 */
-    for (int r = 0; r &lt; JP_ROW_NUM; r++) {
-        for (int c = 0; c &lt; JP_COL_NUM; c++) {
-            bool raw = s_raw_state[r][c];
-            if (raw == s_key_state[r][c]) {
-                s_debounce_cnt[r][c] = 0;
-            } else {
-                s_debounce_cnt[r][c]++;
-                if (s_debounce_cnt[r][c] &gt;= JP_DEBOUNCE_TICKS) {
-                    s_key_state[r][c] = raw;
-                    s_debounce_cnt[r][c] = 0;
-                }
-            }
-        }
-    }
-
-    /* 收集当前按下的所有键 */
-    uint32_t pressed_num = 0;
-    for (int r = 0; r &lt; JP_ROW_NUM; r++) {
-        for (int c = 0; c &lt; JP_COL_NUM; c++) {
-            if (s_key_state[r][c]) {
-                s_pressed_buf[pressed_num].output_index = r;
-                s_pressed_buf[pressed_num].input_index = c;
-                pressed_num++;
-            }
-        }
-    }
-
-    uint32_t released_num = 0;
-    int change_num = 0;
-
-    for (int r = 0; r &lt; JP_ROW_NUM; r++) {
-        for (int c = 0; c &lt; JP_COL_NUM; c++) {
-            if (s_key_state[r][c] != s_last_state[r][c]) {
-                change_num++;
-                if (!s_key_state[r][c]) {
-                    s_released_buf[released_num].output_index = r;
-                    s_released_buf[released_num].input_index = c;
-                    released_num++;
-                }
-                s_last_state[r][c] = s_key_state[r][c];
-            }
-        }
-    }
-
-    if (change_num &gt; 0 &amp;&amp; s_cb) {
-        jp_keyboard_report_t report = {
-            .key_change_num     = change_num,
-            .key_pressed_num    = pressed_num,
-            .key_release_num    = released_num,
-            .key_data           = s_pressed_buf,
-            .key_release_data   = s_released_buf,
-        };
-        s_cb(report, s_user_data);
-    }
-}</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">jianpan_keymap.h</span><span class="file__note">键位映射表</span><button class="file__copy" type="button">复制</button></summary><pre><code>/*
- * ESP32-S3 键盘库 - 键位映射表
- * 42 键布局（4 行 × 12 列，部分位置无按键）
- * 仅一层：标准输入层
- * Shift 切换标点符号由 USB HID 协议自动处理
- *   例如：Shift+1 → !，Shift+, → &lt;，Shift+; → :
- */
-
-#pragma once
-
-#include &lt;stdint.h&gt;
-#include &quot;jianpan_pins.h&quot;
-
-#ifdef __cplusplus
-extern &quot;C&quot; {
-#endif
-
-/* ============================================================
- *  HID 键码定义（USB HID Usage Table 标准值）
- * ============================================================ */
-#define KC_NO      0x0000   /* 无按键 */
-
-/* 字母 A-Z */
-#define KC_A       0x0004
-#define KC_B       0x0005
-#define KC_C       0x0006
-#define KC_D       0x0007
-#define KC_E       0x0008
-#define KC_F       0x0009
-#define KC_G       0x000A
-#define KC_H       0x000B
-#define KC_I       0x000C
-#define KC_J       0x000D
-#define KC_K       0x000E
-#define KC_L       0x000F
-#define KC_M       0x0010
-#define KC_N       0x0011
-#define KC_O       0x0012
-#define KC_P       0x0013
-#define KC_Q       0x0014
-#define KC_R       0x0015
-#define KC_S       0x0016
-#define KC_T       0x0017
-#define KC_U       0x0018
-#define KC_V       0x0019
-#define KC_W       0x001A
-#define KC_X       0x001B
-#define KC_Y       0x001C
-#define KC_Z       0x001D
-
-/* 数字 0-9（Shift 时对应 !@#$%^&amp;*()） */
-#define KC_1       0x001E   /* Shift → ! */
-#define KC_2       0x001F   /* Shift → @ */
-#define KC_3       0x0020   /* Shift → # */
-#define KC_4       0x0021   /* Shift → $ */
-#define KC_5       0x0022   /* Shift → % */
-#define KC_6       0x0023   /* Shift → ^ */
-#define KC_7       0x0024   /* Shift → &amp; */
-#define KC_8       0x0025   /* Shift → * */
-#define KC_9       0x0026   /* Shift → ( */
-#define KC_0       0x0027   /* Shift → ) */
-
-/* 控制键 */
-#define KC_ENTER   0x0028
-#define KC_ESC     0x0029
-#define KC_BSPC    0x002A
-#define KC_TAB     0x002B
-#define KC_SPC     0x002C
-
-/* 标点符号（Shift 时切换为对应符号） */
-#define KC_MINS    0x002D   /* -    Shift → _ */
-#define KC_EQL     0x002E   /* =    Shift → + */
-#define KC_LBRC    0x002F   /* [    Shift → { */
-#define KC_RBRC    0x0030   /* ]    Shift → } */
-#define KC_BSLS    0x0031   /* \    Shift → | */
-#define KC_SCLN    0x0033   /* ;    Shift → : */
-#define KC_QUOT    0x0034   /* &#x27;    Shift → &quot; */
-#define KC_GRV     0x0035   /* `    Shift → ~ */
-#define KC_COMM    0x0036   /* ,    Shift → &lt; */
-#define KC_DOT     0x0037   /* .    Shift → &gt; */
-#define KC_SLSH    0x0038   /* /    Shift → ? */
-
-/* 功能键 */
-#define KC_CAPS    0x0039
-#define KC_FN      0x00FF   /* 自定义 FN 键 */
-#define KC_F1      0x003A
-#define KC_F2      0x003B
-#define KC_F3      0x003C
-#define KC_F4      0x003D
-#define KC_F5      0x003E
-#define KC_F6      0x003F
-#define KC_F7      0x0040
-#define KC_F8      0x0041
-#define KC_F9      0x0042
-#define KC_F10     0x0043
-#define KC_F11     0x0044
-#define KC_F12     0x0045
-
-/* 光标键 */
-#define KC_INS     0x0049
-#define KC_HOME    0x004A
-#define KC_PGUP    0x004B
-#define KC_DEL     0x004C
-#define KC_END     0x004D
-#define KC_PGDN    0x004E
-#define KC_RIGHT   0x004F
-#define KC_LEFT    0x0050
-#define KC_DOWN    0x0051
-#define KC_UP      0x0052
-
-/* 修饰键 */
-#define KC_LCTL    0x00E0
-#define KC_LSFT    0x00E1
-#define KC_LALT    0x00E2
-#define KC_LGUI    0x00E3
-#define KC_RCTL    0x00E4
-#define KC_RSFT    0x00E5
-#define KC_RALT    0x00E6
-#define KC_RGUI    0x00E7
-
-/* 鼠标按键（HID 鼠标报告按钮位） */
-#define KC_MS_BTN1 0x00D1   /* 鼠标左键 */
-#define KC_MS_BTN2 0x00D2   /* 鼠标右键 */
-#define KC_MS_BTN3 0x00D3   /* 鼠标中键 (滚轮按键) */
-
-/* 修饰键范围检测 */
-#define IS_MODIFIER_KEY(kc)   ((kc) &gt;= KC_LCTL &amp;&amp; (kc) &lt;= KC_RGUI)
-#define MODIFIER_TO_BIT(kc)   (1 &lt;&lt; ((kc) - KC_LCTL))
-
-/* 鼠标按键范围检测 */
-#define IS_MOUSE_KEY(kc)      ((kc) &gt;= KC_MS_BTN1 &amp;&amp; (kc) &lt;= KC_MS_BTN3)
-
-/* ============================================================
- *  键位映射表 [行][列]
- *  4 行 × 12 列 = 42 键（含 NC 空位）
- *  无物理按键的位置填 KC_NO
- * ============================================================
- *
- *  布局图（ROW/COL 从 1 开始）：
- *          COL1  COL2  COL3  COL4  COL5  COL6  COL7  COL8  COL9  COL10 COL11 COL12
- *  ROW1:  esc    1     2     3     4     5     6     7     8     9     0    del
- *  ROW2:  tab  caps   A     N     I     G     D     -     =     /     —    back
- *  ROW3:  shi   ctl   O     E     U     —     W     Z     ,     .     —    ent
- *  ROW4: 左击  右击   fn    win    —    alt    B     X     ;     —    spc    —
- *           ↑COL3=fn(KC_NO)  ↑COL5=NC   ↑COL6=NC              ↑COL10=NC ↑COL12=NC
- *                                          ↑COL11=NC
- */
-static const uint16_t jp_keymap[JP_ROW_NUM][JP_COL_NUM] = {
-    /* Row 0 (ROW1): COL1~12, 12键 */
-    {KC_ESC,  KC_1,    KC_2,    KC_3,    KC_4,    KC_5,
-     KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    KC_DEL},
-
-    /* Row 1 (ROW2): COL1~10,COL12, 11键 (COL11=NC) */
-    {KC_TAB,  KC_CAPS, KC_A,    KC_N,    KC_I,    KC_G,
-     KC_D,    KC_MINS, KC_EQL,  KC_SLSH, KC_NO,   KC_BSPC},
-
-    /* Row 2 (ROW3): COL1~5,COL7~10,COL12, 10键 (COL6/COL11=NC) */
-    {KC_LSFT, KC_LCTL, KC_O,    KC_E,    KC_U,    KC_NO,
-     KC_W,    KC_Z,    KC_COMM, KC_DOT,  KC_NO,   KC_ENTER},
-
-    /* Row 3 (ROW4): COL1~4,COL6~9,COL11, 9键 (COL5/COL10/COL12=NC) */
-    {KC_MS_BTN1, KC_MS_BTN2, KC_FN, KC_LGUI, KC_NO, KC_LALT,
-     KC_B,    KC_X,    KC_SCLN, KC_NO,   KC_SPC, KC_NO},
-
-    /* Row 4 (ROW6): COL1(滚轮按键), COL4(右), COL5(下), COL6(左), COL7(上) */
-    {KC_MS_BTN3, KC_NO, KC_NO, KC_RIGHT, KC_DOWN, KC_LEFT,
-     KC_UP,   KC_NO,   KC_NO,   KC_NO,   KC_NO,   KC_NO},
-};
-
-/* 获取按键对应键码 */
-static inline uint16_t jp_keymap_get_keycode(uint8_t row, uint8_t col)
-{
-    if (row &gt;= JP_ROW_NUM || col &gt;= JP_COL_NUM) {
-        return KC_NO;
-    }
-    return jp_keymap[row][col];
-}
-
-/* 键码转可读名称 */
-static inline const char *jp_keymap_keycode_to_name(uint16_t kc)
-{
-    switch (kc) {
-    case KC_ESC:     return &quot;ESC&quot;;
-    case KC_1:       return &quot;1&quot;;
-    case KC_2:       return &quot;2&quot;;
-    case KC_3:       return &quot;3&quot;;
-    case KC_4:       return &quot;4&quot;;
-    case KC_5:       return &quot;5&quot;;
-    case KC_6:       return &quot;6&quot;;
-    case KC_7:       return &quot;7&quot;;
-    case KC_8:       return &quot;8&quot;;
-    case KC_9:       return &quot;9&quot;;
-    case KC_0:       return &quot;0&quot;;
-    case KC_DEL:     return &quot;DEL&quot;;
-    case KC_TAB:     return &quot;TAB&quot;;
-    case KC_CAPS:    return &quot;CAPS&quot;;
-    case KC_A:       return &quot;A&quot;;
-    case KC_N:       return &quot;N&quot;;
-    case KC_I:       return &quot;I&quot;;
-    case KC_G:       return &quot;G&quot;;
-    case KC_D:       return &quot;D&quot;;
-    case KC_MINS:    return &quot;-&quot;;
-    case KC_EQL:     return &quot;=&quot;;
-    case KC_SLSH:    return &quot;/&quot;;
-    case KC_BSPC:    return &quot;BACK&quot;;
-    case KC_LSFT:    return &quot;SHIFT&quot;;
-    case KC_LCTL:    return &quot;CTRL&quot;;
-    case KC_O:       return &quot;O&quot;;
-    case KC_E:       return &quot;E&quot;;
-    case KC_U:       return &quot;U&quot;;
-    case KC_W:       return &quot;W&quot;;
-    case KC_Z:       return &quot;Z&quot;;
-    case KC_COMM:    return &quot;,&quot;;
-    case KC_DOT:     return &quot;.&quot;;
-    case KC_ENTER:   return &quot;ENTER&quot;;
-    case KC_MS_BTN1: return &quot;MOUSE_L&quot;;
-    case KC_MS_BTN2: return &quot;MOUSE_R&quot;;
-    case KC_MS_BTN3: return &quot;MOUSE_M&quot;;
-    case KC_LGUI:    return &quot;WIN&quot;;
-    case KC_LALT:    return &quot;ALT&quot;;
-    case KC_B:       return &quot;B&quot;;
-    case KC_X:       return &quot;X&quot;;
-    case KC_FN:      return &quot;FN&quot;;
-    case KC_SCLN:    return &quot;;&quot;;
-    case KC_SPC:     return &quot;SPACE&quot;;
-    default:         return &quot;?&quot;;
-    }
-}
-
-#ifdef __cplusplus
-}
-#endif</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">jianpan_pins.h</span><span class="file__note">引脚定义</span><button class="file__copy" type="button">复制</button></summary><pre><code>/*
- * ESP32-S3 键盘库 - 引脚定义
- * 4 行 × 12 列 = 42 键键盘
- * 行 GPIO 作为输出（逐行扫描），列 GPIO 作为输入
- */
-
-#pragma once
-
-#ifdef __cplusplus
-extern &quot;C&quot; {
-#endif
-
-/* ============================================================
- *  键盘矩阵 GPIO
- *  5 行 × 12 列 (逻辑 Row 1,2,3,4,6)
- * ============================================================ */
-#define JP_ROW_NUM  5
-#define JP_COL_NUM  12
-
-/* 行 GPIO（输出） */
-#define JP_ROW_IO_0  10    /* ROW1 */
-#define JP_ROW_IO_1  11    /* ROW2 */
-#define JP_ROW_IO_2  12    /* ROW3 */
-#define JP_ROW_IO_3  13    /* ROW4 */
-#define JP_ROW_IO_4   5    /* ROW6 */
-
-/* 列 GPIO（输入） */
-#define JP_COL_IO_1   15   /* COL1  */
-#define JP_COL_IO_2   16   /* COL2  */
-#define JP_COL_IO_3   17   /* COL3  */
-#define JP_COL_IO_4    1   /* COL4  */
-#define JP_COL_IO_5    2   /* COL5  */
-#define JP_COL_IO_6   41   /* COL6  */
-#define JP_COL_IO_7   40   /* COL7  */
-#define JP_COL_IO_8   38   /* COL8  */
-#define JP_COL_IO_9    3   /* COL9  */
-#define JP_COL_IO_10   46   /* COL10 */
-#define JP_COL_IO_11   9   /* COL11 */
-#define JP_COL_IO_12  14   /* COL12 */
-
-#define JP_OUTPUT_IOS  {JP_ROW_IO_0, JP_ROW_IO_1, JP_ROW_IO_2, JP_ROW_IO_3, JP_ROW_IO_4}
-#define JP_INPUT_IOS   {JP_COL_IO_1,  JP_COL_IO_2,  JP_COL_IO_3,  JP_COL_IO_4,  \
-                        JP_COL_IO_5,  JP_COL_IO_6,  JP_COL_IO_7,  JP_COL_IO_8,  \
-                        JP_COL_IO_9,  JP_COL_IO_10, JP_COL_IO_11, JP_COL_IO_12}
-
-/* 触发电平：1 = 高电平有效，0 = 低电平有效 */
-#define JP_ACTIVE_LEVEL       1
-/* 扫描间隔（微秒），保证 1K+ 回报率 */
-#define JP_TICKS_INTERVAL_US  1000
-/* 消抖 tick 数 */
-#define JP_DEBOUNCE_TICKS     3
-
-/* ============================================================
- *  WS2812 RGB LED
- *  4 行灯条：12 + 11 + 10 + 9 = 42 颗
- * ============================================================ */
-#define JP_WS2812_DATA_IO   21   /* 数据 GPIO */
-#define JP_WS2812_LED_NUM   42   /* LED 总数（4行：12+11+10+9） */
-/* 注：本硬件 WS2812 无独立电源控制引脚，直接供电 */
-
-/* ============================================================
- *  鼠标传感器（ADNS9800 光学传感器）
- * ============================================================ */
-#define JP_MOUSE_SPI_SCK_IO   37
-#define JP_MOUSE_SPI_MISO_IO  36
-#define JP_MOUSE_SPI_MOSI_IO  35
-#define JP_MOUSE_CS_IO         8
-#define JP_MOUSE_MOTION_IO    18
-
-/* ============================================================
- *  鼠标滚轮编码器
- * ============================================================ */
-#define JP_ENCODER_A_IO  7
-#define JP_ENCODER_B_IO  6
-
-/* ============================================================
- *  USB
- * ============================================================ */
-#define JP_USB_DM_IO  19
-#define JP_USB_DP_IO  20
-
-/* ============================================================
- *  方向键 (已集成到矩阵 Row 6)
- * ============================================================ */
-// row6: 上-col7, 左-col6, 右-col5, 下-col4, 滚轮按键-col1
-
-#ifdef __cplusplus
-}
-#endif</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">ble_hid.cpp</span><span class="file__note">BLE HID 服务</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &quot;ble_hid.h&quot;
-#include &quot;esp_hid_gap.h&quot;
-#include &quot;esp_hidd.h&quot;
-#include &quot;esp_log.h&quot;
-#include &quot;esp_bt.h&quot;
-#include &quot;esp_gap_ble_api.h&quot;
-#include &quot;esp_gatts_api.h&quot;
-#include &quot;esp_gatt_defs.h&quot;
-#include &quot;esp_bt_main.h&quot;
-#include &quot;esp_hidd_gatts.h&quot;
-#include &quot;nvs_flash.h&quot;
-#include &quot;nvs.h&quot;
-#include &lt;string.h&gt;
-
-static const char *TAG = &quot;BLE_HID&quot;;
-
-#define REPORT_ID_KEYBOARD 1
-#define REPORT_ID_MOUSE    2
-
-// 键盘 + 鼠标 的复合 HID 描述符
-static const uint8_t desc_hid_report[] = {
-    // Keyboard
-    0x05, 0x01,        // Usage Page (Generic Desktop Ctrls)
-    0x09, 0x06,        // Usage (Keyboard)
-    0xA1, 0x01,        // Collection (Application)
-    0x85, REPORT_ID_KEYBOARD, //   Report ID (1)
-    0x05, 0x07,        //   Usage Page (Kbrd/Keypad)
-    0x19, 0xE0,        //   Usage Minimum (0xE0 - Left Control)
-    0x29, 0xE7,        //   Usage Maximum (0xE7 - Right GUI)
-    0x15, 0x00,        //   Logical Minimum (0)
-    0x25, 0x01,        //   Logical Maximum (1)
-    0x75, 0x01,        //   Report Size (1)
-    0x95, 0x08,        //   Report Count (8)
-    0x81, 0x02,        //   Input (Data,Var,Abs,No Wrap,Linear,Preferred State,No Null Position)
-    0x95, 0x01,        //   Report Count (1)
-    0x75, 0x08,        //   Report Size (8)
-    0x81, 0x01,        //   Input (Const,Array,Abs,No Wrap,Linear,Preferred State,No Null Position)
-    0x05, 0x08,        //   Usage Page (LEDs)
-    0x19, 0x01,        //   Usage Minimum (Num Lock)
-    0x29, 0x05,        //   Usage Maximum (Kana)
-    0x95, 0x05,        //   Report Count (5)
-    0x75, 0x01,        //   Report Size (1)
-    0x91, 0x02,        //   Output (Data,Var,Abs,No Wrap,Linear,Preferred State,No Null Position,Non-volatile)
-    0x95, 0x01,        //   Report Count (1)
-    0x75, 0x03,        //   Report Size (3)
-    0x91, 0x01,        //   Output (Const,Array,Abs,No Wrap,Linear,Preferred State,No Null Position,Non-volatile)
-    0x95, 0x06,        //   Report Count (6)
-    0x75, 0x08,        //   Report Size (8)
-    0x15, 0x00,        //   Logical Minimum (0)
-    0x25, 0x65,        //   Logical Maximum (101)
-    0x05, 0x07,        //   Usage Page (Kbrd/Keypad)
-    0x19, 0x00,        //   Usage Minimum (0x00)
-    0x29, 0x65,        //   Usage Maximum (0x65)
-    0x81, 0x00,        //   Input (Data,Array,Abs,No Wrap,Linear,Preferred State,No Null Position)
-    0xC0,              // End Collection
-
-    // Mouse
-    0x05, 0x01,        // Usage Page (Generic Desktop Ctrls)
-    0x09, 0x02,        // Usage (Mouse)
-    0xA1, 0x01,        // Collection (Application)
-    0x85, REPORT_ID_MOUSE,    //   Report ID (2)
-    0x09, 0x01,        //   Usage (Pointer)
-    0xA1, 0x00,        //   Collection (Physical)
-    0x05, 0x09,        //     Usage Page (Button)
-    0x19, 0x01,        //     Usage Minimum (1)
-    0x29, 0x05,        //     Usage Maximum (5)
-    0x15, 0x00,        //     Logical Minimum (0)
-    0x25, 0x01,        //     Logical Maximum (1)
-    0x95, 0x05,        //     Report Count (5)
-    0x75, 0x01,        //     Report Size (1)
-    0x81, 0x02,        //     Input (Data,Var,Abs,No Wrap,Linear,Preferred State,No Null Position)
-    0x95, 0x01,        //     Report Count (1)
-    0x75, 0x03,        //     Report Size (3)
-    0x81, 0x01,        //     Input (Const,Array,Abs,No Wrap,Linear,Preferred State,No Null Position)
-    0x05, 0x01,        //     Usage Page (Generic Desktop Ctrls)
-    0x09, 0x30,        //     Usage (X)
-    0x09, 0x31,        //     Usage (Y)
-    0x09, 0x38,        //     Usage (Wheel)
-    0x15, 0x81,        //     Logical Minimum (-127)
-    0x25, 0x7F,        //     Logical Maximum (127)
-    0x75, 0x08,        //     Report Size (8)
-    0x95, 0x03,        //     Report Count (3)
-    0x81, 0x06,        //     Input (Data,Var,Rel,No Wrap,Linear,Preferred State,No Null Position)
-    0xC0,              //   End Collection
-    0xC0               // End Collection
-};
-
-static esp_hid_raw_report_map_t ble_report_maps[] = {
-    {
-        .data = (uint8_t *)desc_hid_report,
-        .len = sizeof(desc_hid_report),
-    }
-};
-
-static esp_hid_device_config_t ble_hid_config = {
-    .vendor_id          = 0xe502,
-    .product_id         = 0xbbab,
-    .version            = 0x0100,
-    .device_name        = &quot;ESP-KEYBOARD&quot;,
-    .manufacturer_name  = &quot;Espressif&quot;,
-    .serial_number      = &quot;1234567890&quot;,
-    .report_maps        = ble_report_maps,
-    .report_maps_len    = 1
-};
-
-static esp_hidd_dev_t *s_hid_dev = NULL;
-static bool s_is_connected = false;
-static uint16_t s_conn_id = 0;
-
-static void ble_hidd_event_callback(void *handler_args, esp_event_base_t base, int32_t id, void *event_data)
-{
-    esp_hidd_event_t event = (esp_hidd_event_t)id;
-    esp_hidd_event_data_t *param = (esp_hidd_event_data_t *)event_data;
-
-    switch (event) {
-    case ESP_HIDD_START_EVENT:
-        ESP_LOGI(TAG, &quot;START&quot;);
-        break;
-    case ESP_HIDD_CONNECT_EVENT:
-        s_is_connected = true;
-        ESP_LOGI(TAG, &quot;CONNECT&quot;);
-        break;
-    case ESP_HIDD_PROTOCOL_MODE_EVENT:
-    case ESP_HIDD_CONTROL_EVENT:
-    case ESP_HIDD_OUTPUT_EVENT:
-        // Ignore these events for now, or implement them based on your needs
-        break;
-    case ESP_HIDD_DISCONNECT_EVENT:
-        s_is_connected = false;
-        ESP_LOGI(TAG, &quot;DISCONNECT&quot;);
-        // 延迟一段时间后重启广播，防止频繁断连导致死锁
-        vTaskDelay(pdMS_TO_TICKS(100));
-        esp_hid_ble_gap_adv_start();
-        break;
-    default:
-        break;
-    }
-}
-
-void ble_hid_init(void)
-{
-    esp_err_t ret;
-    
-    // 初始化非易失性存储 (NVS)，蓝牙配对信息需要
-    ret = nvs_flash_init();
-    if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND) {
-        ESP_ERROR_CHECK(nvs_flash_erase());
-        ret = nvs_flash_init();
-    }
-    ESP_ERROR_CHECK(ret);
-    
-    // 强制清除之前的绑定信息 (部分旧版本 ESP-IDF 可能不支持此 API 或在特定状态下调用会导致崩溃)
-    // esp_ble_gatts_show_local_database();
-    
-    ret = esp_hid_gap_init(ESP_BT_MODE_BLE);
-    if (ret != ESP_OK) {
-        ESP_LOGE(TAG, &quot;esp_hid_gap_init failed&quot;);
-        return;
-    }
-
-    ret = esp_hid_ble_gap_adv_init(ESP_HID_APPEARANCE_KEYBOARD, ble_hid_config.device_name);
-    if (ret != ESP_OK) {
-        ESP_LOGE(TAG, &quot;esp_hid_ble_gap_adv_init failed&quot;);
-        return;
-    }
-
-    ret = esp_ble_gatts_register_callback(esp_hidd_gatts_event_handler);
-    if (ret != ESP_OK) {
-        ESP_LOGE(TAG, &quot;GATTS register callback failed&quot;);
-        return;
-    }
-
-    ret = esp_hidd_dev_init(&amp;ble_hid_config, ESP_HID_TRANSPORT_BLE, ble_hidd_event_callback, &amp;s_hid_dev);
-    if (ret != ESP_OK) {
-        ESP_LOGE(TAG, &quot;esp_hidd_dev_init failed&quot;);
-        return;
-    }
-
-    // 主动启动蓝牙广播，确保设备能够被发现
-    esp_hid_ble_gap_adv_start();
-    
-    ESP_LOGI(TAG, &quot;BLE HID Initialized and Advertising Started&quot;);
-}
-
-void ble_hid_deinit(void)
-{
-    if (s_hid_dev) {
-        esp_hidd_dev_deinit(s_hid_dev);
-        s_hid_dev = NULL;
-    }
-    esp_hid_gap_deinit();
-}
-
-bool ble_hid_is_connected(void)
-{
-    return s_is_connected;
-}
-
-void ble_hid_keyboard_report(uint8_t modifier, const uint8_t keycode[6])
-{
-    if (!s_is_connected || !s_hid_dev) return;
-    
-    uint8_t report_data[8] = {0};
-    report_data[0] = modifier;
-    report_data[1] = 0; // reserved
-    if (keycode != NULL) {
-        for (int i = 0; i &lt; 6; i++) {
-            report_data[2 + i] = keycode[i];
-        }
-    }
-    
-    esp_hidd_dev_input_set(s_hid_dev, 0, REPORT_ID_KEYBOARD, report_data, 8);
-}
-
-void ble_hid_mouse_report(uint8_t buttons, int8_t x, int8_t y, int8_t wheel)
-{
-    if (!s_is_connected || !s_hid_dev) return;
-    
-    uint8_t report_data[4] = {0};
-    report_data[0] = buttons;
-    report_data[1] = x;
-    report_data[2] = y;
-    report_data[3] = wheel;
-    
-    esp_hidd_dev_input_set(s_hid_dev, 0, REPORT_ID_MOUSE, report_data, 4);
-}</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">键盘使用说明.md</span><span class="file__note">完整编码表与打字手法</span><button class="file__copy" type="button">复制</button></summary><pre><code># ESP32-S3 复合和弦键盘使用说明
-
-本键盘是一款基于 ESP32-S3 开发的创新型输入设备，它结合了**传统单键打字**、**鼠标控制**以及基于“亚伟速录”原理的**和弦拼音并击**功能。
-
----
-
-## 1. 蓝牙连接与重连
-*   **首次连接**：打开电脑或手机的蓝牙，搜索名为 **&quot;ESP32-S3 Keyboard&quot;** 的设备，点击配对。
-*   **断开重连**：设备已做深度加密绑定优化，关机再开机或拔插电源后，设备会自动与电脑重连，无需重新配对即可继续打字。
-*   *(注：如果重新烧录了固件，必须在电脑端删除旧的配对记录，再重新配对。)*
-
----
-
-## 2. 键盘模式切换
-键盘拥有两种全局状态，可通过快捷键一键切换：
-
-*   **按下 `TAB` 键**：开启或关闭“和弦模式”。
-    *   **关闭时（纯英文/单键模式）**：所有按键表现与普通键盘完全一致，适合玩游戏、写代码或输入纯英文。
-    *   **开启时（和弦速录模式）**：中间的核心字母键将被“接管”，用于极速拼音打字。
-*   **按下 `CAPS` 键**（在和弦模式开启时有效）：切换速录打字的触发逻辑（`DIRECT` 一键并击 或 `SEQUENTIAL` 两声并击）。
-
----
-
-## 3. 和弦速录打字（核心功能）
-键盘的 12 个核心字母键被重新定义为声母和韵母。打字时，你需要**确保电脑当前处于中文拼音输入法状态**。
-
-### 3.1 键位分布
-*   **声母键**：`B`, `D`, `G`, `W`, `X`, `Z`, `N`
-*   **韵母键**：`A`, `O`, `E`, `I`, `U`, `N`, `G` (其中 N/G 参与鼻音组合)
-
-### 3.2 拼音组合规则（按键说明）
-为了实现极速盲打，键盘将常规拼音映射到了特定的按键组合上。打字时，请参考以下《按键说明》编码表进行按键：
-
-#### 【声码表】（第一列是拼音声母，第二列是需要按下的键）
-*   **b** -&gt; `B`
-*   **p** -&gt; `B` + `G`
-*   **m** -&gt; `X` + `B`
-*   **f** -&gt; `X` + `B` + `U`
-*   **d** -&gt; `D`
-*   **t** -&gt; `B` + `D`
-*   **n** -&gt; `X` + `B` + `D`
-*   **l** -&gt; `X` + `D`
-*   **g** -&gt; `G`
-*   **k** -&gt; `X` + `B` + `G`
-*   **h** -&gt; `X` + `G`
-*   **j** -&gt; `G` + `I`
-*   **q** -&gt; `X` + `G` + `I`
-*   **x** -&gt; `X` + `I`
-*   **zh** -&gt; `Z`
-*   **ch** -&gt; `B` + `Z`
-*   **sh** -&gt; `X` + `Z`
-*   **r** -&gt; `X` + `B` + `Z`
-*   **z** -&gt; `D` + `Z`
-*   **c** -&gt; `B` + `D` + `Z`
-*   **s** -&gt; `X` + `D` + `Z`
-
-&gt; **声母记忆分组：**
-&gt; *   b p m f：B / BG / XB / XBU
-&gt; *   d t n l：D / BD / XBD / XD
-&gt; *   g k h：G / XBG / XG
-&gt; *   j q x：GI / XGI / XI
-&gt; *   zh ch sh r：Z / BZ / XZ / XBZ
-&gt; *   z c s：DZ / BDZ / XDZ
-
-#### 【韵码表】（第一列是拼音韵母，第二列是需要按下的键）
-*   **a** -&gt; `A`
-*   **o / uo** -&gt; `O`
-*   **e / ei** -&gt; `E`
-*   **i** -&gt; `I`
-*   **u** -&gt; `U`
-*   **ü** -&gt; `I` + `U`
-*   **ai** -&gt; `I` + `O`
-*   **ao** -&gt; `A` + `O`
-*   **ou** -&gt; `E` + `O`
-*   **an** -&gt; `A` + `N`
-*   **en** -&gt; `N`
-*   **ang** -&gt; `N` + `O`
-*   **eng** -&gt; `N` + `E`
-*   **er** -&gt; `X` + `E`
-*   **ia** -&gt; `I` + `A`
-*   **ua** -&gt; `U` + `A`
-*   **iao** -&gt; `I` + `A` + `O`
-*   **iou(iu)** -&gt; `I` + `E` + `O`
-*   **ian** -&gt; `I` + `A` + `N`
-*   **uan** -&gt; `U` + `A` + `N`
-*   **üan(van)** -&gt; `I` + `U` + `A` + `N`
-*   **in** -&gt; `I` + `N`
-*   **uen(un)** -&gt; `U` + `N`
-*   **ün(vn)** -&gt; `I` + `U` + `N`
-*   **iang** -&gt; `I` + `N` + `O`
-*   **uang** -&gt; `U` + `N` + `O`
-*   **iong** -&gt; `I` + `U` + `E` + `O`
-*   **ong / ueng** -&gt; `U` + `E` + `O`
-*   **ing** -&gt; `I` + `N` + `E`
-*   **üe(ve)** -&gt; `I` + `U` + `E`
-*   **yo** -&gt; `E` + `A`
-*   **ie** -&gt; `I` + `E`
-*   **uai** -&gt; `U` + `I` + `O`
-*   **uei(ui)** -&gt; `U` + `E`
-
-### 3.3 打字手法
-在和弦模式下，你有两种方式打出一个汉字的拼音：
-
-**方式一：一键并击（最快）**
-将组成该拼音的所有声母键和韵母键**同时按下**，然后**同时松开**。
-*   *例子 1*：同时按下 `G` + `I` + `A` + `O` 松开 -&gt; 电脑输出 `
-*   *例子 2*：同时按下 `X` + `Z` (代表sh) + `U` 松开 -&gt; 电脑输出 `shu`。
-
-**方式二：两声并击 / 逐键敲击**
-像弹钢琴一样，先按声母，再按韵母。
-*   *例子 1*：先按下 `B` 松开，再同时按下 `I` + `O` 松开 -&gt; 电脑合并输出 `bai`。
-*   *例子 2*：你可以一个键一个键地敲 `x` -&gt; `i` -&gt; `a` -&gt; `o`，系统也会自动帮你拼装成 `xiao` 发送。
-
-&gt; **💡 打字防卡顿技巧：**
-&gt; 在两声并击时，如果系统正在等待你输入韵母，此时你直接按下了空格键或标点符号，系统会**瞬间强制输出**刚才等待的声母，紧接着输出空格，绝不会让你感觉卡顿。
-
----
-
-## 4. 鼠标控制功能
-键盘左下角集成了鼠标控制功能，无需手离开键盘即可操作电脑：
-*   按下对应 `MOUSE_L` 的键 -&gt; 触发鼠标左键点击。
-*   按下对应 `MOUSE_R` 的键 -&gt; 触发鼠标右键点击。
-
----
-
-## 5. 标点与修饰键
-*   **修饰键**：`Shift`, `Ctrl`, `Alt`, `Win` 均可正常使用。例如按住 `Ctrl` 再按 `C` 依然是复制。
-*   **数字与符号**：数字区的 `1-0` 正常输出。按住 `Shift` 加数字键，会自动转为 `!@#` 等符号，这由操作系统的 USB HID 驱动原生支持。
-</code></pre></details></section>
+<section class="sec rv"><div class="sec__head"><h2>Docs<i>文档资料</i></h2><span>06 / 06</span></div><ul class="docs docs--wide"><li>键盘按键布局表<span>键位与编码对照表（xlsx）</span></li><li>1 普通26键盘 → 12 键演进<span>三种方案取舍记录</span></li></ul></section>
   
   <div class="pager">
   <a href="shell-filter.html"><span>← 上一个</span><b>仿双贝壳类滤水结构</b></a>
@@ -2556,7 +671,6 @@ void ble_hid_mouse_report(uint8_t buttons, int8_t x, int8_t y, int8_t wheel)
 </div>
   <footer class="foot">
     <span>08 / 2026</span>
-    <a href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">Source ↗</a>
   </footer>
 </main>
 </div>
@@ -2601,27 +715,6 @@ void ble_hid_mouse_report(uint8_t buttons, int8_t x, int8_t y, int8_t wheel)
       });
     }, {rootMargin:'-20% 0px -60% 0px'});
     secs.forEach(function(s){ io2.observe(s); });
-  }
-
-  /* ---------- 代码复制 ---------- */
-  document.querySelectorAll('.file__copy').forEach(function(btn){
-    btn.addEventListener('click', function(e){
-      e.preventDefault(); e.stopPropagation();
-      var pre = btn.closest('.file').querySelector('pre');
-      if(!pre) return;
-      var txt = pre.innerText;
-      var done = function(){ var o = btn.textContent; btn.textContent = '已复制'; setTimeout(function(){ btn.textContent = o; }, 1400); };
-      if(navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText(txt).then(done, function(){ fallback(txt, done); });
-      } else { fallback(txt, done); }
-    });
-  });
-  function fallback(txt, done){
-    var ta = document.createElement('textarea');
-    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    try{ document.execCommand('copy'); done(); }catch(err){}
-    document.body.removeChild(ta);
   }
 
   /* ---------- 灯箱 ---------- */

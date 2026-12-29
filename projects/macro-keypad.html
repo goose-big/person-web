@@ -426,6 +426,220 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 
 /* 首屏：整机大图之后接可旋转模型 */
 .phero--model{margin-top:20px}
+
+/* ==================================================================
+   美化增强 · 仅作用于首页页头 / Overview / Directions 与项目详情页内容区
+   首页 Works 项目展示（.filters / .feat / .fcard / .subhd / .wrows / .wrow）保持原样
+   ================================================================== */
+
+/* ---------- 首页页头：浅工程网格 + 蓝色强调 ---------- */
+body.index .hdr{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(680px 320px at 88% 10%,rgba(36,80,216,.075),transparent 72%),
+    linear-gradient(90deg,rgba(36,80,216,.024) 1px,transparent 1px),
+    linear-gradient(rgba(36,80,216,.024) 1px,transparent 1px),
+    #fff;
+  background-size:auto,48px 48px,48px 48px,auto;
+  border-bottom:1px solid var(--line);
+}
+body.index .kicker{
+  display:inline-flex;align-items:center;gap:12px;margin-bottom:22px;
+  color:#5a6474;letter-spacing:.22em;
+}
+body.index .kicker::before{
+  content:"";display:block;width:22px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+}
+body.index .hdr h1{position:relative;font-weight:700}
+body.index .hdr h1::after{
+  content:"";display:block;margin-top:26px;width:72px;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--accent),rgba(36,80,216,.12));
+}
+body.index .hdr h1 span{
+  margin-top:18px;padding-left:16px;border-left:2px solid #cfd8ea;
+  font-size:19px;font-weight:400;color:#6b7482;
+}
+body.index .hdr__lede{
+  margin-top:24px;max-width:58ch;padding-left:18px;border-left:2px solid #d9e2f7;
+  font-size:17px;line-height:1.85;color:#5a6474;
+}
+
+/* ---------- 首页 Overview：主张 + 说明 + 收录标准 ---------- */
+body.index #overview .sec__head{
+  position:relative;margin-bottom:30px;padding-bottom:18px;
+}
+body.index #overview .sec__head::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:96px;height:2px;background:var(--accent);
+}
+body.index #overview .sec__head h2{
+  display:flex;align-items:center;gap:11px;font-weight:600;color:var(--ink);
+}
+body.index #overview .sec__head h2::before{
+  content:"";width:7px;height:7px;border-radius:2px;background:var(--accent);
+}
+body.index #overview .sec__head span{color:var(--accent);font-weight:500}
+body.index #overview .ov-block{
+  position:relative;max-width:84ch;padding:2px 0 2px 28px;
+  border-left:2px solid #dfe7f7;
+}
+body.index #overview .ov-lead{
+  margin:0;font-size:clamp(22px,2.2vw,29px);line-height:1.55;
+  font-weight:600;letter-spacing:-.02em;color:var(--ink);
+}
+body.index #overview .ov-lead b{
+  font-weight:700;color:var(--accent);
+  box-shadow:inset 0 -.28em 0 rgba(36,80,216,.12);
+}
+body.index #overview .ov-note{
+  margin:14px 0 0;max-width:66ch;font-size:16px;line-height:1.95;
+  color:#5a6474;letter-spacing:.01em;
+}
+body.index #overview .ov-tags{
+  display:flex;flex-wrap:wrap;gap:10px 12px;
+  margin:22px 0 0;padding:0;list-style:none;
+}
+body.index #overview .ov-tags li{
+  padding:5px 13px;border:1px solid #e2eaf8;border-radius:999px;
+  font-family:var(--mono);font-size:12px;letter-spacing:.08em;
+  color:#5a6474;background:#f8faff;
+}
+
+/* ---------- 首页 Directions：方向卡片 ---------- */
+body.index #dirs .sec__head{position:relative;padding-bottom:18px}
+body.index #dirs .sec__head::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:96px;height:2px;background:var(--accent);
+}
+body.index #dirs .sec__head h2{display:flex;align-items:center;gap:11px;font-weight:600}
+body.index #dirs .sec__head h2::before{
+  content:"";width:7px;height:7px;border-radius:2px;background:var(--accent);
+}
+body.index #dirs .sec__head span{color:var(--accent);font-weight:500}
+body.index .dir{position:relative;transition:background .28s}
+body.index .dir::before{
+  content:"";position:absolute;left:0;top:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--accent),transparent);opacity:0;transition:opacity .28s;
+}
+body.index .dir:hover{background:#f8faff}
+body.index .dir:hover::before{opacity:1}
+body.index .dir i{color:var(--accent);font-weight:500}
+body.index .dir b{font-size:22px}
+body.index .dir span{color:#5b6472}
+
+/* ---------- 项目详情页：页头 ---------- */
+body:not(.index) .hdr.phdr{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(620px 280px at 90% 8%,rgba(36,80,216,.065),transparent 72%),
+    linear-gradient(90deg,rgba(36,80,216,.022) 1px,transparent 1px),
+    linear-gradient(rgba(36,80,216,.022) 1px,transparent 1px),
+    #fff;
+  background-size:auto,48px 48px,48px 48px,auto;
+}
+body:not(.index) .hdr.phdr .kicker{
+  display:inline-flex;align-items:center;gap:12px;margin-bottom:20px;color:#5a6474;
+}
+body:not(.index) .hdr.phdr .kicker::before{
+  content:"";display:block;width:20px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+}
+body:not(.index) .hdr.phdr h1{font-weight:700;position:relative}
+body:not(.index) .hdr.phdr h1::after{
+  content:"";display:block;margin-top:22px;width:64px;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--accent),rgba(36,80,216,.12));
+}
+body:not(.index) .hdr.phdr .en{color:var(--accent);opacity:.82;margin-top:20px}
+body:not(.index) .hdr.phdr .hdr__lede{
+  margin-top:22px;max-width:74ch;padding-left:20px;border-left:2px solid #d9e2f7;
+  color:#4c5563;
+}
+body:not(.index) .tags span,.stacklist span{transition:all .22s}
+body:not(.index) .tags span:hover,.stacklist span:hover{
+  border-color:#c3d2f7;background:#f4f7ff;color:var(--accent);
+}
+
+/* ---------- 项目详情页：章节标题 ---------- */
+body:not(.index) .sec__head{
+  position:relative;padding-bottom:18px;margin-bottom:34px;
+}
+body:not(.index) .sec__head::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:88px;height:2px;background:var(--accent);
+}
+body:not(.index) .sec__head h2{font-weight:600;color:var(--ink)}
+body:not(.index) .sec__head h2 i{
+  padding:3px 11px;border-radius:999px;background:#f0f4fc;color:#5a6577;
+  font-size:12px;font-weight:400;letter-spacing:.05em;
+}
+body:not(.index) .sec__head span{color:var(--accent);font-weight:500}
+
+/* ---------- 项目详情页：正文与插图 ---------- */
+body:not(.index) .prose p{
+  font-size:19px;line-height:2;color:#313a48;letter-spacing:.004em;
+}
+body:not(.index) .prose b,body:not(.index) .prose strong{
+  color:#14203a;box-shadow:inset 0 -.32em 0 rgba(36,80,216,.13);
+}
+body:not(.index) figure.pshot{margin:34px 0 44px}
+body:not(.index) figure.pshot img{
+  border:1px solid var(--line);border-radius:14px;background:#f4f6fa;
+  box-shadow:0 22px 46px -30px rgba(15,23,42,.34);
+  transition:transform .6s cubic-bezier(.2,.7,.3,1),box-shadow .4s;
+}
+body:not(.index) figure.pshot:hover img{
+  transform:translateY(-2px);box-shadow:0 28px 56px -28px rgba(15,23,42,.36);
+}
+body:not(.index) figure.pshot figcaption{
+  margin-top:12px;padding:0 16px;text-align:center;
+  font-size:13.5px;line-height:1.65;color:#727b8a;
+}
+
+/* ---------- 项目详情页：要点 / 选型表 / 规格 ---------- */
+body:not(.index) .plist li{transition:background .25s}
+body:not(.index) .plist li:hover{background:#f8faff}
+body:not(.index) .plist .idx{
+  display:inline-grid;place-items:center;justify-self:start;align-self:start;
+  width:36px;height:27px;border-radius:7px;background:#eef3ff;
+  color:var(--accent);font-weight:600;letter-spacing:.04em;
+}
+body:not(.index) .plist h4{font-size:19.5px;color:#141c2e}
+body:not(.index) .plist p{color:#566070}
+body:not(.index) .mods thead th{
+  padding:12px 16px;background:#f7f9fc;color:#5a6577;border-bottom:1px solid var(--line);
+}
+body:not(.index) .mods tbody th{padding-left:16px;color:#141c2e}
+body:not(.index) .mods tbody td{padding-left:18px}
+body:not(.index) .mods tbody tr{transition:background .2s}
+body:not(.index) .mods tbody tr:hover{background:#f8faff}
+body:not(.index) .kv--wide dt{color:var(--accent);font-weight:500}
+
+/* ---------- 项目详情页：文档 / 提示 / 上下页 ---------- */
+body:not(.index) .docs li{position:relative;padding-left:26px;transition:color .25s}
+body:not(.index) .docs li::before{
+  content:"\2197";position:absolute;left:0;top:17px;font-family:var(--mono);
+  font-size:13px;color:var(--accent);
+}
+body:not(.index) .docs li:hover{color:var(--accent)}
+body:not(.index) .note{
+  background:#f4f7ff;border:1px solid #e1e9fb;border-left:3px solid var(--accent);
+  border-radius:0 14px 14px 0;color:#42506a;
+}
+body:not(.index) .pager a{transition:all .28s}
+body:not(.index) .pager a:hover{
+  border-color:#b9c8f2;background:#f8faff;
+  box-shadow:0 18px 36px -28px rgba(36,80,216,.42);
+}
+body:not(.index) .pager a span{color:var(--accent)}
+body:not(.index) .file__copy:hover{background:var(--accent);border-color:var(--accent)}
+
+/* ---------- 小屏适配 ---------- */
+@media(max-width:860px){
+  body.index #overview .brief__text{
+    padding:24px 22px 24px 34px;font-size:19px;line-height:1.85;
+  }
+  body.index #overview .brief__text::before{left:8px;top:2px;font-size:48px}
+  body.index .hdr__lede,body:not(.index) .hdr.phdr .hdr__lede{font-size:17.5px}
+  body.index .hdr h1 span{font-size:17px}
+}
 </style>
 
 </head>
@@ -444,1076 +658,10 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 <div class="phero"><figure class="pshot pshot--crop" style="margin:0"><img src="../assets/img/macro-keypad/01.webp?v=dcfbcf91" alt="整机装配：白色 PCB + 复古键帽，插上 Type-C 就能用" fetchpriority="high" decoding="async"><figcaption>整机装配：白色 PCB + 复古键帽，插上 Type-C 就能用</figcaption></figure></div>
 
 <main class="main">
-  <section class="sec rv"><div class="sec__head"><h2>Overview<i>概览</i></h2><span>01 / 05</span></div><div class="prose"><p>一块独立小键盘的完整固件骨架：keyboard_scanner 负责按键扫描与消抖，keyboard_config 存键位与参数，ble_keyboard 做 BLE HID 上报，led_control 管灯效，persistent_storage 把配置写进 NVS，掉电不丢。</p><figure class="pshot"><img src="../assets/img/macro-keypad/02.webp?v=f556b288" alt="整机实物：17 键键位标注，功能键与数字键分区，丝印直接做在键帽上" loading="lazy" decoding="async"><figcaption>整机实物：17 键键位标注，功能键与数字键分区，丝印直接做在键帽上</figcaption></figure><p>配套的 config.html 是一个独立配置页：在浏览器里改键位、灯效与参数，生成配置后再写进设备，不必为了改一个键重编固件。</p><figure class="pshot"><img src="../assets/img/macro-keypad/03.webp?v=01fd64ae" alt="背面：XIAO 主控、二极管防鬼键与排针，全部贴片" loading="lazy" decoding="async"><figcaption>背面：XIAO 主控、二极管防鬼键与排针，全部贴片</figcaption></figure><p>整个工程按模块切分，每个模块一对 .cpp/.h，主 .ino 只做初始化与调度，方便后续换成别的键盘布局。</p></div></section>
-<section class="sec rv"><div class="sec__head"><h2>Approach<i>技术路线</i></h2><span>02 / 05</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>配置外置</h4><p>键位与参数进 NVS，配网页改，固件不用动。</p></div></li><li><span class="idx">02</span><div><h4>职责单一</h4><p>扫描 / 配置 / 上报 / 灯效 / 存储五件事互不越界。</p></div></li><li><span class="idx">03</span><div><h4>可复用</h4><p>换一块板子只改扫描与引脚层。</p></div></li></ul><figure class="pshot"><img src="../assets/img/macro-keypad/04.webp?v=530f8117" alt="PCB 正面：轴位与定位孔一次打板，边上是调试用的串口排针" loading="lazy" decoding="async"><figcaption>PCB 正面：轴位与定位孔一次打板，边上是调试用的串口排针</figcaption></figure></section>
-<section class="sec rv"><div class="sec__head"><h2>Modules<i>模块与选型</i></h2><span>03 / 05</span></div><table class="mods"><thead><tr><th>型号 / 模块</th><th>在这台机器上的作用</th></tr></thead><tbody><tr><th>ESP32（BLE）</th><td>HID 键盘 + 配置服务，双模共存</td></tr><tr><th>NVS</th><td>把键值、灯效、层配置写进 Flash，掉电不丢</td></tr><tr><th>config.html</th><td>板端网页配置界面，浏览器里改键值即写 NVS</td></tr><tr><th>扫描 / 配置 / BLE / 灯效 / 存储 五个模块</th><td>各自独立 .cpp，互不越界，便于单独替换</td></tr></tbody></table><dl class="kv kv--wide"><div><dt>主控</dt><dd>ESP32（BLE）</dd></div><div><dt>存储</dt><dd>NVS 持久化</dd></div><div><dt>配置</dt><dd>config.html 网页配置</dd></div><div><dt>模块</dt><dd>scanner / config / ble / led / storage</dd></div></dl><div class="stacklist"><span>ESP32</span><span>BLE HID</span><span>NVS</span><span>C++</span><span>HTML</span></div></section>
-<section class="sec rv"><div class="sec__head"><h2>Result<i>实现效果</i></h2><span>04 / 05</span></div><div class="prose"><p>把“改键”从烧固件变成打开网页：config.html 与固件同源，配置项直接落在 NVS，改完即生效，不用连 IDE。</p><p>模块划分刻意做细：scanner 只管扫描与消抖，led 只管灯效状态机，ble_keyboard 只管 HID 报文，任何一块出问题都能单独定位。</p></div></section>
-<section class="sec rv"><div class="sec__head"><h2>Source<i>源码</i></h2><span>05 / 05</span></div><details class="file"><summary class="file__bar"><span class="file__name">xiao.ino</span><span class="file__note">主程序：初始化与调度</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &quot;keyboard_config.h&quot;
-#include &quot;keyboard_scanner.h&quot;
-#include &quot;ble_keyboard.h&quot;
-#include &quot;led_control.h&quot;
-#include &quot;persistent_storage.h&quot;
-
-// 定义LED灯带的数据引脚
-extern const int LED_PIN = 25;
-// 定义LED灯带的灯珠数量
-extern const int NUM_LEDS = 14;
-
-/**
- * @brief 键盘事件回调函数
- * @param row 按键所在的行
- * @param col 按键所在的列
- * @param pressed 按键是否被按下 (true: 按下, false: 释放)
- * 
- * 这是按键扫描器的核心回调，所有按键事件都会在这里处理。
- */
-void keyboard_event_callback(int row, int col, bool pressed) {
-    // 控制LED灯的亮灭，与按键状态同步
-    led_control_set_key_led(row, col, pressed);
-
-    if (pressed) {
-        // 从键位表中获取当前按键对应的功能
-        KeyAction action = keymap[row][col];
-        // 如果该按键被定义了功能 (keycode不为0或包含修饰键)
-        if (action.keycode != 0 || action.modifier != 0) {
-            // 通过蓝牙发送完整的按键动作 (包含修饰键和主键)
-            ble_keyboard_send(action);
-        }
-    } else {
-        // 当任何一个按键被释放时，发送一个空的报告来释放所有按键
-        // 这是为了确保正确处理组合键的释放
-        ble_release_keys();
-    }
-}
-
-/**
- * @brief 程序入口和初始化
- */
-void setup() {
-    // 启动串口，用于调试输出
-    Serial.begin(115200);
-    // 给串口一点时间准备好
-    delay(2000); 
-    Serial.println(&quot;Initializing keyboard...&quot;);
-
-    // 初始化持久化存储 (EEPROM)
-    Serial.println(&quot;1. Init Storage...&quot;);
-    storage_init();
-    // 从EEPROM加载之前保存的键位表
-    storage_load_keymap((void*)keymap, sizeof(keymap));
-
-    // 初始化LED灯光控制
-    Serial.println(&quot;2. Init LED...&quot;);
-    led_control_init();
-    // 开机灯带自检：整条点亮 -&gt; 逐颗点名 -&gt; 红绿蓝切换
-    Serial.println(&quot;   LED self test...&quot;);
-    led_control_self_test();
-    
-    // 初始化键盘矩阵扫描器
-    Serial.println(&quot;3. Init Scanner...&quot;);
-    keyboard_scanner_init();
-    // 注册按键事件的回调函数
-    keyboard_scanner_register_callback(keyboard_event_callback);
-    
-    // 初始化蓝牙键盘服务
-    Serial.println(&quot;4. Init BLE...&quot;);
-    ble_keyboard_init();
-
-    Serial.println(&quot;Keyboard initialized.&quot;);
-}
-
-/**
- * @brief 主循环
- */
-void loop() {
-    // 周期性地执行键盘扫描任务
-    keyboard_scanner_task();
-}
-</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">keyboard_scanner.cpp</span><span class="file__note">扫描与消抖</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &quot;keyboard_scanner.h&quot;
-#include &quot;keyboard_config.h&quot;
-
-// 用于存储已注册的回调函数指针
-static keyboard_event_callback_t event_callback = nullptr;
-// 存储每个按键当前稳定的状态 (true: 按下, false: 释放)
-static bool key_matrix[MATRIX_ROWS][MATRIX_COLS];
-
-void keyboard_scanner_init() {
-    // 初始化行引脚为输出模式
-    for (int i = 0; i &lt; MATRIX_ROWS; i++) {
-        pinMode(rowPins[i], OUTPUT);
-        digitalWrite(rowPins[i], LOW);
-    }
-
-    // 初始化列引脚为带下拉电阻的输入模式
-    for (int i = 0; i &lt; MATRIX_COLS; i++) {
-        pinMode(colPins[i], INPUT_PULLDOWN);
-    }
-}
-
-void keyboard_scanner_register_callback(keyboard_event_callback_t callback) {
-    // 将传入的函数指针保存到静态变量中
-    event_callback = callback;
-}
-
-void keyboard_scanner_task() {
-    // 逐行扫描
-    for (int r = 0; r &lt; MATRIX_ROWS; r++) {
-        // 将当前行设置为高电平
-        digitalWrite(rowPins[r], HIGH);
-        // 延时一小段时间以确保电平稳定
-        delayMicroseconds(5);
-
-        // 检查该行上的每一列
-        for (int c = 0; c &lt; MATRIX_COLS; c++) {
-            // 读取列引脚的电平，高电平表示按键被按下
-            bool pressed = digitalRead(colPins[c]) == HIGH;
-            
-            // (简单的消抖) 检查当前状态是否与上次记录的状态不同
-            if (pressed != key_matrix[r][c]) {
-                // 如果状态发生变化，更新记录的状态
-                key_matrix[r][c] = pressed;
-                // 如果已经注册了回调函数，就调用它
-                if (event_callback) {
-                    event_callback(r, c, pressed);
-                }
-            }
-        }
-        // 将当前行恢复为低电平，准备扫描下一行
-        digitalWrite(rowPins[r], LOW);
-    }
-}
-</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">keyboard_config.cpp</span><span class="file__note">键位与参数</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &quot;keyboard_config.h&quot;
-
-// Initialize the keymap with default values.
-// The actual values will be loaded from EEPROM at startup.
-KeyAction keymap[MATRIX_ROWS][MATRIX_COLS] = {
-    // Row 1: Q, W, E, R, T
-    { {0, 0x14}, {0, 0x1A}, {0, 0x08}, {0, 0x15}, {0, 0x17} },
-    // Row 2: A, S, D, F, G
-    { {0, 0x04}, {0, 0x16}, {0, 0x07}, {0, 0x09}, {0, 0x0A} },
-    // Row 3: Z, X, C, V, &lt;Empty&gt;
-    { {0, 0x1D}, {0, 0x1B}, {0, 0x06}, {0, 0x19}, {0, 0x00} }
-};
-</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">ble_keyboard.cpp</span><span class="file__note">BLE HID 上报</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &quot;ble_keyboard.h&quot;
-#include &quot;keyboard_config.h&quot;
-#include &quot;persistent_storage.h&quot;
-#include &lt;BLEDevice.h&gt;
-#include &lt;BLEUtils.h&gt;
-#include &lt;BLEServer.h&gt;
-#include &lt;BLE2902.h&gt;
-#include &lt;BLEHIDDevice.h&gt;
-#include &lt;HIDTypes.h&gt;
-
-// 自定义蓝牙服务的UUID，用于网页配置
-#define SERVICE_UUID           &quot;12345678-1234-5678-1234-56789abcdef0&quot;
-// 自定义特征的UUID，用于读写键位表
-#define KEYMAP_CHAR_UUID       &quot;12345678-1234-5678-1234-56789abcdef1&quot;
-// 自定义特征的UUID，用于读写设备信息（蓝牙名称/密码）
-#define SETTINGS_CHAR_UUID     &quot;12345678-1234-5678-1234-56789abcdef2&quot;
-
-// 蓝牙 HID 相关对象
-static BLEHIDDevice* hid = NULL;
-static BLECharacteristic* inputKeyboard = NULL;
-static BLECharacteristic* keymapChar = NULL;
-static BLECharacteristic* settingsChar = NULL;
-
-// 广播对象：连接之后仍然继续广播，网页才能在上面发现设备
-static BLEAdvertising* g_advertising = NULL;
-
-// 当前活动的连接ID列表，用来实现&quot;新连接踢旧连接&quot;
-#define MAX_CONN 4
-static uint16_t g_connIds[MAX_CONN];
-static volatile int g_connCount = 0;
-
-// 把连接加入列表
-static void conn_add(uint16_t id) {
-    if (g_connCount &lt; MAX_CONN) g_connIds[g_connCount++] = id;
-}
-// 把连接移出列表
-static void conn_remove(uint16_t id) {
-    for (int i = 0; i &lt; g_connCount; i++) {
-        if (g_connIds[i] == id) {
-            for (int j = i; j &lt; g_connCount - 1; j++) g_connIds[j] = g_connIds[j + 1];
-            g_connCount--;
-            return;
-        }
-    }
-}
-
-// 内存中的设备信息（蓝牙名称/密码），启动时从EEPROM加载
-static DeviceSettings g_settings;
-
-/**
- * @brief 加载设备信息，首次上电或数据无效时使用默认值
- */
-static void load_settings() {
-    memset(&amp;g_settings, 0, sizeof(g_settings));
-    strncpy(g_settings.name, DEFAULT_BLE_NAME, BLE_NAME_MAX_LEN - 1);
-    // 若EEPROM里有保存过的数据，会被覆盖；否则保留上面的默认值
-    storage_load_settings(&amp;g_settings, sizeof(g_settings));
-    // 兜底：名称必须至少有一个字符，并保证字符串以 &#x27;\0&#x27; 结尾
-    if (g_settings.name[0] == 0) {
-        strncpy(g_settings.name, DEFAULT_BLE_NAME, BLE_NAME_MAX_LEN - 1);
-    }
-    g_settings.name[BLE_NAME_MAX_LEN - 1] = 0;
-    g_settings.password[BLE_PASSWORD_MAX_LEN - 1] = 0;
-}
-
-// 标准 HID 键盘的 Report Map 描述符
-static const uint8_t hidReportMap[] = {
-    0x05, 0x01,  // Usage Page (Generic Desktop Ctrls)
-    0x09, 0x06,  // Usage (Keyboard)
-    0xA1, 0x01,  // Collection (Application)
-    0x85, 0x01,  //   Report ID (1)
-    0x05, 0x07,  //   Usage Page (Kbrd/Keypad)
-    0x19, 0xE0,  //   Usage Minimum (0xE0 - Left Control)
-    0x29, 0xE7,  //   Usage Maximum (0xE7 - Right GUI)
-    0x15, 0x00,  //   Logical Minimum (0)
-    0x25, 0x01,  //   Logical Maximum (1)
-    0x75, 0x01,  //   Report Size (1)
-    0x95, 0x08,  //   Report Count (8)
-    0x81, 0x02,  //   Input (Data,Var,Abs,No Wrap,Linear,Preferred State,No Null Position)
-    0x95, 0x01,  //   Report Count (1)
-    0x75, 0x08,  //   Report Size (8)
-    0x81, 0x01,  //   Input (Const,Array,Abs,No Wrap,Linear,Preferred State,No Null Position)
-    0x95, 0x05,  //   Report Count (5)
-    0x75, 0x01,  //   Report Size (1)
-    0x05, 0x08,  //   Usage Page (LEDs)
-    0x19, 0x01,  //   Usage Minimum (Num Lock)
-    0x29, 0x05,  //   Usage Maximum (Kana)
-    0x91, 0x02,  //   Output (Data,Var,Abs,No Wrap,Linear,Preferred State,No Null Position,Non-volatile)
-    0x95, 0x01,  //   Report Count (1)
-    0x75, 0x03,  //   Report Size (3)
-    0x91, 0x01,  //   Output (Const,Array,Abs,No Wrap,Linear,Preferred State,No Null Position,Non-volatile)
-    0x95, 0x06,  //   Report Count (6)
-    0x75, 0x08,  //   Report Size (8)
-    0x15, 0x00,  //   Logical Minimum (0)
-    0x25, 0x65,  //   Logical Maximum (101)
-    0x05, 0x07,  //   Usage Page (Kbrd/Keypad)
-    0x19, 0x00,  //   Usage Minimum (0x00)
-    0x29, 0x65,  //   Usage Maximum (0x65)
-    0x81, 0x00,  //   Input (Data,Array,Abs,No Wrap,Linear,Preferred State,No Null Position)
-    0xC0         // End Collection
-};
-
-/**
- * @brief 蓝牙服务器连接状态回调
- */
-class ServerCallbacks: public BLEServerCallbacks {
-    void onConnect(BLEServer* pServer, esp_ble_gatts_cb_param_t* param) {
-        uint16_t id = param-&gt;connect.conn_id;
-        conn_add(id);
-
-        // &quot;新连接踢旧连接&quot;：断开除最新这条以外的所有旧连接。
-        // 效果：电脑先连着时，网页一连上就会把电脑那条挤掉，网页即可正常读写。
-        uint16_t oldIds[MAX_CONN];
-        int oldN = 0;
-        for (int i = 0; i &lt; g_connCount - 1 &amp;&amp; oldN &lt; MAX_CONN; i++) {
-            oldIds[oldN++] = g_connIds[i];
-        }
-        if (oldN &gt; 0) {
-            // 被挤掉的连接可能还按着键，先发一个空报告清掉
-            ble_release_keys();
-            for (int i = 0; i &lt; oldN; i++) {
-                pServer-&gt;disconnect(oldIds[i]);
-            }
-        }
-
-        // 继续广播，网页随时能发现设备
-        if (g_advertising) g_advertising-&gt;start();
-    }
-    void onDisconnect(BLEServer* pServer, esp_ble_gatts_cb_param_t* param) {
-        conn_remove(param-&gt;disconnect.conn_id);
-        // 保持广播，方便电脑/网页再次连接
-        if (g_advertising) g_advertising-&gt;start();
-    }
-};
-
-/**
- * @brief 蓝牙特征回调类
- * 
- * 当网页通过蓝牙写入新数据时，这里的函数会被自动调用。
- */
-class KeymapCallbacks: public BLECharacteristicCallbacks {
-    // 当接收到写入请求时被调用
-    void onWrite(BLECharacteristic *pCharacteristic) {
-        String value = pCharacteristic-&gt;getValue();
-        if (value.length() &gt; 0) {
-            // 调用函数，用接收到的新数据更新键位表
-            ble_set_keymap((uint8_t*)value.c_str(), value.length());
-        }
-    }
-};
-
-/**
- * @brief 设备信息特征的写入回调
- * 
- * 当网页写入蓝牙名称/密码时，这里的函数会被自动调用。
- */
-class SettingsCallbacks: public BLECharacteristicCallbacks {
-    void onWrite(BLECharacteristic *pCharacteristic) {
-        String value = pCharacteristic-&gt;getValue();
-        if (value.length() &gt; 0) {
-            // 调用函数，用接收到的新数据更新设备信息
-            ble_set_settings((uint8_t*)value.c_str(), value.length());
-        }
-    }
-};
-
-void ble_keyboard_init() {
-    // 先加载设备信息，用保存的（或默认的）中文名称来初始化蓝牙
-    load_settings();
-    BLEDevice::init(g_settings.name);
-    
-    // 创建一个蓝牙服务器
-    BLEServer *pServer = BLEDevice::createServer();
-    pServer-&gt;setCallbacks(new ServerCallbacks());
-
-    // ==========================================
-    // 1. 初始化并启动标准的 HID 键盘服务
-    // ==========================================
-    hid = new BLEHIDDevice(pServer);
-    inputKeyboard = hid-&gt;inputReport(1); // 报告ID为1
-    hid-&gt;outputReport(1);                // 用于接收LED状态
-    
-    hid-&gt;manufacturer()-&gt;setValue(&quot;Espressif&quot;);
-    hid-&gt;pnp(0x02, 0xe502, 0xa111, 0x0210);
-    hid-&gt;hidInfo(0x00, 0x01);
-    
-    // 设置键鼠复合或单键盘描述符
-    hid-&gt;reportMap((uint8_t*)hidReportMap, sizeof(hidReportMap));
-    hid-&gt;startServices();
-
-    // ==========================================
-    // 2. 创建我们的自定义配置服务
-    // ==========================================
-    BLEService *pService = pServer-&gt;createService(SERVICE_UUID);
-    // 在服务中创建一个特征，用于读写键位表
-    keymapChar = pService-&gt;createCharacteristic(
-                                         KEYMAP_CHAR_UUID,
-                                         BLECharacteristic::PROPERTY_READ |
-                                         BLECharacteristic::PROPERTY_WRITE
-                                       );
-    // 为特征设置回调，以便在网页写入时能收到通知
-    keymapChar-&gt;setCallbacks(new KeymapCallbacks());
-    // 初始化特征值为当前键位表，方便网页读取
-    {
-        uint8_t buf[sizeof(keymap)];
-        ble_get_keymap(buf, sizeof(buf));
-        keymapChar-&gt;setValue(buf, sizeof(buf));
-    }
-
-    // 再创建一个特征，用于读写设备信息（蓝牙名称/密码）
-    settingsChar = pService-&gt;createCharacteristic(
-                                         SETTINGS_CHAR_UUID,
-                                         BLECharacteristic::PROPERTY_READ |
-                                         BLECharacteristic::PROPERTY_WRITE
-                                       );
-    settingsChar-&gt;setCallbacks(new SettingsCallbacks());
-    // 初始化特征值为当前设备信息，方便网页读取
-    settingsChar-&gt;setValue((uint8_t*)&amp;g_settings, sizeof(g_settings));
-    // 启动自定义服务
-    pService-&gt;start();
-
-    // ==========================================
-    // 3. 开始广播
-    // ==========================================
-    g_advertising = pServer-&gt;getAdvertising();
-    g_advertising-&gt;addServiceUUID(hid-&gt;hidService()-&gt;getUUID()); // 广播HID服务
-    g_advertising-&gt;addServiceUUID(SERVICE_UUID);                 // 广播自定义服务
-    g_advertising-&gt;setAppearance(HID_KEYBOARD);
-    g_advertising-&gt;start();
-
-    // ==========================================
-    // 4. 设置蓝牙安全参数（HID设备必须的安全等级）
-    // ==========================================
-    // 只做普通配对（Just Works）。原来的 SC_MITM_BOND 配 IO_CAP_NONE 是矛盾的，会导致配对失败
-    BLESecurity *pSecurity = new BLESecurity();
-    pSecurity-&gt;setAuthenticationMode(ESP_LE_AUTH_BOND);
-    pSecurity-&gt;setCapability(ESP_IO_CAP_NONE);
-    pSecurity-&gt;setInitEncryptionKey(ESP_BLE_ENC_KEY_MASK | ESP_BLE_ID_KEY_MASK);
-
-    // 默认电量100%
-    hid-&gt;setBatteryLevel(100);
-}
-
-void ble_keyboard_send(KeyAction action) {
-    if (g_connCount == 0 || !inputKeyboard) return;
-
-    // 创建一个HID报告 (8字节)
-    uint8_t report[8] = {0};
-    
-    // 填充修饰键 (Ctrl, Shift, etc.)
-    report[0] = action.modifier;
-    report[1] = 0; // 保留位
-    // 填充主键码
-    report[2] = action.keycode;
-    // 其余 3~7 留空
-    
-    // 发送完整的报告
-    inputKeyboard-&gt;setValue(report, sizeof(report));
-    inputKeyboard-&gt;notify();
-}
-
-void ble_release_keys() {
-    if (g_connCount == 0 || !inputKeyboard) return;
-    
-    // 创建一个所有字段都为0的空报告
-    uint8_t report[8] = {0};
-    
-    // 发送空报告，避免按键卡在电脑上
-    inputKeyboard-&gt;setValue(report, sizeof(report));
-    inputKeyboard-&gt;notify();
-}
-
-void ble_get_keymap(uint8_t* data, size_t len) {
-    // 将内存中的键位表数据复制到提供的缓冲区中
-    memcpy(data, keymap, len);
-}
-
-void ble_set_keymap(uint8_t* data, size_t len) {
-    // 用接收到的新数据覆盖内存中的键位表
-    memcpy((void*)keymap, data, len);
-    // 将更新后的键位表保存到闪存，实现永久保存
-    storage_save_keymap(keymap, sizeof(keymap));
-    // 同步更新特征值，方便网页再次读取
-    if (keymapChar) keymapChar-&gt;setValue((uint8_t*)keymap, sizeof(keymap));
-}
-
-void ble_set_settings(uint8_t* data, size_t len) {
-    // 用接收到的数据更新设备信息（长度做截断保护）
-    memset(&amp;g_settings, 0, sizeof(g_settings));
-    size_t n = (len &lt; sizeof(g_settings)) ? len : sizeof(g_settings);
-    memcpy(&amp;g_settings, data, n);
-    // 保证字符串以 &#x27;\0&#x27; 结尾，且名称不为空
-    g_settings.name[BLE_NAME_MAX_LEN - 1] = 0;
-    g_settings.password[BLE_PASSWORD_MAX_LEN - 1] = 0;
-    if (g_settings.name[0] == 0) {
-        strncpy(g_settings.name, DEFAULT_BLE_NAME, BLE_NAME_MAX_LEN - 1);
-    }
-    // 保存到闪存
-    storage_save_settings(&amp;g_settings, sizeof(g_settings));
-    // 同步更新特征值，方便网页再次读取
-    if (settingsChar) settingsChar-&gt;setValue((uint8_t*)&amp;g_settings, sizeof(g_settings));
-}
-</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">led_control.cpp</span><span class="file__note">灯效</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &quot;led_control.h&quot;
-#include &quot;keyboard_config.h&quot;
-#include &lt;Arduino.h&gt;
-#include &lt;Adafruit_NeoPixel.h&gt;
-
-// 从主文件获取LED的引脚和数量定义
-extern const int LED_PIN;
-extern const int NUM_LEDS;
-
-// 创建一个指向 Adafruit_NeoPixel 实例的指针
-static Adafruit_NeoPixel* strip = nullptr;
-
-// 物理位置 -&gt; 灯带序号 的固定映射表。
-// 关键：灯序号只看按键的物理位置，跟键位表里&quot;改成了什么键/是否为空&quot;完全无关。
-// 按一行一行数过去：第一行 0~4、第二行 5~9、第三行 10~13，空位用 -1 表示。
-// 如果你的灯带是别的接线顺序，直接改这张表即可。
-static const int ledIndexMap[MATRIX_ROWS][MATRIX_COLS] = {
-    { 0,  1,  2,  3,  4 },
-    { 5,  6,  7,  8,  9 },
-    { 10, 11, 12, 13, -1 }
-};
-
-void led_control_init() {
-    // 在这里动态创建实例，确保在使用前变量已经被初始化
-    if (strip == nullptr) {
-        strip = new Adafruit_NeoPixel(NUM_LEDS, LED_PIN, NEO_GRB + NEO_KHZ800);
-    }
-    // 初始化灯带
-    strip-&gt;begin();
-    // 设置一个合适的亮度 (0-255)
-    strip-&gt;setBrightness(50);
-    // 关闭所有灯，并更新显示
-    strip-&gt;clear();
-    strip-&gt;show();
-}
-
-void led_control_self_test() {
-    if (strip == nullptr) return;
-
-    strip-&gt;setBrightness(100);
-
-    // 第一步：整条全部点亮白色。数一数到底有几颗灯珠亮，
-    // 如果只有前面一段亮，说明是供电/数据线电平问题（后面的灯吃不到数据）。
-    for (int i = 0; i &lt; NUM_LEDS; i++) strip-&gt;setPixelColor(i, strip-&gt;Color(255, 255, 255));
-    strip-&gt;show();
-    delay(1000);
-
-    // 第二步：从第 0 颗开始逐颗点亮红色（只有当前这颗红，其余全灭），
-    // 用来确认灯珠的物理顺序、以及有没有坏灯 / 焊虚的灯。
-    for (int i = 0; i &lt; NUM_LEDS; i++) {
-        strip-&gt;clear();
-        strip-&gt;setPixelColor(i, strip-&gt;Color(255, 0, 0));
-        strip-&gt;show();
-        delay(300);
-    }
-
-    // 第三步：整条依次显示 红 -&gt; 绿 -&gt; 蓝，
-    // 观察实际颜色对不对：如果&quot;红&quot;看起来像别的颜色，就是颜色顺序(RGB/GRB)不对。
-    const uint32_t colors[3] = {
-        strip-&gt;Color(255, 0, 0),
-        strip-&gt;Color(0, 255, 0),
-        strip-&gt;Color(0, 0, 255)
-    };
-    for (int c = 0; c &lt; 3; c++) {
-        for (int i = 0; i &lt; NUM_LEDS; i++) strip-&gt;setPixelColor(i, colors[c]);
-        strip-&gt;show();
-        delay(1000);
-    }
-
-    // 收尾：全灭，恢复正常亮度
-    strip-&gt;clear();
-    strip-&gt;show();
-    strip-&gt;setBrightness(50);
-}
-
-void led_control_set_key_led(int row, int col, bool on) {
-    if (strip == nullptr) return;
-    // 越界保护
-    if (row &lt; 0 || row &gt;= MATRIX_ROWS || col &lt; 0 || col &gt;= MATRIX_COLS) return;
-
-    // 获取该物理位置对应的固定灯序号
-    int led_index = ledIndexMap[row][col];
-    // 序号有效才操作
-    if (led_index &gt;= 0 &amp;&amp; led_index &lt; NUM_LEDS) {
-        if (on) {
-            // 按下时设置为蓝色
-            strip-&gt;setPixelColor(led_index, strip-&gt;Color(0, 0, 255));
-        } else {
-            // 释放时关闭
-            strip-&gt;setPixelColor(led_index, 0);
-        }
-        // 更新灯带显示
-        strip-&gt;show();
-    }
-}
-</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">persistent_storage.cpp</span><span class="file__note">NVS 读写</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &quot;persistent_storage.h&quot;
-#include &quot;keyboard_config.h&quot; // 需要它来计算EEPROM大小和布局
-#include &lt;EEPROM.h&gt;
-
-// EEPROM 布局：
-//   [0 .. 3]                    键位表魔数标记（判断是否已保存过有效键位）
-//   [4 .. 4+键位表-1]           键位表数据
-//   [接着 4 字节]               设备设置魔数标记
-//   [接着 sizeof(DeviceSettings)] 设备设置（蓝牙名称/密码）
-// 用魔数标记可以让键盘首次上电时保留代码里的默认值，而不是读出 0xFF 乱码。
-#define KEYMAP_MAGIC   0x4B4D5031UL // &quot;KMP1&quot;
-#define SETTINGS_MAGIC 0x53455431UL // &quot;SET1&quot;
-
-#define KEYMAP_BYTES   (sizeof(KeyAction) * MATRIX_ROWS * MATRIX_COLS)
-#define KEYMAP_OFFSET  4
-#define SETTINGS_MARK_OFFSET  (KEYMAP_OFFSET + KEYMAP_BYTES)
-#define SETTINGS_OFFSET       (SETTINGS_MARK_OFFSET + 4)
-#define EEPROM_SIZE           (SETTINGS_OFFSET + sizeof(DeviceSettings))
-
-void storage_init() {
-    // 启动EEPROM，并传入所需的空间大小
-    EEPROM.begin(EEPROM_SIZE);
-}
-
-void storage_save_keymap(const void* keymap, size_t size) {
-    // 逐字节地将数据写入EEPROM
-    for (size_t i = 0; i &lt; size; i++) {
-        EEPROM.write(KEYMAP_OFFSET + i, *((const char*)keymap + i));
-    }
-    // 写入魔数标记，表示这份数据是有效的
-    EEPROM.writeUInt(0, KEYMAP_MAGIC);
-    // 提交更改，确保数据被真正写入闪存
-    EEPROM.commit();
-}
-
-void storage_load_keymap(void* keymap, size_t size) {
-    // 如果没有保存过有效数据（首次上电），直接返回，保留内存里的默认键位表
-    if (EEPROM.readUInt(0) != KEYMAP_MAGIC) return;
-    // 逐字节地从EEPROM读取数据
-    for (size_t i = 0; i &lt; size; i++) {
-        *((char*)keymap + i) = EEPROM.read(KEYMAP_OFFSET + i);
-    }
-}
-
-void storage_save_settings(const void* data, size_t size) {
-    for (size_t i = 0; i &lt; size; i++) {
-        EEPROM.write(SETTINGS_OFFSET + i, *((const char*)data + i));
-    }
-    EEPROM.writeUInt(SETTINGS_MARK_OFFSET, SETTINGS_MAGIC);
-    EEPROM.commit();
-}
-
-void storage_load_settings(void* data, size_t size) {
-    // 如果没有保存过有效数据（首次上电），直接返回，保留默认设置
-    if (EEPROM.readUInt(SETTINGS_MARK_OFFSET) != SETTINGS_MAGIC) return;
-    for (size_t i = 0; i &lt; size; i++) {
-        *((char*)data + i) = EEPROM.read(SETTINGS_OFFSET + i);
-    }
-}
-</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">config.html</span><span class="file__note">网页配置页</span><button class="file__copy" type="button">复制</button></summary><pre><code>&lt;!DOCTYPE html&gt;
-&lt;html lang=&quot;zh-CN&quot;&gt;
-&lt;head&gt;
-    &lt;meta charset=&quot;UTF-8&quot;&gt;
-    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
-    &lt;title&gt;小键盘配置工具&lt;/title&gt;
-    &lt;style&gt;
-        * { box-sizing: border-box; }
-        body {
-            font-family: &#x27;Segoe UI&#x27;, &#x27;Microsoft YaHei&#x27;, sans-serif;
-            margin: 0; min-height: 100vh; color: #1f2937;
-            background: linear-gradient(135deg, #eef2ff 0%, #e0f2fe 55%, #f0f9ff 100%);
-            display: flex; justify-content: center; align-items: flex-start; padding: 30px 16px;
-        }
-        .container {
-            width: 100%; max-width: 720px; background: #fff; border-radius: 18px;
-            box-shadow: 0 20px 45px rgba(15, 23, 42, .12); padding: 28px 30px 34px;
-        }
-        h1 { margin: 0 0 4px; font-size: 1.5rem; color: #0f172a; }
-        .subtitle { color: #64748b; font-size: .9rem; margin-bottom: 20px; }
-
-        button {
-            border: none; border-radius: 10px; padding: 10px 16px; font-size: .92rem;
-            font-weight: 600; cursor: pointer; transition: transform .12s, box-shadow .2s, background .2s;
-        }
-        button:active:not(:disabled) { transform: translateY(1px); }
-        button:disabled { opacity: .5; cursor: not-allowed; }
-        .btn-primary {
-            background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff;
-            box-shadow: 0 6px 14px rgba(37, 99, 235, .35);
-        }
-        .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
-        .btn-ghost { background: #f1f5f9; color: #334155; }
-        .btn-ghost:hover:not(:disabled) { background: #e2e8f0; }
-
-        .toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
-        .status { font-size: .88rem; color: #475569; }
-        .status.ok { color: #059669; }
-        .status.err { color: #dc2626; }
-        h3 { font-size: 1rem; margin: 0 0 12px; color: #0f172a; }
-
-        /* 实体键盘面板（3 行 × 5 列） */
-        .pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 16px; }
-        .pad-key {
-            height: 58px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0;
-            display: flex; justify-content: center; align-items: center; text-align: center; padding: 4px;
-            font-size: .85rem; font-weight: 600; color: #334155; cursor: pointer; user-select: none;
-            box-shadow: 0 2px 4px rgba(15, 23, 42, .04); transition: all .15s;
-        }
-        .pad-key:hover { border-color: #93c5fd; background: #eff6ff; transform: translateY(-1px); box-shadow: 0 6px 12px rgba(59, 130, 246, .15); }
-        .pad-key.empty { color: #cbd5e1; font-weight: 500; background: #fbfcfe; }
-
-        .settings { background: #f8fafc; border: 1px solid #eef2f7; border-radius: 14px; padding: 18px; margin-top: 18px; }
-        .settings label { display: block; font-size: .9rem; color: #475569; }
-        .settings input {
-            width: 100%; margin-top: 6px; padding: 10px 12px; border: 1px solid #dbe3ee;
-            border-radius: 10px; font-size: .95rem; outline: none; transition: border .15s, box-shadow .15s;
-        }
-        .settings input:focus { border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(96, 165, 250, .25); }
-        .settings input:disabled { background: #eef2f7; color: #94a3b8; }
-        .hint { font-size: .8rem; color: #94a3b8; line-height: 1.7; margin: 14px 0 0; }
-
-        /* 弹窗 */
-        .modal-overlay {
-            position: fixed; inset: 0; background: rgba(15, 23, 42, .55); display: flex;
-            justify-content: center; align-items: center; padding: 20px; z-index: 50;
-        }
-        .modal {
-            background: #fff; border-radius: 18px; width: 900px; max-width: 96vw; max-height: 92vh;
-            overflow: auto; padding: 22px 24px 26px; box-shadow: 0 30px 60px rgba(15, 23, 42, .35);
-        }
-        .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-        .modal-head h2 { margin: 0; font-size: 1.15rem; }
-        .badge { font-size: .8rem; background: #eef2ff; color: #4f46e5; padding: 4px 12px; border-radius: 999px; font-weight: 600; }
-
-        .preview {
-            background: #0f172a; color: #a5f3fc; font-family: ui-monospace, Consolas, monospace;
-            padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; font-size: 1rem;
-            min-height: 46px; display: flex; align-items: center; gap: 10px;
-        }
-        .preview .plabel { color: #64748b; font-size: .82rem; font-family: inherit; }
-
-        /* 完整键盘（数据驱动渲染） */
-        .kb { background: #f1f5f9; border-radius: 14px; padding: 12px; }
-        .kb-row { display: flex; gap: 6px; margin-bottom: 6px; }
-        .kb-row:last-child { margin-bottom: 0; }
-        .kb-key {
-            height: 44px; border-radius: 9px; background: #fff; border: 1px solid #dbe3ee;
-            display: flex; justify-content: center; align-items: center; font-size: .82rem; font-weight: 600;
-            color: #334155; cursor: pointer; user-select: none; transition: all .12s;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, .06); overflow: hidden;
-        }
-        .kb-key:hover { border-color: #93c5fd; background: #eff6ff; }
-        .kb-key.mod { background: #eef2ff; color: #4338ca; }
-        .kb-key.mod.active { background: #6366f1; color: #fff; border-color: #4f46e5; box-shadow: 0 4px 10px rgba(99, 102, 241, .45); }
-        .kb-key.active { background: #0ea5e9; color: #fff; border-color: #0284c7; box-shadow: 0 4px 10px rgba(14, 165, 233, .45); }
-        .kb-spacer { background: transparent; border: none; box-shadow: none; cursor: default; }
-        .kb-spacer:hover { background: transparent; border: none; }
-
-        .modal-foot { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
-    &lt;/style&gt;
-&lt;/head&gt;
-&lt;body&gt;
-    &lt;div class=&quot;container&quot;&gt;
-        &lt;h1&gt;小键盘配置工具&lt;/h1&gt;
-        &lt;div class=&quot;subtitle&quot;&gt;蓝牙无线键盘 · 点键位可视化改键&lt;/div&gt;
-
-        &lt;div class=&quot;toolbar&quot;&gt;
-            &lt;button id=&quot;connect-btn&quot; class=&quot;btn-primary&quot;&gt;连接键盘&lt;/button&gt;
-            &lt;span class=&quot;status&quot; id=&quot;status&quot;&gt;未连接&lt;/span&gt;
-        &lt;/div&gt;
-
-        &lt;!-- 实体键盘的 15 个键位 --&gt;
-        &lt;div class=&quot;pad&quot; id=&quot;pad&quot;&gt;&lt;/div&gt;
-
-        &lt;div class=&quot;toolbar&quot;&gt;
-            &lt;button id=&quot;read-btn&quot; class=&quot;btn-ghost&quot; disabled&gt;从键盘读取键位&lt;/button&gt;
-            &lt;button id=&quot;write-btn&quot; class=&quot;btn-primary&quot; disabled&gt;保存键位到键盘&lt;/button&gt;
-        &lt;/div&gt;
-
-        &lt;div class=&quot;settings&quot;&gt;
-            &lt;h3&gt;蓝牙设备设置&lt;/h3&gt;
-            &lt;label&gt;蓝牙名称
-                &lt;input type=&quot;text&quot; id=&quot;ble-name&quot; maxlength=&quot;10&quot; placeholder=&quot;例如：我的键盘&quot; disabled&gt;
-            &lt;/label&gt;
-            &lt;div class=&quot;toolbar&quot; style=&quot;margin: 12px 0 0;&quot;&gt;
-                &lt;button id=&quot;read-settings-btn&quot; class=&quot;btn-ghost&quot; disabled&gt;读取设置&lt;/button&gt;
-                &lt;button id=&quot;write-settings-btn&quot; class=&quot;btn-primary&quot; disabled&gt;保存设置&lt;/button&gt;
-            &lt;/div&gt;
-            &lt;p class=&quot;hint&quot;&gt;
-                名称支持中文。修改名称后，需要给键盘&lt;b&gt;断电重新上电&lt;/b&gt;才会生效。&lt;br&gt;
-                提示：网页需在 &lt;b&gt;https&lt;/b&gt; 或 &lt;b&gt;localhost&lt;/b&gt; 环境下才能使用蓝牙功能。
-            &lt;/p&gt;
-        &lt;/div&gt;
-    &lt;/div&gt;
-
-    &lt;!-- 编辑按键弹窗：完整键盘图 --&gt;
-    &lt;div id=&quot;edit-modal&quot; class=&quot;modal-overlay&quot; style=&quot;display:none;&quot;&gt;
-        &lt;div class=&quot;modal&quot;&gt;
-            &lt;div class=&quot;modal-head&quot;&gt;
-                &lt;h2&gt;编辑按键&lt;/h2&gt;
-                &lt;span class=&quot;badge&quot; id=&quot;modal-badge&quot;&gt;&lt;/span&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;preview&quot;&gt;&lt;span class=&quot;plabel&quot;&gt;当前设置&lt;/span&gt;&lt;span id=&quot;preview-text&quot;&gt;无&lt;/span&gt;&lt;/div&gt;
-            &lt;div class=&quot;kb&quot; id=&quot;kb&quot;&gt;&lt;/div&gt;
-            &lt;div class=&quot;modal-foot&quot;&gt;
-                &lt;button class=&quot;btn-ghost&quot; id=&quot;clear-btn&quot;&gt;清空&lt;/button&gt;
-                &lt;button class=&quot;btn-ghost&quot; id=&quot;modal-cancel-btn&quot;&gt;取消&lt;/button&gt;
-                &lt;button class=&quot;btn-primary&quot; id=&quot;modal-save-btn&quot;&gt;确定&lt;/button&gt;
-            &lt;/div&gt;
-        &lt;/div&gt;
-    &lt;/div&gt;
-
-    &lt;script&gt;
-        // ---- 与固件约定的 UUID 和数据结构 ----
-        const SERVICE_UUID        = &quot;12345678-1234-5678-1234-56789abcdef0&quot;;
-        const KEYMAP_CHAR_UUID    = &quot;12345678-1234-5678-1234-56789abcdef1&quot;;
-        const SETTINGS_CHAR_UUID  = &quot;12345678-1234-5678-1234-56789abcdef2&quot;;
-        const KEYMAP_SIZE   = 30;  // 15 个键 × 2 字节
-        const NAME_SIZE     = 32;  // 蓝牙名称占 32 字节
-        const PASSWORD_SIZE = 16;  // 密码占 16 字节（固件仍保留该字段，网页不再设置）
-        const SETTINGS_SIZE = NAME_SIZE + PASSWORD_SIZE;
-        const PAD_KEYS      = 15;  // 实体键盘共 15 个键位（3 行 × 5 列）
-
-        // HID 键码表（用于把键码翻译成显示文字）
-        const hidKeycodes = {
-            0x00: &quot;None&quot;,
-            0x04: &quot;A&quot;, 0x05: &quot;B&quot;, 0x06: &quot;C&quot;, 0x07: &quot;D&quot;, 0x08: &quot;E&quot;, 0x09: &quot;F&quot;, 0x0A: &quot;G&quot;, 0x0B: &quot;H&quot;,
-            0x0C: &quot;I&quot;, 0x0D: &quot;J&quot;, 0x0E: &quot;K&quot;, 0x0F: &quot;L&quot;, 0x10: &quot;M&quot;, 0x11: &quot;N&quot;, 0x12: &quot;O&quot;, 0x13: &quot;P&quot;,
-            0x14: &quot;Q&quot;, 0x15: &quot;R&quot;, 0x16: &quot;S&quot;, 0x17: &quot;T&quot;, 0x18: &quot;U&quot;, 0x19: &quot;V&quot;, 0x1A: &quot;W&quot;, 0x1B: &quot;X&quot;,
-            0x1C: &quot;Y&quot;, 0x1D: &quot;Z&quot;,
-            0x1E: &quot;1&quot;, 0x1F: &quot;2&quot;, 0x20: &quot;3&quot;, 0x21: &quot;4&quot;, 0x22: &quot;5&quot;, 0x23: &quot;6&quot;, 0x24: &quot;7&quot;, 0x25: &quot;8&quot;,
-            0x26: &quot;9&quot;, 0x27: &quot;0&quot;,
-            0x28: &quot;Enter&quot;, 0x29: &quot;Esc&quot;, 0x2A: &quot;Backspace&quot;, 0x2B: &quot;Tab&quot;, 0x2C: &quot;Space&quot;,
-            0x2D: &quot;-&quot;, 0x2E: &quot;=&quot;, 0x2F: &quot;[&quot;, 0x30: &quot;]&quot;, 0x31: &quot;\\&quot;, 0x33: &quot;;&quot;, 0x34: &quot;&#x27;&quot;,
-            0x35: &quot;`&quot;, 0x36: &quot;,&quot;, 0x37: &quot;.&quot;, 0x38: &quot;/&quot;, 0x39: &quot;Caps&quot;,
-            0x3A: &quot;F1&quot;, 0x3B: &quot;F2&quot;, 0x3C: &quot;F3&quot;, 0x3D: &quot;F4&quot;, 0x3E: &quot;F5&quot;, 0x3F: &quot;F6&quot;,
-            0x40: &quot;F7&quot;, 0x41: &quot;F8&quot;, 0x42: &quot;F9&quot;, 0x43: &quot;F10&quot;, 0x44: &quot;F11&quot;, 0x45: &quot;F12&quot;
-        };
-
-        // 完整键盘布局（数据驱动）。
-        // l=显示文字  c=键码  mod=修饰键位(1Ctrl 2Shift 4Alt 8Win)  w=宽度  sp=占位空隙
-        const FULL_KEYBOARD = [
-            // 功能键行
-            [
-                { l: &quot;Esc&quot;, c: 0x29 }, { w: 1, sp: true },
-                { l: &quot;F1&quot;, c: 0x3A }, { l: &quot;F2&quot;, c: 0x3B }, { l: &quot;F3&quot;, c: 0x3C }, { l: &quot;F4&quot;, c: 0x3D }, { w: 0.5, sp: true },
-                { l: &quot;F5&quot;, c: 0x3E }, { l: &quot;F6&quot;, c: 0x3F }, { l: &quot;F7&quot;, c: 0x40 }, { l: &quot;F8&quot;, c: 0x41 }, { w: 0.5, sp: true },
-                { l: &quot;F9&quot;, c: 0x42 }, { l: &quot;F10&quot;, c: 0x43 }, { l: &quot;F11&quot;, c: 0x44 }, { l: &quot;F12&quot;, c: 0x45 }
-            ],
-            // 数字行
-            [
-                { l: &quot;`&quot;, c: 0x35 }, { l: &quot;1&quot;, c: 0x1E }, { l: &quot;2&quot;, c: 0x1F }, { l: &quot;3&quot;, c: 0x20 },
-                { l: &quot;4&quot;, c: 0x21 }, { l: &quot;5&quot;, c: 0x22 }, { l: &quot;6&quot;, c: 0x23 }, { l: &quot;7&quot;, c: 0x24 },
-                { l: &quot;8&quot;, c: 0x25 }, { l: &quot;9&quot;, c: 0x26 }, { l: &quot;0&quot;, c: 0x27 }, { l: &quot;-&quot;, c: 0x2D },
-                { l: &quot;=&quot;, c: 0x2E }, { l: &quot;Backspace&quot;, c: 0x2A, w: 2 }
-            ],
-            // 上排
-            [
-                { l: &quot;Tab&quot;, c: 0x2B, w: 1.5 },
-                { l: &quot;Q&quot;, c: 0x14 }, { l: &quot;W&quot;, c: 0x1A }, { l: &quot;E&quot;, c: 0x08 }, { l: &quot;R&quot;, c: 0x15 },
-                { l: &quot;T&quot;, c: 0x17 }, { l: &quot;Y&quot;, c: 0x1C }, { l: &quot;U&quot;, c: 0x18 }, { l: &quot;I&quot;, c: 0x0C },
-                { l: &quot;O&quot;, c: 0x12 }, { l: &quot;P&quot;, c: 0x13 }, { l: &quot;[&quot;, c: 0x2F }, { l: &quot;]&quot;, c: 0x30 },
-                { l: &quot;\\&quot;, c: 0x31, w: 1.5 }
-            ],
-            // 中排
-            [
-                { l: &quot;Caps&quot;, c: 0x39, w: 1.75 },
-                { l: &quot;A&quot;, c: 0x04 }, { l: &quot;S&quot;, c: 0x16 }, { l: &quot;D&quot;, c: 0x07 }, { l: &quot;F&quot;, c: 0x09 },
-                { l: &quot;G&quot;, c: 0x0A }, { l: &quot;H&quot;, c: 0x0B }, { l: &quot;J&quot;, c: 0x0D }, { l: &quot;K&quot;, c: 0x0E },
-                { l: &quot;L&quot;, c: 0x0F }, { l: &quot;;&quot;, c: 0x33 }, { l: &quot;&#x27;&quot;, c: 0x34 }, { l: &quot;Enter&quot;, c: 0x28, w: 2.25 }
-            ],
-            // 下排
-            [
-                { l: &quot;Shift&quot;, mod: 2, w: 2.25 },
-                { l: &quot;Z&quot;, c: 0x1D }, { l: &quot;X&quot;, c: 0x1B }, { l: &quot;C&quot;, c: 0x06 }, { l: &quot;V&quot;, c: 0x19 },
-                { l: &quot;B&quot;, c: 0x05 }, { l: &quot;N&quot;, c: 0x11 }, { l: &quot;M&quot;, c: 0x10 },
-                { l: &quot;,&quot;, c: 0x36 }, { l: &quot;.&quot;, c: 0x37 }, { l: &quot;/&quot;, c: 0x38 },
-                { l: &quot;Shift&quot;, mod: 2, w: 2.75 }
-            ],
-            // 修饰键行
-            [
-                { l: &quot;Ctrl&quot;, mod: 1, w: 1.25 }, { l: &quot;Win&quot;, mod: 8, w: 1.25 }, { l: &quot;Alt&quot;, mod: 4, w: 1.25 },
-                { l: &quot;Space&quot;, c: 0x2C, w: 7.5 },
-                { l: &quot;Alt&quot;, mod: 4, w: 1.25 }, { l: &quot;Win&quot;, mod: 8, w: 1.25 }, { l: &quot;Ctrl&quot;, mod: 1, w: 1.25 }
-            ]
-        ];
-
-        let bleDevice;
-        let keymapCharacteristic;
-        let settingsCharacteristic;
-
-        // 默认键位表（与固件一致）：Q W E R T / A S D F G / Z X C V + 空
-        let keymap = new Uint8Array([
-            0, 0x14,  0, 0x1A,  0, 0x08,  0, 0x15,  0, 0x17,
-            0, 0x04,  0, 0x16,  0, 0x07,  0, 0x09,  0, 0x0A,
-            0, 0x1D,  0, 0x1B,  0, 0x06,  0, 0x19,  0, 0x00
-        ]);
-        let selectedKeyIndex = -1;
-        // 弹窗里正在编辑的内容
-        let modalModifier = 0;
-        let modalKeycode = 0;
-        // 从键盘读回的密码字节，保存设置时原样写回（网页不再设置密码）
-        let storedPassword = new Uint8Array(PASSWORD_SIZE);
-
-        const pad = document.getElementById(&#x27;pad&#x27;);
-        const kb = document.getElementById(&#x27;kb&#x27;);
-        const connectBtn = document.getElementById(&#x27;connect-btn&#x27;);
-        const readBtn = document.getElementById(&#x27;read-btn&#x27;);
-        const writeBtn = document.getElementById(&#x27;write-btn&#x27;);
-        const statusEl = document.getElementById(&#x27;status&#x27;);
-        const editModal = document.getElementById(&#x27;edit-modal&#x27;);
-        const modalBadge = document.getElementById(&#x27;modal-badge&#x27;);
-        const previewText = document.getElementById(&#x27;preview-text&#x27;);
-        const modalSaveBtn = document.getElementById(&#x27;modal-save-btn&#x27;);
-        const modalCancelBtn = document.getElementById(&#x27;modal-cancel-btn&#x27;);
-        const clearBtn = document.getElementById(&#x27;clear-btn&#x27;);
-        const nameInput = document.getElementById(&#x27;ble-name&#x27;);
-        const readSettingsBtn = document.getElementById(&#x27;read-settings-btn&#x27;);
-        const writeSettingsBtn = document.getElementById(&#x27;write-settings-btn&#x27;);
-
-        function setStatus(text, type) {
-            statusEl.textContent = text;
-            statusEl.className = &#x27;status&#x27; + (type ? &#x27; &#x27; + type : &#x27;&#x27;);
-        }
-
-        // 把修正键 + 主键拼成一个可读文字，例如 Ctrl+Shift+A
-        function actionLabel(modifier, keycode) {
-            const mods = [];
-            if (modifier &amp; 1) mods.push(&#x27;Ctrl&#x27;);
-            if (modifier &amp; 2) mods.push(&#x27;Shift&#x27;);
-            if (modifier &amp; 4) mods.push(&#x27;Alt&#x27;);
-            if (modifier &amp; 8) mods.push(&#x27;Win&#x27;);
-            const key = keycode ? (hidKeycodes[keycode] || (&#x27;0x&#x27; + keycode.toString(16).toUpperCase())) : &#x27;&#x27;;
-            return mods.concat(key ? [key] : []).join(&#x27;+&#x27;);
-        }
-
-        function toBytes(dataView) {
-            return new Uint8Array(dataView.buffer, dataView.byteOffset, dataView.byteLength).slice();
-        }
-
-        function bytesToString(bytes) {
-            let end = bytes.indexOf(0);
-            if (end === -1) end = bytes.length;
-            return new TextDecoder().decode(bytes.subarray(0, end));
-        }
-
-        // ---- 渲染实体键盘面板 ----
-        function renderPad() {
-            pad.innerHTML = &#x27;&#x27;;
-            for (let i = 0; i &lt; PAD_KEYS; i++) {
-                const modifier = keymap[i * 2];
-                const keycode = keymap[i * 2 + 1];
-                const label = actionLabel(modifier, keycode);
-
-                const el = document.createElement(&#x27;div&#x27;);
-                el.className = &#x27;pad-key&#x27; + (label ? &#x27;&#x27; : &#x27; empty&#x27;);
-                el.textContent = label || &#x27;—&#x27;;
-                el.addEventListener(&#x27;click&#x27;, () =&gt; openEditModal(i));
-                pad.appendChild(el);
-            }
-        }
-
-        // ---- 构建完整键盘图（只建一次） ----
-        function buildKeyboard() {
-            kb.innerHTML = &#x27;&#x27;;
-            FULL_KEYBOARD.forEach(row =&gt; {
-                const rowEl = document.createElement(&#x27;div&#x27;);
-                rowEl.className = &#x27;kb-row&#x27;;
-                row.forEach(k =&gt; {
-                    const el = document.createElement(&#x27;div&#x27;);
-                    el.className = &#x27;kb-key&#x27;;
-                    el.style.flex = (k.w || 1);
-
-                    if (k.sp) {
-                        el.classList.add(&#x27;kb-spacer&#x27;);
-                    } else if (k.mod != null) {
-                        // 修饰键：点击可多选（切换）
-                        el.classList.add(&#x27;mod&#x27;);
-                        el.textContent = k.l;
-                        el.dataset.mod = k.mod;
-                        el.addEventListener(&#x27;click&#x27;, () =&gt; {
-                            modalModifier ^= k.mod;
-                            updateKbSelection();
-                        });
-                    } else {
-                        // 普通键：点击选为主键，再点一次取消
-                        el.textContent = k.l;
-                        el.dataset.code = k.c;
-                        el.addEventListener(&#x27;click&#x27;, () =&gt; {
-                            modalKeycode = (modalKeycode === k.c) ? 0 : k.c;
-                            updateKbSelection();
-                        });
-                    }
-                    rowEl.appendChild(el);
-                });
-                kb.appendChild(rowEl);
-            });
-        }
-
-        // 根据当前选择刷新键盘高亮 + 预览文字
-        function updateKbSelection() {
-            kb.querySelectorAll(&#x27;.kb-key&#x27;).forEach(el =&gt; {
-                el.classList.remove(&#x27;active&#x27;);
-                if (el.classList.contains(&#x27;mod&#x27;)) {
-                    if (modalModifier &amp; parseInt(el.dataset.mod)) el.classList.add(&#x27;active&#x27;);
-                } else if (el.dataset.code !== undefined) {
-                    if (parseInt(el.dataset.code) === modalKeycode) el.classList.add(&#x27;active&#x27;);
-                }
-            });
-            previewText.textContent = actionLabel(modalModifier, modalKeycode) || &#x27;无&#x27;;
-        }
-
-        function openEditModal(index) {
-            selectedKeyIndex = index;
-            modalModifier = keymap[index * 2];
-            modalKeycode = keymap[index * 2 + 1];
-            const r = Math.floor(index / 5) + 1;
-            const c = (index % 5) + 1;
-            modalBadge.textContent = `第 ${r} 行 · 第 ${c} 列`;
-            updateKbSelection();
-            editModal.style.display = &#x27;flex&#x27;;
-        }
-
-        modalSaveBtn.addEventListener(&#x27;click&#x27;, () =&gt; {
-            keymap[selectedKeyIndex * 2] = modalModifier;
-            keymap[selectedKeyIndex * 2 + 1] = modalKeycode;
-            renderPad();
-            editModal.style.display = &#x27;none&#x27;;
-        });
-        modalCancelBtn.addEventListener(&#x27;click&#x27;, () =&gt; { editModal.style.display = &#x27;none&#x27;; });
-        clearBtn.addEventListener(&#x27;click&#x27;, () =&gt; { modalModifier = 0; modalKeycode = 0; updateKbSelection(); });
-        // 点击遮罩关闭
-        editModal.addEventListener(&#x27;click&#x27;, (e) =&gt; { if (e.target === editModal) editModal.style.display = &#x27;none&#x27;; });
-
-        // ---- 蓝牙连接 ----
-        function setConnectedUI(connected) {
-            readBtn.disabled = !connected;
-            writeBtn.disabled = !connected;
-            readSettingsBtn.disabled = !connected;
-            writeSettingsBtn.disabled = !connected;
-            nameInput.disabled = !connected;
-            connectBtn.textContent = connected ? &#x27;已连接&#x27; : &#x27;连接键盘&#x27;;
-        }
-
-        async function connect() {
-            if (!navigator.bluetooth) {
-                setStatus(&#x27;当前浏览器不支持蓝牙，或页面不是 https/localhost 环境&#x27;, &#x27;err&#x27;);
-                return;
-            }
-            try {
-                setStatus(&#x27;正在请求设备...&#x27;);
-                bleDevice = await navigator.bluetooth.requestDevice({
-                    filters: [{ services: [SERVICE_UUID] }],
-                    optionalServices: [SERVICE_UUID]
-                });
-                bleDevice.addEventListener(&#x27;gattserverdisconnected&#x27;, () =&gt; {
-                    setStatus(&#x27;连接已断开&#x27;, &#x27;err&#x27;);
-                    setConnectedUI(false);
-                });
-
-                setStatus(&#x27;正在连接...&#x27;);
-                const server = await bleDevice.gatt.connect();
-                const service = await server.getPrimaryService(SERVICE_UUID);
-                keymapCharacteristic = await service.getCharacteristic(KEYMAP_CHAR_UUID);
-                settingsCharacteristic = await service.getCharacteristic(SETTINGS_CHAR_UUID);
-
-                setConnectedUI(true);
-                setStatus(&#x27;已连接：&#x27; + (bleDevice.name || &#x27;未命名设备&#x27;), &#x27;ok&#x27;);
-                await readKeymap();
-                await readSettings();
-            } catch (err) {
-                console.error(err);
-                setStatus(&#x27;连接失败：&#x27; + err.message, &#x27;err&#x27;);
-            }
-        }
-
-        // ---- 键位读写 ----
-        async function readKeymap() {
-            if (!keymapCharacteristic) return;
-            const value = await keymapCharacteristic.readValue();
-            keymap.set(toBytes(value).subarray(0, KEYMAP_SIZE));
-            renderPad();
-        }
-
-        async function writeKeymap() {
-            if (!keymapCharacteristic) return;
-            await keymapCharacteristic.writeValue(keymap);
-            setStatus(&#x27;键位已保存到键盘&#x27;, &#x27;ok&#x27;);
-        }
-
-        // ---- 设备设置读写（仅蓝牙名称） ----
-        async function readSettings() {
-            if (!settingsCharacteristic) return;
-            const value = await settingsCharacteristic.readValue();
-            const bytes = toBytes(value);
-            if (bytes.length &lt; SETTINGS_SIZE) return;
-            nameInput.value = bytesToString(bytes.subarray(0, NAME_SIZE));
-            storedPassword = bytes.slice(NAME_SIZE, SETTINGS_SIZE);
-        }
-
-        async function writeSettings() {
-            if (!settingsCharacteristic) return;
-            const buf = new Uint8Array(SETTINGS_SIZE);
-            const enc = new TextEncoder();
-            // 名称最多 31 字节（留一字节给 &#x27;\0&#x27;），密码字段保持原值不变
-            buf.set(enc.encode(nameInput.value).subarray(0, NAME_SIZE - 1), 0);
-            buf.set(storedPassword, NAME_SIZE);
-            await settingsCharacteristic.writeValue(buf);
-            setStatus(&#x27;设置已保存，重启键盘后新名称生效&#x27;, &#x27;ok&#x27;);
-        }
-
-        connectBtn.addEventListener(&#x27;click&#x27;, connect);
-        readBtn.addEventListener(&#x27;click&#x27;, () =&gt; readKeymap().catch(e =&gt; setStatus(&#x27;读取失败：&#x27; + e.message, &#x27;err&#x27;)));
-        writeBtn.addEventListener(&#x27;click&#x27;, () =&gt; writeKeymap().catch(e =&gt; setStatus(&#x27;保存失败：&#x27; + e.message, &#x27;err&#x27;)));
-        readSettingsBtn.addEventListener(&#x27;click&#x27;, () =&gt; readSettings().catch(e =&gt; setStatus(&#x27;读取失败：&#x27; + e.message, &#x27;err&#x27;)));
-        writeSettingsBtn.addEventListener(&#x27;click&#x27;, () =&gt; writeSettings().catch(e =&gt; setStatus(&#x27;保存失败：&#x27; + e.message, &#x27;err&#x27;)));
-
-        buildKeyboard();
-        renderPad();
-    &lt;/script&gt;
-&lt;/body&gt;
-&lt;/html&gt;
-</code></pre></details></section>
+  <section class="sec rv"><div class="sec__head"><h2>Overview<i>概览</i></h2><span>01 / 04</span></div><div class="prose"><p>一块独立小键盘的完整固件骨架：keyboard_scanner 负责按键扫描与消抖，keyboard_config 存键位与参数，ble_keyboard 做 BLE HID 上报，led_control 管灯效，persistent_storage 把配置写进 NVS，掉电不丢。</p><figure class="pshot"><img src="../assets/img/macro-keypad/02.webp?v=f556b288" alt="整机实物：17 键键位标注，功能键与数字键分区，丝印直接做在键帽上" loading="lazy" decoding="async"><figcaption>整机实物：17 键键位标注，功能键与数字键分区，丝印直接做在键帽上</figcaption></figure><p>配套的 config.html 是一个独立配置页：在浏览器里改键位、灯效与参数，生成配置后再写进设备，不必为了改一个键重编固件。</p><figure class="pshot"><img src="../assets/img/macro-keypad/03.webp?v=01fd64ae" alt="背面：XIAO 主控、二极管防鬼键与排针，全部贴片" loading="lazy" decoding="async"><figcaption>背面：XIAO 主控、二极管防鬼键与排针，全部贴片</figcaption></figure><p>整个工程按模块切分，每个模块一对 .cpp/.h，主 .ino 只做初始化与调度，方便后续换成别的键盘布局。</p></div></section>
+<section class="sec rv"><div class="sec__head"><h2>Approach<i>技术路线</i></h2><span>02 / 04</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>配置外置</h4><p>键位与参数进 NVS，配网页改，固件不用动。</p></div></li><li><span class="idx">02</span><div><h4>职责单一</h4><p>扫描 / 配置 / 上报 / 灯效 / 存储五件事互不越界。</p></div></li><li><span class="idx">03</span><div><h4>可复用</h4><p>换一块板子只改扫描与引脚层。</p></div></li></ul><figure class="pshot"><img src="../assets/img/macro-keypad/04.webp?v=530f8117" alt="PCB 正面：轴位与定位孔一次打板，边上是调试用的串口排针" loading="lazy" decoding="async"><figcaption>PCB 正面：轴位与定位孔一次打板，边上是调试用的串口排针</figcaption></figure></section>
+<section class="sec rv"><div class="sec__head"><h2>Modules<i>模块与选型</i></h2><span>03 / 04</span></div><table class="mods"><thead><tr><th>型号 / 模块</th><th>在这台机器上的作用</th></tr></thead><tbody><tr><th>ESP32（BLE）</th><td>HID 键盘 + 配置服务，双模共存</td></tr><tr><th>NVS</th><td>把键值、灯效、层配置写进 Flash，掉电不丢</td></tr><tr><th>config.html</th><td>板端网页配置界面，浏览器里改键值即写 NVS</td></tr><tr><th>扫描 / 配置 / BLE / 灯效 / 存储 五个模块</th><td>各自独立 .cpp，互不越界，便于单独替换</td></tr></tbody></table><dl class="kv kv--wide"><div><dt>主控</dt><dd>ESP32（BLE）</dd></div><div><dt>存储</dt><dd>NVS 持久化</dd></div><div><dt>配置</dt><dd>config.html 网页配置</dd></div><div><dt>模块</dt><dd>scanner / config / ble / led / storage</dd></div></dl><div class="stacklist"><span>ESP32</span><span>BLE HID</span><span>NVS</span><span>C++</span><span>HTML</span></div></section>
+<section class="sec rv"><div class="sec__head"><h2>Result<i>实现效果</i></h2><span>04 / 04</span></div><div class="prose"><p>把“改键”从烧固件变成打开网页：config.html 与固件同源，配置项直接落在 NVS，改完即生效，不用连 IDE。</p><p>模块划分刻意做细：scanner 只管扫描与消抖，led 只管灯效状态机，ble_keyboard 只管 HID 报文，任何一块出问题都能单独定位。</p></div></section>
   
   <div class="pager">
   <a href="one-hand-keyboard.html"><span>← 上一个</span><b>单手和弦键盘</b></a>
@@ -1521,7 +669,6 @@ void storage_load_settings(void* data, size_t size) {
 </div>
   <footer class="foot">
     <span>09 / 2026</span>
-    <a href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">Source ↗</a>
   </footer>
 </main>
 </div>
@@ -1566,27 +713,6 @@ void storage_load_settings(void* data, size_t size) {
       });
     }, {rootMargin:'-20% 0px -60% 0px'});
     secs.forEach(function(s){ io2.observe(s); });
-  }
-
-  /* ---------- 代码复制 ---------- */
-  document.querySelectorAll('.file__copy').forEach(function(btn){
-    btn.addEventListener('click', function(e){
-      e.preventDefault(); e.stopPropagation();
-      var pre = btn.closest('.file').querySelector('pre');
-      if(!pre) return;
-      var txt = pre.innerText;
-      var done = function(){ var o = btn.textContent; btn.textContent = '已复制'; setTimeout(function(){ btn.textContent = o; }, 1400); };
-      if(navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText(txt).then(done, function(){ fallback(txt, done); });
-      } else { fallback(txt, done); }
-    });
-  });
-  function fallback(txt, done){
-    var ta = document.createElement('textarea');
-    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    try{ document.execCommand('copy'); done(); }catch(err){}
-    document.body.removeChild(ta);
   }
 
   /* ---------- 灯箱 ---------- */

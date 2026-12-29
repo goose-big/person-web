@@ -426,6 +426,220 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 
 /* 首屏：整机大图之后接可旋转模型 */
 .phero--model{margin-top:20px}
+
+/* ==================================================================
+   美化增强 · 仅作用于首页页头 / Overview / Directions 与项目详情页内容区
+   首页 Works 项目展示（.filters / .feat / .fcard / .subhd / .wrows / .wrow）保持原样
+   ================================================================== */
+
+/* ---------- 首页页头：浅工程网格 + 蓝色强调 ---------- */
+body.index .hdr{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(680px 320px at 88% 10%,rgba(36,80,216,.075),transparent 72%),
+    linear-gradient(90deg,rgba(36,80,216,.024) 1px,transparent 1px),
+    linear-gradient(rgba(36,80,216,.024) 1px,transparent 1px),
+    #fff;
+  background-size:auto,48px 48px,48px 48px,auto;
+  border-bottom:1px solid var(--line);
+}
+body.index .kicker{
+  display:inline-flex;align-items:center;gap:12px;margin-bottom:22px;
+  color:#5a6474;letter-spacing:.22em;
+}
+body.index .kicker::before{
+  content:"";display:block;width:22px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+}
+body.index .hdr h1{position:relative;font-weight:700}
+body.index .hdr h1::after{
+  content:"";display:block;margin-top:26px;width:72px;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--accent),rgba(36,80,216,.12));
+}
+body.index .hdr h1 span{
+  margin-top:18px;padding-left:16px;border-left:2px solid #cfd8ea;
+  font-size:19px;font-weight:400;color:#6b7482;
+}
+body.index .hdr__lede{
+  margin-top:24px;max-width:58ch;padding-left:18px;border-left:2px solid #d9e2f7;
+  font-size:17px;line-height:1.85;color:#5a6474;
+}
+
+/* ---------- 首页 Overview：主张 + 说明 + 收录标准 ---------- */
+body.index #overview .sec__head{
+  position:relative;margin-bottom:30px;padding-bottom:18px;
+}
+body.index #overview .sec__head::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:96px;height:2px;background:var(--accent);
+}
+body.index #overview .sec__head h2{
+  display:flex;align-items:center;gap:11px;font-weight:600;color:var(--ink);
+}
+body.index #overview .sec__head h2::before{
+  content:"";width:7px;height:7px;border-radius:2px;background:var(--accent);
+}
+body.index #overview .sec__head span{color:var(--accent);font-weight:500}
+body.index #overview .ov-block{
+  position:relative;max-width:84ch;padding:2px 0 2px 28px;
+  border-left:2px solid #dfe7f7;
+}
+body.index #overview .ov-lead{
+  margin:0;font-size:clamp(22px,2.2vw,29px);line-height:1.55;
+  font-weight:600;letter-spacing:-.02em;color:var(--ink);
+}
+body.index #overview .ov-lead b{
+  font-weight:700;color:var(--accent);
+  box-shadow:inset 0 -.28em 0 rgba(36,80,216,.12);
+}
+body.index #overview .ov-note{
+  margin:14px 0 0;max-width:66ch;font-size:16px;line-height:1.95;
+  color:#5a6474;letter-spacing:.01em;
+}
+body.index #overview .ov-tags{
+  display:flex;flex-wrap:wrap;gap:10px 12px;
+  margin:22px 0 0;padding:0;list-style:none;
+}
+body.index #overview .ov-tags li{
+  padding:5px 13px;border:1px solid #e2eaf8;border-radius:999px;
+  font-family:var(--mono);font-size:12px;letter-spacing:.08em;
+  color:#5a6474;background:#f8faff;
+}
+
+/* ---------- 首页 Directions：方向卡片 ---------- */
+body.index #dirs .sec__head{position:relative;padding-bottom:18px}
+body.index #dirs .sec__head::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:96px;height:2px;background:var(--accent);
+}
+body.index #dirs .sec__head h2{display:flex;align-items:center;gap:11px;font-weight:600}
+body.index #dirs .sec__head h2::before{
+  content:"";width:7px;height:7px;border-radius:2px;background:var(--accent);
+}
+body.index #dirs .sec__head span{color:var(--accent);font-weight:500}
+body.index .dir{position:relative;transition:background .28s}
+body.index .dir::before{
+  content:"";position:absolute;left:0;top:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--accent),transparent);opacity:0;transition:opacity .28s;
+}
+body.index .dir:hover{background:#f8faff}
+body.index .dir:hover::before{opacity:1}
+body.index .dir i{color:var(--accent);font-weight:500}
+body.index .dir b{font-size:22px}
+body.index .dir span{color:#5b6472}
+
+/* ---------- 项目详情页：页头 ---------- */
+body:not(.index) .hdr.phdr{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(620px 280px at 90% 8%,rgba(36,80,216,.065),transparent 72%),
+    linear-gradient(90deg,rgba(36,80,216,.022) 1px,transparent 1px),
+    linear-gradient(rgba(36,80,216,.022) 1px,transparent 1px),
+    #fff;
+  background-size:auto,48px 48px,48px 48px,auto;
+}
+body:not(.index) .hdr.phdr .kicker{
+  display:inline-flex;align-items:center;gap:12px;margin-bottom:20px;color:#5a6474;
+}
+body:not(.index) .hdr.phdr .kicker::before{
+  content:"";display:block;width:20px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+}
+body:not(.index) .hdr.phdr h1{font-weight:700;position:relative}
+body:not(.index) .hdr.phdr h1::after{
+  content:"";display:block;margin-top:22px;width:64px;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--accent),rgba(36,80,216,.12));
+}
+body:not(.index) .hdr.phdr .en{color:var(--accent);opacity:.82;margin-top:20px}
+body:not(.index) .hdr.phdr .hdr__lede{
+  margin-top:22px;max-width:74ch;padding-left:20px;border-left:2px solid #d9e2f7;
+  color:#4c5563;
+}
+body:not(.index) .tags span,.stacklist span{transition:all .22s}
+body:not(.index) .tags span:hover,.stacklist span:hover{
+  border-color:#c3d2f7;background:#f4f7ff;color:var(--accent);
+}
+
+/* ---------- 项目详情页：章节标题 ---------- */
+body:not(.index) .sec__head{
+  position:relative;padding-bottom:18px;margin-bottom:34px;
+}
+body:not(.index) .sec__head::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:88px;height:2px;background:var(--accent);
+}
+body:not(.index) .sec__head h2{font-weight:600;color:var(--ink)}
+body:not(.index) .sec__head h2 i{
+  padding:3px 11px;border-radius:999px;background:#f0f4fc;color:#5a6577;
+  font-size:12px;font-weight:400;letter-spacing:.05em;
+}
+body:not(.index) .sec__head span{color:var(--accent);font-weight:500}
+
+/* ---------- 项目详情页：正文与插图 ---------- */
+body:not(.index) .prose p{
+  font-size:19px;line-height:2;color:#313a48;letter-spacing:.004em;
+}
+body:not(.index) .prose b,body:not(.index) .prose strong{
+  color:#14203a;box-shadow:inset 0 -.32em 0 rgba(36,80,216,.13);
+}
+body:not(.index) figure.pshot{margin:34px 0 44px}
+body:not(.index) figure.pshot img{
+  border:1px solid var(--line);border-radius:14px;background:#f4f6fa;
+  box-shadow:0 22px 46px -30px rgba(15,23,42,.34);
+  transition:transform .6s cubic-bezier(.2,.7,.3,1),box-shadow .4s;
+}
+body:not(.index) figure.pshot:hover img{
+  transform:translateY(-2px);box-shadow:0 28px 56px -28px rgba(15,23,42,.36);
+}
+body:not(.index) figure.pshot figcaption{
+  margin-top:12px;padding:0 16px;text-align:center;
+  font-size:13.5px;line-height:1.65;color:#727b8a;
+}
+
+/* ---------- 项目详情页：要点 / 选型表 / 规格 ---------- */
+body:not(.index) .plist li{transition:background .25s}
+body:not(.index) .plist li:hover{background:#f8faff}
+body:not(.index) .plist .idx{
+  display:inline-grid;place-items:center;justify-self:start;align-self:start;
+  width:36px;height:27px;border-radius:7px;background:#eef3ff;
+  color:var(--accent);font-weight:600;letter-spacing:.04em;
+}
+body:not(.index) .plist h4{font-size:19.5px;color:#141c2e}
+body:not(.index) .plist p{color:#566070}
+body:not(.index) .mods thead th{
+  padding:12px 16px;background:#f7f9fc;color:#5a6577;border-bottom:1px solid var(--line);
+}
+body:not(.index) .mods tbody th{padding-left:16px;color:#141c2e}
+body:not(.index) .mods tbody td{padding-left:18px}
+body:not(.index) .mods tbody tr{transition:background .2s}
+body:not(.index) .mods tbody tr:hover{background:#f8faff}
+body:not(.index) .kv--wide dt{color:var(--accent);font-weight:500}
+
+/* ---------- 项目详情页：文档 / 提示 / 上下页 ---------- */
+body:not(.index) .docs li{position:relative;padding-left:26px;transition:color .25s}
+body:not(.index) .docs li::before{
+  content:"\2197";position:absolute;left:0;top:17px;font-family:var(--mono);
+  font-size:13px;color:var(--accent);
+}
+body:not(.index) .docs li:hover{color:var(--accent)}
+body:not(.index) .note{
+  background:#f4f7ff;border:1px solid #e1e9fb;border-left:3px solid var(--accent);
+  border-radius:0 14px 14px 0;color:#42506a;
+}
+body:not(.index) .pager a{transition:all .28s}
+body:not(.index) .pager a:hover{
+  border-color:#b9c8f2;background:#f8faff;
+  box-shadow:0 18px 36px -28px rgba(36,80,216,.42);
+}
+body:not(.index) .pager a span{color:var(--accent)}
+body:not(.index) .file__copy:hover{background:var(--accent);border-color:var(--accent)}
+
+/* ---------- 小屏适配 ---------- */
+@media(max-width:860px){
+  body.index #overview .brief__text{
+    padding:24px 22px 24px 34px;font-size:19px;line-height:1.85;
+  }
+  body.index #overview .brief__text::before{left:8px;top:2px;font-size:48px}
+  body.index .hdr__lede,body:not(.index) .hdr.phdr .hdr__lede{font-size:17.5px}
+  body.index .hdr h1 span{font-size:17px}
+}
 </style>
 
 </head>
@@ -449,1194 +663,7 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 <section class="sec rv"><div class="sec__head"><h2>Modules<i>模块与选型</i></h2><span>03 / 06</span></div><table class="mods"><thead><tr><th>型号 / 模块</th><th>在这台机器上的作用</th></tr></thead><tbody><tr><th>多气体传感器阵列</th><td>每个传感器对不同气体敏感度不同，同一气味下产生差异化响应，构成高维指纹</td></tr><tr><th>3 × ESP32</th><td>采集 / 显示 / 验证三块分工，避免一块板同时扛采样与人机界面</td></tr><tr><th>气泵 + 电磁阀 + 气路</th><td>定量进气、吹扫与基线复位，保证采样可重复</td></tr><tr><th>温湿度补偿</th><td>记录环境温湿度并做补偿，否则响应漂移会被当成气味差异</td></tr><tr><th>继电器 / 5 V、3.3 V 双路供电</th><td>传感器加热丝与逻辑分开供电，避免加热电流拉低逻辑电压</td></tr><tr><th>SolidWorks 壳体</th><td>手持外壳与传感器腔体，进气口与腔体体积影响响应时间</td></tr></tbody></table><dl class="kv kv--wide"><div><dt>对象</dt><dd>动物粪便挥发性气味</dd></div><div><dt>阵列</dt><dd>多气体传感器差异化响应</dd></div><div><dt>处理</dt><dd>基线校正 · 归一化 · 动态特征</dd></div><div><dt>主控</dt><dd>3 × ESP32（采集 / 显示 / 验证）</dd></div><div><dt>结构</dt><dd>SolidWorks 壳体与气路</dd></div></dl><div class="stacklist"><span>ESP32</span><span>气体传感器阵列</span><span>模式识别</span><span>SolidWorks</span><span>Arduino</span></div></section>
 <section class="sec rv"><div class="sec__head"><h2>Circuit / PCB<i>电路与 PCB</i></h2><span>04 / 06</span></div><div class="prose"><p>接线关系围绕“气路先行、电路跟随”来定：气泵与电磁阀的时序决定什么时候读传感器，所以阀控、泵控与采样触发在同一块板上有明确的先后；传感器加热丝单独一路 5 V，逻辑与 ADC 走 3.3 V，两路地在电源入口单点汇合。</p><p>采样端先做基线校正再归一化：每次测量前用洁净空气吹扫记录基线，响应值减去基线再做幅度归一化，最后提取上升时间、恢复时间与稳定值——这三类动态特征比单点浓度更能区分气味组合。</p></div></section>
 <section class="sec rv"><div class="sec__head"><h2>Result<i>实现效果</i></h2><span>05 / 06</span></div><div class="prose"><p>系统把“单变量测量”换成了“高维模式识别”：不再问某一种气体浓度多少，而是把多通道响应当成一个指纹向量，不同健康状态、不同菌群结构在这个空间里落在不同位置。</p><p>硬件与算法是配套设计的：气路保证每次进样条件一致，电路保证多通道同步采样，算法侧才有资格谈基线校正、归一化与动态特征；三块 ESP32 的分工也是为了不让人机界面拖慢采样节拍。</p></div></section>
-<section class="sec rv"><div class="sec__head"><h2>Docs / Code<i>文档与源码</i></h2><span>06 / 06</span></div><ul class="docs docs--wide"><li>气味指纹与 AI 方案说明<span>科学基础、核心问题、理论框架与系统方案</span></li></ul><details class="file" open><summary class="file__bar"><span class="file__name">wt.ino</span><span class="file__note">主采集与显示</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &lt;Wire.h&gt;
-#include &lt;Adafruit_GFX.h&gt;
-#include &lt;Adafruit_SSD1306.h&gt;
-#include &lt;DHT.h&gt;
-#include &lt;SPI.h&gt;
-#include &lt;SD.h&gt;
-
-#define SCREEN_WIDTH 128
-#define SCREEN_HEIGHT 64
-
-#define OLED_SDA 3
-#define OLED_SCL 15
-
-#define BUTTON_PIN 17
-#define button 18
-#define RELAY_PIN 21
-
-#define MQ136_PIN1  1
-#define MQ137_PIN1  2
-#define MQ135_PIN1  4
-#define MQ2_PIN1    5
-
-#define MQ2_PIN2    6
-#define MQ137_PIN2  7
-#define MQ136_PIN2  8
-#define MQ135_PIN2  9
-
-#define DHTPIN       16 
-#define DHTTYPE     DHT11
-DHT dht(DHTPIN, DHTTYPE);
-
-#define SD_CS   39
-#define SD_SCK  40
-#define SD_MOSI 41
-#define SD_MISO 42
-
-SPIClass sdSPI(FSPI);
-
-bool lastState = LOW;
-bool lastStateN = LOW;
-
-Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &amp;Wire, -1);
-unsigned state1 = 0;
-unsigned state2 = 0;
-void setup() {
-  // put your setup code here, to run once:
-
-  Serial.begin(115200);
-  pinMode(BUTTON_PIN, INPUT_PULLUP);
-  pinMode(button,INPUT_PULLUP);
-  pinMode(RELAY_PIN, OUTPUT);
-  digitalWrite(RELAY_PIN, LOW);
-
-  pinMode(MQ136_PIN1, INPUT);
-  pinMode(MQ137_PIN1, INPUT);
-  pinMode(MQ135_PIN1, INPUT);
-  pinMode(MQ2_PIN1, INPUT);
-
-  pinMode(MQ2_PIN2, INPUT);
-  pinMode(MQ137_PIN2, INPUT);
-  pinMode(MQ136_PIN2, INPUT);
-  pinMode(MQ135_PIN2, INPUT);
-
-  dht.begin();
-  sdSPI.begin(SD_SCK, SD_MISO, SD_MOSI, SD_CS);
-  if (!SD.begin(SD_CS, sdSPI, 1000000)) {
-    Serial.println(&quot;Card Mount Failed&quot;);
-    return;
-  }
-  // File file = SD.open(&quot;/test.txt&quot;, FILE_WRITE);
-  // if (file) {
-  //   file.println(&quot;ESP32-S3 SD Test&quot;);
-  //   file.close();
-  //   Serial.println(&quot;写入成功&quot;);
-  // } else {
-  //   Serial.println(&quot;打开文件失败&quot;);
-  // }
-
-
-  Wire.begin(OLED_SDA, OLED_SCL);
-
-  // OLED地址：0x3C（最常见）
-  if (!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
-    Serial.println(&quot;OLED初始化失败&quot;);
-    while (1);
-  }
-}
-
-void loop() {
-  // put your main code here, to run repeatedly:
-  bool state = digitalRead(BUTTON_PIN);
-  if(state1&gt;=13) state1=0;
-  if(state == HIGH &amp;&amp; lastState == LOW) {
-    delay(20);
-    state1++;
-  }
-  lastState=state;
-  // Serial.print(&quot;state1=&quot;);
-  // Serial.print(state1);
-  switch(state1){
-    case 0: 
-    display.clearDisplay();
-
-  display.setTextSize(2);
-  display.setTextColor(WHITE);
-  display.setCursor(10,0);
-  display.println(&quot;1       $&quot;);
-
-  display.setCursor(10,20);
-  display.println(&quot;2       &quot;);
-
-  display.setCursor(10,40);
-  display.println(&quot;3      &quot;);
-
-  display.display();
-  state2 = 1;
-    break;
-
-    case 1:
-  display.clearDisplay();
-
-  display.setTextSize(2);
-  display.setTextColor(WHITE);
-  display.setCursor(10,0);
-  display.println(&quot;1       &quot;);
-
-  display.setCursor(10,20);
-  display.println(&quot;2       $&quot;);
-
-  display.setCursor(10,40);
-  display.println(&quot;3      &quot;);
-
-  display.display();
-  state2 = 2;
-    break;
-
-
-    case 2:
-   display.clearDisplay();
-
-  display.setTextSize(2);
-  display.setTextColor(WHITE);
-  display.setCursor(10,0);
-  display.println(&quot;1       &quot;);
-
-  display.setCursor(10,20);
-  display.println(&quot;2       &quot;);
-
-  display.setCursor(10,40);
-  display.println(&quot;3       $&quot;);
-
-  display.display();
-  state2 = 3;
-    break;
-
-  case 3:
-display.clearDisplay();
-
-  display.setTextSize(2);
-  display.setTextColor(WHITE);
-  display.setCursor(10,0);
-  display.println(&quot;4       $&quot;);
-
-  display.setCursor(10,20);
-  display.println(&quot;5       &quot;);
-
-  display.setCursor(10,40);
-  display.println(&quot;6      &quot;);
-
-  display.display();
-state2 = 4;
-  break;
-
-  case 4:
-display.clearDisplay();
-
-  display.setTextSize(2);
-  display.setTextColor(WHITE);
-  display.setCursor(10,0);
-  display.println(&quot;4       &quot;);
-
-  display.setCursor(10,20);
-  display.println(&quot;5       $&quot;);
-
-  display.setCursor(10,40);
-  display.println(&quot;6      &quot;);
-
-  display.display();
-state2 = 5;
-  break;
-
-  case 5:
- display.clearDisplay();
-
-  display.setTextSize(2);
-  display.setTextColor(WHITE);
-  display.setCursor(10,0);
-  display.println(&quot;4       &quot;);
-
-  display.setCursor(10,20);
-  display.println(&quot;5       &quot;);
-
-  display.setCursor(10,40);
-  display.println(&quot;6       $&quot;);
-
-  display.display();
-  state2 = 6;
-  break;
-
-  case 6:
-display.clearDisplay();
-
-  display.setTextSize(2);
-  display.setTextColor(WHITE);
-  display.setCursor(10,0);
-  display.println(&quot;7       $&quot;);
-
-  display.setCursor(10,20);
-  display.println(&quot;8       &quot;);
-
-  display.setCursor(10,40);
-  display.println(&quot;9      &quot;);
-
-  display.display();
-  state2 = 7;
-  break;
-
-  case 7:
-display.clearDisplay();
-
-  display.setTextSize(2);
-  display.setTextColor(WHITE);
-  display.setCursor(10,0);
-  display.println(&quot;7       &quot;);
-
-  display.setCursor(10,20);
-  display.println(&quot;8       $&quot;);
-
-  display.setCursor(10,40);
-  display.println(&quot;9      &quot;);
-
-  display.display();
-  state2 = 8;
-  break;
-
-  case 8:
-display.clearDisplay();
-
-  display.setTextSize(2);
-  display.setTextColor(WHITE);
-  display.setCursor(10,0);
-  display.println(&quot;7       &quot;);
-
-  display.setCursor(10,20);
-  display.println(&quot;8       &quot;);
-
-  display.setCursor(10,40);
-  display.println(&quot;9       $&quot;);
-
-  display.display();
-  state2 = 9;
-  break;
-
-
-  case 9:
-display.clearDisplay();
-
-  display.setTextSize(2);
-  display.setTextColor(WHITE);
-  display.setCursor(10,0);
-  display.println(&quot;10      $&quot;);
-
-  display.setCursor(10,20);
-  display.println(&quot;11       &quot;);
-
-  display.setCursor(10,40);
-  display.println(&quot;12      &quot;);
-
-  display.display();
-  state2 = 10;
-  break;
-
-  case 10:
-display.clearDisplay();
-
-  display.setTextSize(2);
-  display.setTextColor(WHITE);
-  display.setCursor(10,0);
-  display.println(&quot;10       &quot;);
-
-  display.setCursor(10,20);
-  display.println(&quot;11      $&quot;);
-
-  display.setCursor(10,40);
-  display.println(&quot;12      &quot;);
-
-  display.display();
-  state2 = 11;
-  break;
-
-  case 11:
-  display.clearDisplay();  
-
-  display.setTextSize(2);
-  display.setTextColor(WHITE);
-  display.setCursor(10,0);
-  display.println(&quot;10       &quot;);
-
-  display.setCursor(10,20);
-  display.println(&quot;11       &quot;);
-
-  display.setCursor(10,40);
-  display.println(&quot;12      $&quot;);
-
-  display.display();
-  state2 = 12;
-  break;
-
-  case 12:
-  display.clearDisplay();  
-
-  display.setTextSize(2);
-  display.setTextColor(WHITE);
-  display.setCursor(20,20);
-  display.println(&quot;clear&quot;);
-  display.display();
-  state2 = 13;
-  break;
-  }
-
-  Serial.print(&quot;state2=&quot;);
-  Serial.println(state2);
-
-  bool stateN = digitalRead(button);
-  if(stateN == HIGH &amp;&amp; lastStateN == LOW) {
-    delay(20);
-    if(state2!=13)
-    {
-    digitalWrite(RELAY_PIN, HIGH);
-    display.clearDisplay();  
-
-    display.setTextSize(2);
-    display.setTextColor(WHITE);
-    display.setCursor(20,20);
-    display.println(&quot;start&quot;);
-    display.display();
-    delay(8000);
-    digitalWrite(RELAY_PIN, LOW);
-    }
-
-    float h = dht.readHumidity();      // 湿度
-    float t = dht.readTemperature();   // 摄氏温度
-    File file = SD.open(&quot;/data.csv&quot;, FILE_APPEND);
-    file.print(&quot;Temp:&quot;);
-    file.print(t);
-    file.print(&quot;C,Humi:&quot;);
-    file.print(h);
-    file.println(&quot;%&quot;);
-    file.println(&quot;num,mq-135,mq-136,mq-137,mq-2&quot;);
-    uint16_t num;
-    for(num=0;num&lt;300;num++)
-    {
-      int value1 = analogRead(MQ136_PIN1);
-      int value2 = analogRead(MQ137_PIN1);
-      int value3 = analogRead(MQ135_PIN1);
-      int value4 = analogRead(MQ2_PIN1);
-
-      int value5 = analogRead(MQ2_PIN2);
-      int value6 = analogRead(MQ137_PIN2);
-      int value7 = analogRead(MQ136_PIN2);
-      int value8 = analogRead(MQ135_PIN2);
-
-      int MQ_135 = (value3 + value8)/2;
-      int MQ_136 = (value1 + value7)/2;
-      int MQ_137 = (value2 + value6)/2;
-      int MQ_2 = (value4 + value5)/2;
-
-      switch(state2){ 
-        case 1: 
-          file.print(&quot;1&quot;);
-          file.print(&quot;,&quot;);
-          file.print(MQ_135);
-          file.print(&quot;,&quot;);
-          file.print(MQ_136);
-          file.print(&quot;,&quot;);
-          file.print(MQ_137);
-          file.print(&quot;,&quot;);
-          file.println(MQ_2);
-        break;
-        case 2:
-          file.print(&quot;2&quot;);
-          file.print(&quot;,&quot;);
-          file.print(MQ_135);
-          file.print(&quot;,&quot;);
-          file.print(MQ_136);
-          file.print(&quot;,&quot;);
-          file.print(MQ_137);
-          file.print(&quot;,&quot;);
-          file.println(MQ_2);
-        break;
-        case 3:
-          file.print(&quot;3&quot;);
-          file.print(&quot;,&quot;);
-          file.print(MQ_135);
-          file.print(&quot;,&quot;);
-          file.print(MQ_136);
-          file.print(&quot;,&quot;);
-          file.print(MQ_137);
-          file.print(&quot;,&quot;);
-          file.println(MQ_2);
-        break;
-        case 4:
-          file.print(&quot;4&quot;);
-          file.print(&quot;,&quot;);
-          file.print(MQ_135);
-          file.print(&quot;,&quot;);
-          file.print(MQ_136);
-          file.print(&quot;,&quot;);
-          file.print(MQ_137);
-          file.print(&quot;,&quot;);
-          file.println(MQ_2);
-        break;
-        case 5:
-          file.print(&quot;5&quot;);
-          file.print(&quot;,&quot;);
-          file.print(MQ_135);
-          file.print(&quot;,&quot;);
-          file.print(MQ_136);
-          file.print(&quot;,&quot;);
-          file.print(MQ_137);
-          file.print(&quot;,&quot;);
-          file.println(MQ_2);
-        break;
-        case 6:
-          file.print(&quot;6&quot;);
-          file.print(&quot;,&quot;);
-          file.print(MQ_135);
-          file.print(&quot;,&quot;);
-          file.print(MQ_136);
-          file.print(&quot;,&quot;);
-          file.print(MQ_137);
-          file.print(&quot;,&quot;);
-          file.println(MQ_2);
-        break;
-        case 7:
-          file.print(&quot;7&quot;);
-          file.print(&quot;,&quot;);
-          file.print(MQ_135);
-          file.print(&quot;,&quot;);
-          file.print(MQ_136);
-          file.print(&quot;,&quot;);
-          file.print(MQ_137);
-          file.print(&quot;,&quot;);
-          file.println(MQ_2);
-        break;
-        case 8:
-          file.print(&quot;8&quot;);
-          file.print(&quot;,&quot;);
-          file.print(MQ_135);
-          file.print(&quot;,&quot;);
-          file.print(MQ_136);
-          file.print(&quot;,&quot;);
-          file.print(MQ_137);
-          file.print(&quot;,&quot;);
-          file.println(MQ_2);
-        break;
-        case 9:
-          file.print(&quot;9&quot;);
-          file.print(&quot;,&quot;);
-          file.print(MQ_135);
-          file.print(&quot;,&quot;);
-          file.print(MQ_136);
-          file.print(&quot;,&quot;);
-          file.print(MQ_137);
-          file.print(&quot;,&quot;);
-          file.println(MQ_2);
-        break;
-        case 10:
-          file.print(&quot;10&quot;);
-          file.print(&quot;,&quot;);
-          file.print(MQ_135);
-          file.print(&quot;,&quot;);
-          file.print(MQ_136);
-          file.print(&quot;,&quot;);
-          file.print(MQ_137);
-          file.print(&quot;,&quot;);
-          file.println(MQ_2);
-        break;
-        case 11:
-          file.print(&quot;11&quot;);
-          file.print(&quot;,&quot;);
-          file.print(MQ_135);
-          file.print(&quot;,&quot;);
-          file.print(MQ_136);
-          file.print(&quot;,&quot;);
-          file.print(MQ_137);
-          file.print(&quot;,&quot;);
-          file.println(MQ_2);
-        break;
-        case 12:
-          file.print(&quot;12&quot;);
-          file.print(&quot;,&quot;);
-          file.print(MQ_135);
-          file.print(&quot;,&quot;);
-          file.print(MQ_136);
-          file.print(&quot;,&quot;);
-          file.print(MQ_137);
-          file.print(&quot;,&quot;);
-          file.println(MQ_2);
-        break;
-
-      }
-      delay(50);
-      if(state2==13)break;
-    }
-    file.println();
-    file.close();
-
-    if(state2==13)
-    {
-      // 删除旧文件
-      if (SD.exists(&quot;/data.csv&quot;)) {
-        if (SD.remove(&quot;/data.csv&quot;)) {
-          Serial.println(&quot;/data.csv 删除成功！&quot;);
-        } else {
-          Serial.println(&quot;/data.csv 删除失败！&quot;);
-        }
-      } else {
-        Serial.println(&quot;/data.csv 不存在&quot;);
-      }
-      state1=0;
-    }
-  }
-  lastStateN=stateN;
-}</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">wt2.ino</span><span class="file__note">第二版采集逻辑</span><button class="file__copy" type="button">复制</button></summary><pre><code>#include &lt;Wire.h&gt;
-#include &lt;Adafruit_GFX.h&gt;
-#include &lt;Adafruit_SSD1306.h&gt;
-#include &lt;SPI.h&gt;
-#include &lt;SD.h&gt;
-
-#define SCREEN_WIDTH 128
-#define SCREEN_HEIGHT 64
-
-#define OLED_SDA 3
-#define OLED_SCL 15
-
-#define BUTTON_PIN 17
-#define button 18
-#define RELAY_PIN 21
-
-#define MQ136_PIN1  1
-#define MQ137_PIN1  2
-#define MQ135_PIN1  4
-#define MQ2_PIN1    5
-
-#define MQ2_PIN2    6
-#define MQ137_PIN2  7
-#define MQ136_PIN2  8
-#define MQ135_PIN2  9
-
-#define SD_CS   39
-#define SD_SCK  40
-#define SD_MOSI 41
-#define SD_MISO 42
-
-SPIClass sdSPI(FSPI);
-
-bool lastState = LOW;
-bool lastStateN = LOW;
-
-Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &amp;Wire, -1);
-unsigned state1 = 0;
-unsigned state2 = 0;
-void setup() {
-  // put your setup code here, to run once:
-
-  Serial.begin(115200);
-  delay(1000); // 增加启动延时，等待串口和电源稳定
-  Serial.println(&quot;\n--- 系统开机启动 ---&quot;);
-
-  pinMode(BUTTON_PIN, INPUT_PULLUP);
-  pinMode(button,INPUT_PULLUP);
-  
-  // 继电器初始化，确保开机时气泵处于关闭状态
-  pinMode(RELAY_PIN, OUTPUT);
-  digitalWrite(RELAY_PIN, LOW); // 如果你的MOS板是低电平触发，请把这里改成 HIGH
-  Serial.println(&quot;继电器初始化完成&quot;);
-
-  pinMode(MQ136_PIN1, INPUT);
-  pinMode(MQ137_PIN1, INPUT);
-  pinMode(MQ135_PIN1, INPUT);
-  pinMode(MQ2_PIN1, INPUT);
-
-  pinMode(MQ2_PIN2, INPUT);
-  pinMode(MQ137_PIN2, INPUT);
-  pinMode(MQ136_PIN2, INPUT);
-  pinMode(MQ135_PIN2, INPUT);
-
-  Serial.println(&quot;[调试] 所有引脚初始化完成&quot;);
-
-  Serial.println(&quot;正在初始化 SD 卡...&quot;);
-  Serial.print(&quot;[调试] SD 引脚: SCK=&quot;);
-  Serial.print(SD_SCK);
-  Serial.print(&quot; MISO=&quot;);
-  Serial.print(SD_MISO);
-  Serial.print(&quot; MOSI=&quot;);
-  Serial.print(SD_MOSI);
-  Serial.print(&quot; CS=&quot;);
-  Serial.println(SD_CS);
-
-  sdSPI.begin(SD_SCK, SD_MISO, SD_MOSI, SD_CS);
-  if (!SD.begin(SD_CS, sdSPI, 1000000)) {
-    Serial.println(&quot;[错误] SD 卡挂载失败 (Card Mount Failed)&quot;);
-    Serial.println(&quot;[提示] 请检查 SD 卡是否插入、是否格式化为 FAT32、SPI 引脚接线是否正确&quot;);
-    // return; // 注释掉这行，防止因为没有SD卡导致后续的OLED屏幕无法初始化
-  } else {
-    Serial.println(&quot;[调试] SD 卡挂载成功&quot;);
-  }
-
-
-  Serial.println(&quot;正在初始化 I2C 屏幕...&quot;);
-  Serial.print(&quot;[调试] OLED 引脚: SDA=&quot;);
-  Serial.print(OLED_SDA);
-  Serial.print(&quot; SCL=&quot;);
-  Serial.println(OLED_SCL);
-  Wire.begin(OLED_SDA, OLED_SCL);
-
-  // OLED地址：0x3C（最常见）
-  if (!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
-    Serial.println(&quot;[错误] OLED 初始化失败&quot;);
-    Serial.println(&quot;[提示] 请检查 OLED 接线、I2C 地址(0x3C)是否正确，或运行 I2C 扫描程序&quot;);
-    // while (1); // 注释掉这行，防止因为屏幕问题卡死整个程序
-  } else {
-    Serial.println(&quot;OLED初始化成功&quot;);
-    display.clearDisplay();
-    display.setTextSize(2);
-    display.setTextColor(WHITE);
-    display.setCursor(10,20);
-    display.println(&quot;Ready&quot;);
-    display.display();
-  }
-  Serial.println(&quot;[调试] setup() 初始化完成，进入主循环&quot;);
-}
-
-void loop() {
-  // put your main code here, to run repeatedly:
-  bool state = digitalRead(BUTTON_PIN);
-  if(state == HIGH &amp;&amp; lastState == LOW) {
-    delay(20);
-    state1++;
-    if(state1&gt;=13) state1=0;
-    
-    Serial.println(&quot;\n--- [菜单按键(BUTTON_PIN)] 被按下 ---&quot;);
-    Serial.print(&quot;当前菜单模式 (state1): &quot;);
-    Serial.println(state1);
-    if (state1 &lt;= 11) {
-      Serial.print(&quot;屏幕当前显示并选中: 第 &quot;);
-      Serial.print(state1 + 1);
-      Serial.println(&quot; 项&quot;);
-    } else if (state1 == 12) {
-      Serial.println(&quot;屏幕当前显示并选中: clear&quot;);
-    }
-  }
-  lastState=state;
-  switch(state1){
-    case 0: 
-    display.clearDisplay();
-
-  display.setTextSize(2);
-  display.setTextColor(WHITE);
-  display.setCursor(10,0);
-  display.println(&quot;1       $&quot;);
-
-  display.setCursor(10,20);
-  display.println(&quot;2       &quot;);
-
-  display.setCursor(10,40);
-  display.println(&quot;3      &quot;);
-
-  display.display();
-  state2 = 1;
-    break;
-
-    case 1:
-  display.clearDisplay();
-
-  display.setTextSize(2);
-  display.setTextColor(WHITE);
-  display.setCursor(10,0);
-  display.println(&quot;1       &quot;);
-
-  display.setCursor(10,20);
-  display.println(&quot;2       $&quot;);
-
-  display.setCursor(10,40);
-  display.println(&quot;3      &quot;);
-
-  display.display();
-  state2 = 2;
-    break;
-
-
-    case 2:
-   display.clearDisplay();
-
-  display.setTextSize(2);
-  display.setTextColor(WHITE);
-  display.setCursor(10,0);
-  display.println(&quot;1       &quot;);
-
-  display.setCursor(10,20);
-  display.println(&quot;2       &quot;);
-
-  display.setCursor(10,40);
-  display.println(&quot;3       $&quot;);
-
-  display.display();
-  state2 = 3;
-    break;
-
-  case 3:
-display.clearDisplay();
-
-  display.setTextSize(2);
-  display.setTextColor(WHITE);
-  display.setCursor(10,0);
-  display.println(&quot;4       $&quot;);
-
-  display.setCursor(10,20);
-  display.println(&quot;5       &quot;);
-
-  display.setCursor(10,40);
-  display.println(&quot;6      &quot;);
-
-  display.display();
-state2 = 4;
-  break;
-
-  case 4:
-display.clearDisplay();
-
-  display.setTextSize(2);
-  display.setTextColor(WHITE);
-  display.setCursor(10,0);
-  display.println(&quot;4       &quot;);
-
-  display.setCursor(10,20);
-  display.println(&quot;5       $&quot;);
-
-  display.setCursor(10,40);
-  display.println(&quot;6      &quot;);
-
-  display.display();
-state2 = 5;
-  break;
-
-  case 5:
- display.clearDisplay();
-
-  display.setTextSize(2);
-  display.setTextColor(WHITE);
-  display.setCursor(10,0);
-  display.println(&quot;4       &quot;);
-
-  display.setCursor(10,20);
-  display.println(&quot;5       &quot;);
-
-  display.setCursor(10,40);
-  display.println(&quot;6       $&quot;);
-
-  display.display();
-  state2 = 6;
-  break;
-
-  case 6:
-display.clearDisplay();
-
-  display.setTextSize(2);
-  display.setTextColor(WHITE);
-  display.setCursor(10,0);
-  display.println(&quot;7       $&quot;);
-
-  display.setCursor(10,20);
-  display.println(&quot;8       &quot;);
-
-  display.setCursor(10,40);
-  display.println(&quot;9      &quot;);
-
-  display.display();
-  state2 = 7;
-  break;
-
-  case 7:
-display.clearDisplay();
-
-  display.setTextSize(2);
-  display.setTextColor(WHITE);
-  display.setCursor(10,0);
-  display.println(&quot;7       &quot;);
-
-  display.setCursor(10,20);
-  display.println(&quot;8       $&quot;);
-
-  display.setCursor(10,40);
-  display.println(&quot;9      &quot;);
-
-  display.display();
-  state2 = 8;
-  break;
-
-  case 8:
-display.clearDisplay();
-
-  display.setTextSize(2);
-  display.setTextColor(WHITE);
-  display.setCursor(10,0);
-  display.println(&quot;7       &quot;);
-
-  display.setCursor(10,20);
-  display.println(&quot;8       &quot;);
-
-  display.setCursor(10,40);
-  display.println(&quot;9       $&quot;);
-
-  display.display();
-  state2 = 9;
-  break;
-
-
-  case 9:
-display.clearDisplay();
-
-  display.setTextSize(2);
-  display.setTextColor(WHITE);
-  display.setCursor(10,0);
-  display.println(&quot;10      $&quot;);
-
-  display.setCursor(10,20);
-  display.println(&quot;11       &quot;);
-
-  display.setCursor(10,40);
-  display.println(&quot;12      &quot;);
-
-  display.display();
-  state2 = 10;
-  break;
-
-  case 10:
-display.clearDisplay();
-
-  display.setTextSize(2);
-  display.setTextColor(WHITE);
-  display.setCursor(10,0);
-  display.println(&quot;10       &quot;);
-
-  display.setCursor(10,20);
-  display.println(&quot;11      $&quot;);
-
-  display.setCursor(10,40);
-  display.println(&quot;12      &quot;);
-
-  display.display();
-  state2 = 11;
-  break;
-
-  case 11:
-  display.clearDisplay();  
-
-  display.setTextSize(2);
-  display.setTextColor(WHITE);
-  display.setCursor(10,0);
-  display.println(&quot;10       &quot;);
-
-  display.setCursor(10,20);
-  display.println(&quot;11       &quot;);
-
-  display.setCursor(10,40);
-  display.println(&quot;12      $&quot;);
-
-  display.display();
-  state2 = 12;
-  break;
-
-  case 12:
-  display.clearDisplay();  
-
-  display.setTextSize(2);
-
-  display.setTextColor(WHITE);
-  display.setCursor(20,20);
-  display.println(&quot;clear&quot;);
-  display.display();
-  state2 = 13;
-  break;
-  }
-
-  bool stateN = digitalRead(button);
-  if(stateN == HIGH &amp;&amp; lastStateN == LOW) {
-    delay(20);
-    
-    Serial.println(&quot;\n--- [确认/执行按键(button)] 被按下 ---&quot;);
-    Serial.print(&quot;当前执行模式 (state2): &quot;);
-    Serial.println(state2);
-    
-    if(state2!=13)
-    {
-    Serial.println(&quot;屏幕当前显示: start (开始采集数据...)&quot;);
-    Serial.println(&quot;[调试] 继电器打开 (气泵启动)，RELAY_PIN=HIGH&quot;);
-    digitalWrite(RELAY_PIN, HIGH);
-    display.clearDisplay();  
-
-    display.setTextSize(2);
-    display.setTextColor(WHITE);
-    display.setCursor(20,20);
-    display.println(&quot;start&quot;);
-    display.display();
-    delay(8000);
-    digitalWrite(RELAY_PIN, LOW);
-    Serial.println(&quot;[调试] 继电器关闭 (气泵停止)，RELAY_PIN=LOW&quot;);
-    }
-
-    File file = SD.open(&quot;/data.csv&quot;, FILE_APPEND);
-    if (file) {
-      file.println(&quot;num,mq-135,mq-136,mq-137,mq-2&quot;);
-      Serial.println(&quot;[调试] 已打开 /data.csv 并写入表头&quot;);
-    } else {
-      Serial.println(&quot;[错误] 无法打开 /data.csv 进行追加写入 (Failed to open file for appending)&quot;);
-      Serial.println(&quot;[提示] 请确认 SD 卡已挂载、卡内有足够空间、/data.csv 可写&quot;);
-    }
-    uint16_t num;
-    for(num=0;num&lt;300;num++)
-    {
-      int value1 = analogRead(MQ136_PIN1);
-      int value2 = analogRead(MQ137_PIN1);
-      int value3 = analogRead(MQ135_PIN1);
-      int value4 = analogRead(MQ2_PIN1);
-
-      int value5 = analogRead(MQ2_PIN2);
-      int value6 = analogRead(MQ137_PIN2);
-      int value7 = analogRead(MQ136_PIN2);
-      int value8 = analogRead(MQ135_PIN2);
-
-      int MQ_135 = (value3 + value8)/2;
-      int MQ_136 = (value1 + value7)/2;
-      int MQ_137 = (value2 + value6)/2;
-      int MQ_2 = (value4 + value5)/2;
-
-      if (state2 &gt;= 1 &amp;&amp; state2 &lt;= 12) {
-        if (file) {
-          file.print(state2);
-          file.print(&quot;,&quot;);
-          file.print(MQ_135);
-          file.print(&quot;,&quot;);
-          file.print(MQ_136);
-          file.print(&quot;,&quot;);
-          file.print(MQ_137);
-          file.print(&quot;,&quot;);
-          file.println(MQ_2);
-        }
-        Serial.println(String(state2) + &quot;,&quot; + String(MQ_135) + &quot;,&quot; + String(MQ_136) + &quot;,&quot; + String(MQ_137) + &quot;,&quot; + String(MQ_2));
-      }
-      delay(50);
-      if(state2==13)break;
-    }
-    Serial.print(&quot;[调试] 采集循环结束，共采集 &quot;);
-    Serial.print(num);
-    Serial.println(&quot; 组数据&quot;);
-    if (file) {
-      file.println();
-      file.close();
-      Serial.println(&quot;[调试] /data.csv 已关闭保存&quot;);
-    }
-
-    if(state2==13)
-    {
-      Serial.println(&quot;执行动作: 清除旧文件 (clear)&quot;);
-      // 删除旧文件
-      if (SD.exists(&quot;/data.csv&quot;)) {
-        if (SD.remove(&quot;/data.csv&quot;)) {
-          Serial.println(&quot;/data.csv 删除成功！&quot;);
-        } else {
-          Serial.println(&quot;/data.csv 删除失败！&quot;);
-        }
-      } else {
-        Serial.println(&quot;/data.csv 不存在&quot;);
-      }
-      state1=0;
-    }
-  }
-  lastStateN=stateN;
-}</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">model.ino</span><span class="file__note">模型侧验证程序</span><button class="file__copy" type="button">复制</button></summary><pre><code>
-#define ODOR_SENSOR_COUNT 4
-#define ODOR_LABEL_COUNT 4
-
-
-static const float SCALER_MEAN[ODOR_SENSOR_COUNT] = {
-    1.181884095f, 1.237009785f, 1.154226237f, 1.187044187f
-};
-
-static const float SCALER_SCALE[ODOR_SENSOR_COUNT] = {
-    0.7608637562f, 0.7417664422f, 0.7859401888f, 0.7207632953f
-};
-
-/* Each row corresponds to label_1 through label_4. */
-static const float WEIGHTS[ODOR_LABEL_COUNT][ODOR_SENSOR_COUNT] = {
-    {
-        6.003629263f, -0.824689431f, -0.5442455765f, -0.4286479756f
-    },
-    {
-        -0.6306511432f, 6.045675706f, -0.9094111312f, -0.4775723466f
-    },
-    {
-        -0.4293081756f, -0.513391718f, 5.925257089f, -0.9276662698f
-    },
-    {
-        -0.9520320469f, -0.5348873499f, -0.6256886866f, 6.200181378f
-    }
-};
-
-static const float BIAS[ODOR_LABEL_COUNT] = {
-    -2.027036483f, -2.245857933f, -2.182892057f, -2.54373676f
-};
-
-void odor_detect(
-    const float input[ODOR_SENSOR_COUNT],
-    int present[ODOR_LABEL_COUNT],
-    float scores[ODOR_LABEL_COUNT]
-) {
-    float scaled[ODOR_SENSOR_COUNT];
-    for (int sensor = 0; sensor &lt; ODOR_SENSOR_COUNT; ++sensor) {
-        scaled[sensor] = (input[sensor] - SCALER_MEAN[sensor]) / SCALER_SCALE[sensor];
-    }
-    for (int label = 0; label &lt; ODOR_LABEL_COUNT; ++label) {
-        float score = BIAS[label];
-        for (int sensor = 0; sensor &lt; ODOR_SENSOR_COUNT; ++sensor) {
-            score += WEIGHTS[label][sensor] * scaled[sensor];
-        }
-        scores[label] = score;
-        present[label] = score &gt;= 0.0f ? 1 : 0;
-    }
-}
-
-
-
-
-#include &lt;Wire.h&gt;
-#include &lt;Adafruit_GFX.h&gt;
-#include &lt;Adafruit_SSD1306.h&gt;
-#include &lt;DHT.h&gt;
-#include &lt;SPI.h&gt;
-
-#define SCREEN_WIDTH 128
-#define SCREEN_HEIGHT 64
-
-#define OLED_SDA 3
-#define OLED_SCL 15
-
-#define BUTTON_PIN 17
-#define button 18
-#define RELAY_PIN 21
-
-#define MQ136_PIN1  1
-#define MQ137_PIN1  2
-#define MQ135_PIN1  4
-#define MQ2_PIN1    5
-
-#define MQ2_PIN2    6
-#define MQ137_PIN2  7
-#define MQ136_PIN2  8
-#define MQ135_PIN2  9
-
-#define DHTPIN       16 
-#define DHTTYPE     DHT11
-DHT dht(DHTPIN, DHTTYPE);
-
-
-
-bool lastState = LOW;
-bool lastStateN = LOW;
-
-Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &amp;Wire, -1);
-unsigned state1 = 0;
-unsigned state2 = 0;
-void setup() {
-  // put your setup code here, to run once:
-
-  Serial.begin(115200);
-  pinMode(BUTTON_PIN, INPUT_PULLUP);
-  pinMode(button,INPUT_PULLUP);
-  pinMode(RELAY_PIN, OUTPUT);
-  digitalWrite(RELAY_PIN, LOW);
-
-  pinMode(MQ136_PIN1, INPUT);
-  pinMode(MQ137_PIN1, INPUT);
-  pinMode(MQ135_PIN1, INPUT);
-  pinMode(MQ2_PIN1, INPUT);
-
-  pinMode(MQ2_PIN2, INPUT);
-  pinMode(MQ137_PIN2, INPUT);
-  pinMode(MQ136_PIN2, INPUT);
-  pinMode(MQ135_PIN2, INPUT);
-
-  dht.begin();
-
-
-
-
-  Wire.begin(OLED_SDA, OLED_SCL);
-
-  // OLED地址：0x3C（最常见）
-  if (!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
-    Serial.println(&quot;OLED初始化失败&quot;);
-    while (1);
-  }
-  display.clearDisplay(); 
-  display.display();
-}
-
-
-int present[ODOR_LABEL_COUNT];
-float scores[ODOR_LABEL_COUNT];
-void loop() {
-  bool stateN = digitalRead(button);
-  if(stateN == HIGH &amp;&amp; lastStateN == LOW) {
-    delay(20);
-    digitalWrite(RELAY_PIN, HIGH);
-    display.clearDisplay();  
-
-    display.setTextSize(2);
-    display.setTextColor(WHITE);
-    display.setCursor(20,20);
-    display.println(&quot;start&quot;);
-    display.display();
-    delay(8000);
-    digitalWrite(RELAY_PIN, LOW);
-    float h = dht.readHumidity();      // 湿度
-    float t = dht.readTemperature();   // 摄氏温度
-
-    float value1 = analogRead(MQ136_PIN1);
-    float value2 = analogRead(MQ137_PIN1);
-    float value3 = analogRead(MQ135_PIN1);
-    float value4 = analogRead(MQ2_PIN1);
-
-    float value5 = analogRead(MQ2_PIN2);
-    float value6 = analogRead(MQ137_PIN2);
-    float value7 = analogRead(MQ136_PIN2);
-    float value8 = analogRead(MQ135_PIN2);
-
-    float MQ_135 = (value3 + value8)/2;
-    float MQ_136 = (value1 + value7)/2;
-    float MQ_137 = (value2 + value6)/2;
-    float MQ_2 = (value4 + value5)/2;
-    float sensor_data[ODOR_SENSOR_COUNT] = {
-      MQ_135,
-      MQ_136,
-      MQ_137,
-      MQ_2
-    };
-    odor_detect(sensor_data,present,scores);
-
-    display.clearDisplay();  
-
-    display.setTextSize(1);
-    display.setTextColor(WHITE);
-    display.setCursor(0,0);
-    display.print(present[0]);
-    display.print(&quot;  &quot;);
-    display.println(scores[0]);
-
-    display.setCursor(0,15);
-    display.print(present[1]);
-    display.print(&quot;  &quot;);
-    display.println(scores[1]);
-
-    display.setCursor(0,30);
-    display.print(present[2]);
-    display.print(&quot;  &quot;);
-    display.println(scores[2]);
-
-    display.setCursor(0,45);
-    display.print(present[3]);
-    display.print(&quot;  &quot;);
-    display.println(scores[3]);
-    display.display();
-
-  }
-  lastStateN=stateN;
-}</code></pre></details></section>
+<section class="sec rv"><div class="sec__head"><h2>Docs<i>文档资料</i></h2><span>06 / 06</span></div><ul class="docs docs--wide"><li>气味指纹与 AI 方案说明<span>科学基础、核心问题、理论框架与系统方案</span></li></ul></section>
   <p class="note rv">三维壳体与气路模型为 SLDPRT / STEP 工程文件，未作为代码入库。</p>
   <div class="pager">
   <a href="bms-6s.html"><span>← 上一个</span><b>6S 锂电池多参数监测与温升预报</b></a>
@@ -1644,7 +671,6 @@ void loop() {
 </div>
   <footer class="foot">
     <span>16 / 2026</span>
-    <a href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">Source ↗</a>
   </footer>
 </main>
 </div>
@@ -1689,27 +715,6 @@ void loop() {
       });
     }, {rootMargin:'-20% 0px -60% 0px'});
     secs.forEach(function(s){ io2.observe(s); });
-  }
-
-  /* ---------- 代码复制 ---------- */
-  document.querySelectorAll('.file__copy').forEach(function(btn){
-    btn.addEventListener('click', function(e){
-      e.preventDefault(); e.stopPropagation();
-      var pre = btn.closest('.file').querySelector('pre');
-      if(!pre) return;
-      var txt = pre.innerText;
-      var done = function(){ var o = btn.textContent; btn.textContent = '已复制'; setTimeout(function(){ btn.textContent = o; }, 1400); };
-      if(navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText(txt).then(done, function(){ fallback(txt, done); });
-      } else { fallback(txt, done); }
-    });
-  });
-  function fallback(txt, done){
-    var ta = document.createElement('textarea');
-    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    try{ document.execCommand('copy'); done(); }catch(err){}
-    document.body.removeChild(ta);
   }
 
   /* ---------- 灯箱 ---------- */

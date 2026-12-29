@@ -426,6 +426,220 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 
 /* 首屏：整机大图之后接可旋转模型 */
 .phero--model{margin-top:20px}
+
+/* ==================================================================
+   美化增强 · 仅作用于首页页头 / Overview / Directions 与项目详情页内容区
+   首页 Works 项目展示（.filters / .feat / .fcard / .subhd / .wrows / .wrow）保持原样
+   ================================================================== */
+
+/* ---------- 首页页头：浅工程网格 + 蓝色强调 ---------- */
+body.index .hdr{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(680px 320px at 88% 10%,rgba(36,80,216,.075),transparent 72%),
+    linear-gradient(90deg,rgba(36,80,216,.024) 1px,transparent 1px),
+    linear-gradient(rgba(36,80,216,.024) 1px,transparent 1px),
+    #fff;
+  background-size:auto,48px 48px,48px 48px,auto;
+  border-bottom:1px solid var(--line);
+}
+body.index .kicker{
+  display:inline-flex;align-items:center;gap:12px;margin-bottom:22px;
+  color:#5a6474;letter-spacing:.22em;
+}
+body.index .kicker::before{
+  content:"";display:block;width:22px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+}
+body.index .hdr h1{position:relative;font-weight:700}
+body.index .hdr h1::after{
+  content:"";display:block;margin-top:26px;width:72px;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--accent),rgba(36,80,216,.12));
+}
+body.index .hdr h1 span{
+  margin-top:18px;padding-left:16px;border-left:2px solid #cfd8ea;
+  font-size:19px;font-weight:400;color:#6b7482;
+}
+body.index .hdr__lede{
+  margin-top:24px;max-width:58ch;padding-left:18px;border-left:2px solid #d9e2f7;
+  font-size:17px;line-height:1.85;color:#5a6474;
+}
+
+/* ---------- 首页 Overview：主张 + 说明 + 收录标准 ---------- */
+body.index #overview .sec__head{
+  position:relative;margin-bottom:30px;padding-bottom:18px;
+}
+body.index #overview .sec__head::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:96px;height:2px;background:var(--accent);
+}
+body.index #overview .sec__head h2{
+  display:flex;align-items:center;gap:11px;font-weight:600;color:var(--ink);
+}
+body.index #overview .sec__head h2::before{
+  content:"";width:7px;height:7px;border-radius:2px;background:var(--accent);
+}
+body.index #overview .sec__head span{color:var(--accent);font-weight:500}
+body.index #overview .ov-block{
+  position:relative;max-width:84ch;padding:2px 0 2px 28px;
+  border-left:2px solid #dfe7f7;
+}
+body.index #overview .ov-lead{
+  margin:0;font-size:clamp(22px,2.2vw,29px);line-height:1.55;
+  font-weight:600;letter-spacing:-.02em;color:var(--ink);
+}
+body.index #overview .ov-lead b{
+  font-weight:700;color:var(--accent);
+  box-shadow:inset 0 -.28em 0 rgba(36,80,216,.12);
+}
+body.index #overview .ov-note{
+  margin:14px 0 0;max-width:66ch;font-size:16px;line-height:1.95;
+  color:#5a6474;letter-spacing:.01em;
+}
+body.index #overview .ov-tags{
+  display:flex;flex-wrap:wrap;gap:10px 12px;
+  margin:22px 0 0;padding:0;list-style:none;
+}
+body.index #overview .ov-tags li{
+  padding:5px 13px;border:1px solid #e2eaf8;border-radius:999px;
+  font-family:var(--mono);font-size:12px;letter-spacing:.08em;
+  color:#5a6474;background:#f8faff;
+}
+
+/* ---------- 首页 Directions：方向卡片 ---------- */
+body.index #dirs .sec__head{position:relative;padding-bottom:18px}
+body.index #dirs .sec__head::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:96px;height:2px;background:var(--accent);
+}
+body.index #dirs .sec__head h2{display:flex;align-items:center;gap:11px;font-weight:600}
+body.index #dirs .sec__head h2::before{
+  content:"";width:7px;height:7px;border-radius:2px;background:var(--accent);
+}
+body.index #dirs .sec__head span{color:var(--accent);font-weight:500}
+body.index .dir{position:relative;transition:background .28s}
+body.index .dir::before{
+  content:"";position:absolute;left:0;top:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--accent),transparent);opacity:0;transition:opacity .28s;
+}
+body.index .dir:hover{background:#f8faff}
+body.index .dir:hover::before{opacity:1}
+body.index .dir i{color:var(--accent);font-weight:500}
+body.index .dir b{font-size:22px}
+body.index .dir span{color:#5b6472}
+
+/* ---------- 项目详情页：页头 ---------- */
+body:not(.index) .hdr.phdr{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(620px 280px at 90% 8%,rgba(36,80,216,.065),transparent 72%),
+    linear-gradient(90deg,rgba(36,80,216,.022) 1px,transparent 1px),
+    linear-gradient(rgba(36,80,216,.022) 1px,transparent 1px),
+    #fff;
+  background-size:auto,48px 48px,48px 48px,auto;
+}
+body:not(.index) .hdr.phdr .kicker{
+  display:inline-flex;align-items:center;gap:12px;margin-bottom:20px;color:#5a6474;
+}
+body:not(.index) .hdr.phdr .kicker::before{
+  content:"";display:block;width:20px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+}
+body:not(.index) .hdr.phdr h1{font-weight:700;position:relative}
+body:not(.index) .hdr.phdr h1::after{
+  content:"";display:block;margin-top:22px;width:64px;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--accent),rgba(36,80,216,.12));
+}
+body:not(.index) .hdr.phdr .en{color:var(--accent);opacity:.82;margin-top:20px}
+body:not(.index) .hdr.phdr .hdr__lede{
+  margin-top:22px;max-width:74ch;padding-left:20px;border-left:2px solid #d9e2f7;
+  color:#4c5563;
+}
+body:not(.index) .tags span,.stacklist span{transition:all .22s}
+body:not(.index) .tags span:hover,.stacklist span:hover{
+  border-color:#c3d2f7;background:#f4f7ff;color:var(--accent);
+}
+
+/* ---------- 项目详情页：章节标题 ---------- */
+body:not(.index) .sec__head{
+  position:relative;padding-bottom:18px;margin-bottom:34px;
+}
+body:not(.index) .sec__head::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:88px;height:2px;background:var(--accent);
+}
+body:not(.index) .sec__head h2{font-weight:600;color:var(--ink)}
+body:not(.index) .sec__head h2 i{
+  padding:3px 11px;border-radius:999px;background:#f0f4fc;color:#5a6577;
+  font-size:12px;font-weight:400;letter-spacing:.05em;
+}
+body:not(.index) .sec__head span{color:var(--accent);font-weight:500}
+
+/* ---------- 项目详情页：正文与插图 ---------- */
+body:not(.index) .prose p{
+  font-size:19px;line-height:2;color:#313a48;letter-spacing:.004em;
+}
+body:not(.index) .prose b,body:not(.index) .prose strong{
+  color:#14203a;box-shadow:inset 0 -.32em 0 rgba(36,80,216,.13);
+}
+body:not(.index) figure.pshot{margin:34px 0 44px}
+body:not(.index) figure.pshot img{
+  border:1px solid var(--line);border-radius:14px;background:#f4f6fa;
+  box-shadow:0 22px 46px -30px rgba(15,23,42,.34);
+  transition:transform .6s cubic-bezier(.2,.7,.3,1),box-shadow .4s;
+}
+body:not(.index) figure.pshot:hover img{
+  transform:translateY(-2px);box-shadow:0 28px 56px -28px rgba(15,23,42,.36);
+}
+body:not(.index) figure.pshot figcaption{
+  margin-top:12px;padding:0 16px;text-align:center;
+  font-size:13.5px;line-height:1.65;color:#727b8a;
+}
+
+/* ---------- 项目详情页：要点 / 选型表 / 规格 ---------- */
+body:not(.index) .plist li{transition:background .25s}
+body:not(.index) .plist li:hover{background:#f8faff}
+body:not(.index) .plist .idx{
+  display:inline-grid;place-items:center;justify-self:start;align-self:start;
+  width:36px;height:27px;border-radius:7px;background:#eef3ff;
+  color:var(--accent);font-weight:600;letter-spacing:.04em;
+}
+body:not(.index) .plist h4{font-size:19.5px;color:#141c2e}
+body:not(.index) .plist p{color:#566070}
+body:not(.index) .mods thead th{
+  padding:12px 16px;background:#f7f9fc;color:#5a6577;border-bottom:1px solid var(--line);
+}
+body:not(.index) .mods tbody th{padding-left:16px;color:#141c2e}
+body:not(.index) .mods tbody td{padding-left:18px}
+body:not(.index) .mods tbody tr{transition:background .2s}
+body:not(.index) .mods tbody tr:hover{background:#f8faff}
+body:not(.index) .kv--wide dt{color:var(--accent);font-weight:500}
+
+/* ---------- 项目详情页：文档 / 提示 / 上下页 ---------- */
+body:not(.index) .docs li{position:relative;padding-left:26px;transition:color .25s}
+body:not(.index) .docs li::before{
+  content:"\2197";position:absolute;left:0;top:17px;font-family:var(--mono);
+  font-size:13px;color:var(--accent);
+}
+body:not(.index) .docs li:hover{color:var(--accent)}
+body:not(.index) .note{
+  background:#f4f7ff;border:1px solid #e1e9fb;border-left:3px solid var(--accent);
+  border-radius:0 14px 14px 0;color:#42506a;
+}
+body:not(.index) .pager a{transition:all .28s}
+body:not(.index) .pager a:hover{
+  border-color:#b9c8f2;background:#f8faff;
+  box-shadow:0 18px 36px -28px rgba(36,80,216,.42);
+}
+body:not(.index) .pager a span{color:var(--accent)}
+body:not(.index) .file__copy:hover{background:var(--accent);border-color:var(--accent)}
+
+/* ---------- 小屏适配 ---------- */
+@media(max-width:860px){
+  body.index #overview .brief__text{
+    padding:24px 22px 24px 34px;font-size:19px;line-height:1.85;
+  }
+  body.index #overview .brief__text::before{left:8px;top:2px;font-size:48px}
+  body.index .hdr__lede,body:not(.index) .hdr.phdr .hdr__lede{font-size:17.5px}
+  body.index .hdr h1 span{font-size:17px}
+}
 </style>
 
 </head>
@@ -444,77 +658,10 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 <div class="phero"><figure class="pshot pshot--crop" style="margin:0"><img src="../assets/img/web-builder/01.webp?v=465bc533" alt="工具界面：左侧板块库、中间画布、右侧属性与外观面板" fetchpriority="high" decoding="async"><figcaption>工具界面：左侧板块库、中间画布、右侧属性与外观面板</figcaption></figure></div>
 
 <main class="main">
-  <section class="sec rv"><div class="sec__head"><h2>Overview<i>概览</i></h2><span>01 / 05</span></div><div class="prose"><p>需求很硬：只有一个 HTML 文件，不联网、不装任何东西、不上传任何内容，双击就能生成网页。所有逻辑都在浏览器里跑。</p><figure class="pshot"><img src="../assets/img/web-builder/02.webp?v=13870523" alt="工具输出：一键生成的纯静态示例网页" loading="lazy" decoding="async"><figcaption>工具输出：一键生成的纯静态示例网页</figcaption></figure><p>交互模型是“板块实例”：一个页面由若干板块组成，板块可以拖动排序、复制，图片直接 Ctrl+V 粘贴进来就能用，不必先存文件再选路径。</p><p>可调的东西都摊在面板上：板块数量、颜色、位置、圆角或方角、内容与背景填充方式；内置汇报、数据展示、个人博客等模板，选一个改内容比从空白开始快得多。</p><p>导出是纯静态 HTML——生成的文件不带任何脚本依赖，扔到任意服务器或 GitHub Pages 都能开。保存地址可以选择，也可以交给浏览器下载。</p></div></section>
-<section class="sec rv"><div class="sec__head"><h2>Approach<i>技术路线</i></h2><span>02 / 05</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>单文件交付</h4><p>一个 .html 就是全部，拷到 U 盘、发微信都能用。</p></div></li><li><span class="idx">02</span><div><h4>粘贴即用图</h4><p>不用管理素材目录，图片在文档里。</p></div></li><li><span class="idx">03</span><div><h4>板块级编辑</h4><p>拖动、复制、删除都在板块粒度上，不碰代码。</p></div></li><li><span class="idx">04</span><div><h4>导出即静态</h4><p>产物没有依赖，直接可部署。</p></div></li></ul></section>
-<section class="sec rv"><div class="sec__head"><h2>Modules<i>模块与选型</i></h2><span>03 / 05</span></div><table class="mods"><thead><tr><th>型号 / 模块</th><th>在这台机器上的作用</th></tr></thead><tbody><tr><th>单文件 HTML</th><td>整个工具就是一个 .html，双击即开，不需要安装任何运行时</td></tr><tr><th>区块拼装</th><td>导航、内容容器、交互反馈、辅助功能等板块可拖拽、可复制粘贴图片</td></tr><tr><th>样式参数</th><td>板块数量、颜色、位置、圆角/方角、内容与背景图填充都在面板里调</td></tr><tr><th>模板</th><td>汇报、数据展示、个人博客三套骨架，起手不用从空白页开始</td></tr></tbody></table><dl class="kv kv--wide"><div><dt>形态</dt><dd>单文件 HTML</dd></div><div><dt>依赖</dt><dd>0</dd></div><div><dt>网络</dt><dd>完全离线</dd></div><div><dt>输出</dt><dd>静态 HTML</dd></div><div><dt>模板</dt><dd>汇报 · 数据展示 · 博客</dd></div></dl><div class="stacklist"><span>HTML</span><span>CSS</span><span>JavaScript</span></div></section>
-<section class="sec rv"><div class="sec__head"><h2>Result<i>实现效果</i></h2><span>04 / 05</span></div><div class="prose"><p>输出的是纯静态 HTML：生成完直接拿去部署，不依赖这套工具本身；图片以 base64 或相对路径填充，把文件拷走也能打开。</p><p>完全离线是硬约束：全程不联网、不调 AI，所有计算都在浏览器里完成，适合机房或无网环境。</p></div></section>
-<section class="sec rv"><div class="sec__head"><h2>Source<i>源码</i></h2><span>05 / 05</span></div><div class="filedl"><span>网页生成工具.html · 完整工具（单文件） · 130 KB</span><a href="../assets/code/web-builder/网页生成工具.html" download>下载 ↗</a></div><details class="file"><summary class="file__bar"><span class="file__name">示例网页.html</span><span class="file__note">用工具生成的示例产物</span><button class="file__copy" type="button">复制</button></summary><pre><code>&lt;!doctype html&gt;
-&lt;html lang=&quot;zh-CN&quot;&gt;
-&lt;head&gt;
-&lt;meta charset=&quot;utf-8&quot;&gt;
-&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
-&lt;title&gt;主动康复鞋垫系统 · 阶段性说明&lt;/title&gt;
-&lt;style&gt;
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:#f7f8ff;color:#1f2733;
- font-family:&quot;Microsoft YaHei&quot;,&quot;PingFang SC&quot;,&quot;Segoe UI&quot;,system-ui,sans-serif;
- font-size:15px;line-height:1.8}
-a{color:#3b5bdb;text-decoration:none}.wrap{max-width:980px;margin:0 auto;padding:0 22px 60px}
-.hero{background:linear-gradient(125deg,#3b5bdb,#7048e8);color:#fff;padding:52px 22px 46px;margin-bottom:26px}
-.hero .inner{max-width:980px;margin:0 auto}
-.hero h1{margin:0 0 10px;font-size:32px;line-height:1.35;letter-spacing:.5px}
-.hero p{margin:0;opacity:.93;font-size:15px}
-.meta{margin-top:20px;display:flex;flex-wrap:wrap;gap:9px}
-.meta span{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.38);
- border-radius:999px;padding:4px 12px;font-size:12.5px}
-.toc{background:#fff;border:1px solid #eef2ff;border-left:4px solid #3b5bdb;
- border-radius:12px;padding:16px 18px;margin-bottom:24px;display:flex;flex-wrap:wrap;gap:8px 14px;
- align-items:center;box-shadow:0 2px 10px rgba(30,45,90,.05)}
-.toc strong{margin-right:6px;font-size:13px;color:#3b5bdb}
-.toc a{background:#eef2ff;border-radius:7px;padding:4px 10px;font-size:12.5px}
-.toc a:hover{background:#3b5bdb;color:#fff}
-.kwgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:26px}
-.kwc{background:#fff;border:1px solid #eef2ff;border-top:3px solid #3b5bdb;
- border-radius:10px;padding:14px 16px;box-shadow:0 2px 10px rgba(30,45,90,.05)}
-.kwc.miss{border-top-color:#b8c0cf;background:#fbfcfd}
-.kwc-t{font-size:16px;font-weight:700;margin-bottom:7px}
-.kwc-d{font-size:13px;color:#5b6475;min-height:56px}
-.kwc-b{display:inline-block;margin-top:8px;font-size:11.5px;color:#3b5bdb;
- background:#eef2ff;border-radius:999px;padding:2px 9px}
-.kwc.miss .kwc-b{color:#6b7280;background:#eef0f4}
-.geninfo{background:#eef2ff;border-radius:10px;padding:11px 15px;font-size:13px;margin-bottom:26px}
-.sec{background:#fff;border:1px solid #eef2ff;border-radius:12px;margin-bottom:14px;
- padding:0 18px 4px;box-shadow:0 2px 10px rgba(30,45,90,.04)}
-.sec summary{cursor:pointer;list-style:none;padding:15px 0;display:flex;align-items:center;gap:12px;
- font-size:16px;border-bottom:1px solid #eef2ff}
-.sec summary::-webkit-details-marker{display:none}
-.sec summary::after{content:&quot;展开 / 收起&quot;;margin-left:auto;font-size:11.5px;color:#929bad;font-weight:400}
-.idx{width:28px;height:28px;flex:none;border-radius:8px;background:#3b5bdb;color:#fff;
- display:grid;place-items:center;font-size:12px;font-weight:700}
-.sec.extra .idx{background:#7048e8}
-.tag{font-size:11.5px;font-weight:400;color:#3b5bdb;background:#eef2ff;
- border-radius:999px;padding:2px 9px;margin-left:2px}
-.sec ol{margin:14px 0 16px;padding-left:22px}
-.sec li{margin:8px 0;font-size:14px}
-.lead{font-size:13.5px;color:#5b6475;margin:14px 0 0}
-.bars{margin:6px 0 16px}
-.bar{display:flex;align-items:center;gap:10px;font-size:12.5px;margin:7px 0}
-.bar span{width:110px;flex:none;color:#5b6475}
-.bar i{display:block;height:11px;border-radius:6px;background:linear-gradient(90deg,#3b5bdb,#7048e8)}
-.bar b{font-size:12px}
-footer{border-top:1px solid #eef2ff;margin-top:34px;padding-top:18px;font-size:12.5px;color:#7a8394;line-height:1.9}
-footer .dis{margin-top:8px;color:#939bad}
-@media(max-width:640px){.hero h1{font-size:24px}.wrap{padding:0 14px 40px}.hero{padding:36px 14px}}
-@media print{.toc{display:none}.sec summary::after{display:none}}
-&lt;/style&gt;
-&lt;/head&gt;
-&lt;body&gt;
-&lt;header class=&quot;hero&quot;&gt;&lt;div class=&quot;inner&quot;&gt;&lt;h1&gt;主动康复鞋垫系统 · 阶段性说明&lt;/h1&gt;&lt;p&gt;根据关键词由本地词库生成的页面骨架&lt;/p&gt;&lt;div class=&quot;meta&quot;&gt;&lt;span&gt;关键词 5 个&lt;/span&gt;&lt;span&gt;命中词库 5 个&lt;/span&gt;&lt;span&gt;模板 实验记录&lt;/span&gt;&lt;span&gt;生成于 2026-12-15 16:59&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/header&gt;
-&lt;div class=&quot;wrap&quot;&gt;&lt;nav class=&quot;toc&quot;&gt;&lt;strong&gt;目录&lt;/strong&gt;&lt;a href=&quot;#s1&quot;&gt;实验目的&lt;/a&gt;&lt;a href=&quot;#s2&quot;&gt;设备与材料&lt;/a&gt;&lt;a href=&quot;#s3&quot;&gt;实验步骤&lt;/a&gt;&lt;a href=&quot;#s4&quot;&gt;数据记录&lt;/a&gt;&lt;a href=&quot;#s5&quot;&gt;现象与问题&lt;/a&gt;&lt;a href=&quot;#s6&quot;&gt;结论与待办&lt;/a&gt;&lt;a href=&quot;#x0&quot;&gt;专题 · 鞋垫&lt;/a&gt;&lt;a href=&quot;#x1&quot;&gt;专题 · 足底压力&lt;/a&gt;&lt;a href=&quot;#x2&quot;&gt;专题 · 六通道&lt;/a&gt;&lt;a href=&quot;#x3&quot;&gt;专题 · 阈值判定&lt;/a&gt;&lt;a href=&quot;#x4&quot;&gt;专题 · 可视化&lt;/a&gt;&lt;/nav&gt;&lt;div class=&quot;kwgrid&quot;&gt;&lt;div class=&quot;kwc hit&quot;&gt;&lt;div class=&quot;kwc-t&quot;&gt;鞋垫&lt;/div&gt;&lt;div class=&quot;kwc-d&quot;&gt;围绕鞋垫的感知与干预链路，先把样件、固定方式与场次编号统一，再谈数据比较。&lt;/div&gt;&lt;div class=&quot;kwc-b&quot;&gt;已匹配词库&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;kwc hit&quot;&gt;&lt;div class=&quot;kwc-t&quot;&gt;足底压力&lt;/div&gt;&lt;div class=&quot;kwc-d&quot;&gt;足底压力的采集要先锁定有效帧门控与量程，否则跨日结果不可比。&lt;/div&gt;&lt;div class=&quot;kwc-b&quot;&gt;已匹配词库&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;kwc hit&quot;&gt;&lt;div class=&quot;kwc-t&quot;&gt;六通道&lt;/div&gt;&lt;div class=&quot;kwc-d&quot;&gt;六通道逐点核对是联调第一步，确认通道与位置一一对应后再开始正式采集。&lt;/div&gt;&lt;div class=&quot;kwc-b&quot;&gt;已匹配词库&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;kwc hit&quot;&gt;&lt;div class=&quot;kwc-t&quot;&gt;阈值判定&lt;/div&gt;&lt;div class=&quot;kwc-d&quot;&gt;阈值判定的规则必须在首日锁定并存档，后续场次只做回放、不再改公式。&lt;/div&gt;&lt;div class=&quot;kwc-b&quot;&gt;已匹配词库&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;kwc hit&quot;&gt;&lt;div class=&quot;kwc-t&quot;&gt;可视化&lt;/div&gt;&lt;div class=&quot;kwc-d&quot;&gt;可视化平台只负责接收与渲染，判定与换算留在下位机，界面不参与阈值决策。&lt;/div&gt;&lt;div class=&quot;kwc-b&quot;&gt;已匹配词库&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;geninfo&quot;&gt;命中词库 &lt;b&gt;5/5&lt;/b&gt; 个关键词；全部要点均来自本地词库。&lt;/div&gt;&lt;details class=&quot;sec&quot; open id=&quot;s1&quot;&gt;&lt;summary&gt;&lt;span class=&quot;idx&quot;&gt;01&lt;/span&gt;&lt;b&gt;实验目的&lt;/b&gt;&lt;span class=&quot;tag&quot;&gt;鞋垫&lt;/span&gt;&lt;/summary&gt;&lt;ol&gt;&lt;li&gt;明确 鞋垫 的范围、对象与边界，避免后续口径漂移&lt;/li&gt;&lt;li&gt;整理 鞋垫 相关的现有资料与前提条件，逐条标注来源&lt;/li&gt;&lt;li&gt;说明本页关注 鞋垫 的哪个具体问题，以及不覆盖哪些内容&lt;/li&gt;&lt;/ol&gt;&lt;/details&gt;&lt;details class=&quot;sec&quot; open id=&quot;s2&quot;&gt;&lt;summary&gt;&lt;span class=&quot;idx&quot;&gt;02&lt;/span&gt;&lt;b&gt;设备与材料&lt;/b&gt;&lt;span class=&quot;tag&quot;&gt;足底压力&lt;/span&gt;&lt;/summary&gt;&lt;ol&gt;&lt;li&gt;核对 足底压力 的器材清单、连接关系与供电条件&lt;/li&gt;&lt;li&gt;记录 足底压力 的环境条件与干扰因素，必要时附照片或截图&lt;/li&gt;&lt;li&gt;确认 足底压力 的安全边界与停止条件，先做低风险验证&lt;/li&gt;&lt;/ol&gt;&lt;/details&gt;&lt;details class=&quot;sec&quot; open id=&quot;s3&quot;&gt;&lt;summary&gt;&lt;span class=&quot;idx&quot;&gt;03&lt;/span&gt;&lt;b&gt;实验步骤&lt;/b&gt;&lt;span class=&quot;tag&quot;&gt;六通道&lt;/span&gt;&lt;/summary&gt;&lt;ol&gt;&lt;li&gt;为 六通道 建立可复用的步骤与记录格式，保证跨场次可比&lt;/li&gt;&lt;li&gt;列出 六通道 所需的设备、参数与配置，并做版本留痕&lt;/li&gt;&lt;li&gt;在正式记录前先做一次 六通道 的联调或预跑，确认链路完整&lt;/li&gt;&lt;/ol&gt;&lt;/details&gt;&lt;details class=&quot;sec&quot; open id=&quot;s4&quot;&gt;&lt;summary&gt;&lt;span class=&quot;idx&quot;&gt;04&lt;/span&gt;&lt;b&gt;数据记录&lt;/b&gt;&lt;span class=&quot;tag&quot;&gt;阈值判定&lt;/span&gt;&lt;/summary&gt;&lt;ol&gt;&lt;li&gt;统一 阈值判定 的采样频率、单位与命名规则，不混用口径&lt;/li&gt;&lt;li&gt;对 阈值判定 的缺失值单独标记，不按 0 填充、不静默丢弃&lt;/li&gt;&lt;li&gt;为 阈值判定 保留原始记录与处理后的结果两份，便于回溯&lt;/li&gt;&lt;/ol&gt;&lt;/details&gt;&lt;details class=&quot;sec&quot; open id=&quot;s5&quot;&gt;&lt;summary&gt;&lt;span class=&quot;idx&quot;&gt;05&lt;/span&gt;&lt;b&gt;现象与问题&lt;/b&gt;&lt;span class=&quot;tag&quot;&gt;可视化&lt;/span&gt;&lt;/summary&gt;&lt;ol&gt;&lt;li&gt;描述 可视化 观察到的现象，区分事实记录与推测解释&lt;/li&gt;&lt;li&gt;列出 可视化 的异常情形及其触发条件，附对应处理动作&lt;/li&gt;&lt;li&gt;把 可视化 的结论限定在本次数据能支持的范围内&lt;/li&gt;&lt;/ol&gt;&lt;/details&gt;&lt;details class=&quot;sec&quot; open id=&quot;s6&quot;&gt;&lt;summary&gt;&lt;span class=&quot;idx&quot;&gt;06&lt;/span&gt;&lt;b&gt;结论与待办&lt;/b&gt;&lt;span class=&quot;tag&quot;&gt;鞋垫&lt;/span&gt;&lt;/summary&gt;&lt;ol&gt;&lt;li&gt;给出 鞋垫 的下一步动作、责任人与可检查的完成标志&lt;/li&gt;&lt;li&gt;记录 鞋垫 尚未解决的问题，作为后续场次或版本的输入&lt;/li&gt;&lt;li&gt;约定 鞋垫 的复核方式与归档位置，方便日后重跑&lt;/li&gt;&lt;/ol&gt;&lt;/details&gt;&lt;details class=&quot;sec extra&quot; open id=&quot;x0&quot;&gt;&lt;summary&gt;&lt;span class=&quot;idx&quot;&gt;专&lt;/span&gt;&lt;b&gt;专题 · 鞋垫&lt;/b&gt;&lt;span class=&quot;tag&quot;&gt;词库条目&lt;/span&gt;&lt;/summary&gt;&lt;p class=&quot;lead&quot;&gt;围绕鞋垫的感知与干预链路，先把样件、固定方式与场次编号统一，再谈数据比较。&lt;/p&gt;&lt;ol&gt;&lt;li&gt;固定鞋垫的样件编号与穿戴条件，跨场次保持一致&lt;/li&gt;&lt;li&gt;记录鞋垫的尺码、鞋袜与系带方式，避免额外变量&lt;/li&gt;&lt;li&gt;每场首尾做可见的校准动作，便于视频与波形对齐&lt;/li&gt;&lt;/ol&gt;&lt;/details&gt;&lt;details class=&quot;sec extra&quot; open id=&quot;x1&quot;&gt;&lt;summary&gt;&lt;span class=&quot;idx&quot;&gt;专&lt;/span&gt;&lt;b&gt;专题 · 足底压力&lt;/b&gt;&lt;span class=&quot;tag&quot;&gt;词库条目&lt;/span&gt;&lt;/summary&gt;&lt;p class=&quot;lead&quot;&gt;足底压力的采集要先锁定有效帧门控与量程，否则跨日结果不可比。&lt;/p&gt;&lt;ol&gt;&lt;li&gt;明确足底压力的采样频率、量程与单位，写入记录表&lt;/li&gt;&lt;li&gt;定义有效帧门控，剔除悬空与抬脚过渡帧&lt;/li&gt;&lt;li&gt;缺失帧单独标记，不按 0 处理、不静默补值&lt;/li&gt;&lt;/ol&gt;&lt;/details&gt;&lt;details class=&quot;sec extra&quot; open id=&quot;x2&quot;&gt;&lt;summary&gt;&lt;span class=&quot;idx&quot;&gt;专&lt;/span&gt;&lt;b&gt;专题 · 六通道&lt;/b&gt;&lt;span class=&quot;tag&quot;&gt;词库条目&lt;/span&gt;&lt;/summary&gt;&lt;p class=&quot;lead&quot;&gt;六通道逐点核对是联调第一步，确认通道与位置一一对应后再开始正式采集。&lt;/p&gt;&lt;ol&gt;&lt;li&gt;逐点轻压核对六通道的显示与保存，留一段测试记录&lt;/li&gt;&lt;li&gt;记录六通道每个通道对应的部位与线序&lt;/li&gt;&lt;li&gt;拆装复测一次，确认六通道的固定方式不影响读数&lt;/li&gt;&lt;/ol&gt;&lt;/details&gt;&lt;details class=&quot;sec extra&quot; open id=&quot;x3&quot;&gt;&lt;summary&gt;&lt;span class=&quot;idx&quot;&gt;专&lt;/span&gt;&lt;b&gt;专题 · 阈值判定&lt;/b&gt;&lt;span class=&quot;tag&quot;&gt;词库条目&lt;/span&gt;&lt;/summary&gt;&lt;p class=&quot;lead&quot;&gt;阈值判定的规则必须在首日锁定并存档，后续场次只做回放、不再改公式。&lt;/p&gt;&lt;ol&gt;&lt;li&gt;记录阈值判定所用的固件版本、公式与触地门槛&lt;/li&gt;&lt;li&gt;记录阈值判定的连续越界帧数与事件合并口径&lt;/li&gt;&lt;li&gt;首日用参考分布定出阈值判定，后几日锁定不变&lt;/li&gt;&lt;/ol&gt;&lt;/details&gt;&lt;details class=&quot;sec extra&quot; open id=&quot;x4&quot;&gt;&lt;summary&gt;&lt;span class=&quot;idx&quot;&gt;专&lt;/span&gt;&lt;b&gt;专题 · 可视化&lt;/b&gt;&lt;span class=&quot;tag&quot;&gt;词库条目&lt;/span&gt;&lt;/summary&gt;&lt;p class=&quot;lead&quot;&gt;可视化平台只负责接收与渲染，判定与换算留在下位机，界面不参与阈值决策。&lt;/p&gt;&lt;ol&gt;&lt;li&gt;确认可视化的监听地址与端口，避免两个程序抢占&lt;/li&gt;&lt;li&gt;确认可视化的数据包长度、帧头与解包方式&lt;/li&gt;&lt;li&gt;保留一次无硬件的自检记录，证明可视化链路可用&lt;/li&gt;&lt;/ol&gt;&lt;/details&gt;&lt;footer&gt;&lt;div&gt;归档位置：C://Users//Administrator//Desktop//网页生成工具//输出&lt;/div&gt;&lt;div&gt;生成时间：2026-12-15 16:59　·　模板：实验记录　·　主题：靛蓝&lt;/div&gt;&lt;div class=&quot;dis&quot;&gt;本页由「离线网页生成工具」生成：内容来自本地词库的检索与句式套用，不含 AI、不联网。要点为内容骨架，请按实际情况核对修改后再对外使用。&lt;/div&gt;&lt;div&gt;署名：课题组&lt;/div&gt;&lt;/footer&gt;
-&lt;/div&gt;
-&lt;/body&gt;
-&lt;/html&gt;</code></pre></details></section>
+  <section class="sec rv"><div class="sec__head"><h2>Overview<i>概览</i></h2><span>01 / 04</span></div><div class="prose"><p>需求很硬：只有一个 HTML 文件，不联网、不装任何东西、不上传任何内容，双击就能生成网页。所有逻辑都在浏览器里跑。</p><figure class="pshot"><img src="../assets/img/web-builder/02.webp?v=13870523" alt="工具输出：一键生成的纯静态示例网页" loading="lazy" decoding="async"><figcaption>工具输出：一键生成的纯静态示例网页</figcaption></figure><p>交互模型是“板块实例”：一个页面由若干板块组成，板块可以拖动排序、复制，图片直接 Ctrl+V 粘贴进来就能用，不必先存文件再选路径。</p><p>可调的东西都摊在面板上：板块数量、颜色、位置、圆角或方角、内容与背景填充方式；内置汇报、数据展示、个人博客等模板，选一个改内容比从空白开始快得多。</p><p>导出是纯静态 HTML——生成的文件不带任何脚本依赖，扔到任意服务器或 GitHub Pages 都能开。保存地址可以选择，也可以交给浏览器下载。</p></div></section>
+<section class="sec rv"><div class="sec__head"><h2>Approach<i>技术路线</i></h2><span>02 / 04</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>单文件交付</h4><p>一个 .html 就是全部，拷到 U 盘、发微信都能用。</p></div></li><li><span class="idx">02</span><div><h4>粘贴即用图</h4><p>不用管理素材目录，图片在文档里。</p></div></li><li><span class="idx">03</span><div><h4>板块级编辑</h4><p>拖动、复制、删除都在板块粒度上，不碰代码。</p></div></li><li><span class="idx">04</span><div><h4>导出即静态</h4><p>产物没有依赖，直接可部署。</p></div></li></ul></section>
+<section class="sec rv"><div class="sec__head"><h2>Modules<i>模块与选型</i></h2><span>03 / 04</span></div><table class="mods"><thead><tr><th>型号 / 模块</th><th>在这台机器上的作用</th></tr></thead><tbody><tr><th>单文件 HTML</th><td>整个工具就是一个 .html，双击即开，不需要安装任何运行时</td></tr><tr><th>区块拼装</th><td>导航、内容容器、交互反馈、辅助功能等板块可拖拽、可复制粘贴图片</td></tr><tr><th>样式参数</th><td>板块数量、颜色、位置、圆角/方角、内容与背景图填充都在面板里调</td></tr><tr><th>模板</th><td>汇报、数据展示、个人博客三套骨架，起手不用从空白页开始</td></tr></tbody></table><dl class="kv kv--wide"><div><dt>形态</dt><dd>单文件 HTML</dd></div><div><dt>依赖</dt><dd>0</dd></div><div><dt>网络</dt><dd>完全离线</dd></div><div><dt>输出</dt><dd>静态 HTML</dd></div><div><dt>模板</dt><dd>汇报 · 数据展示 · 博客</dd></div></dl><div class="stacklist"><span>HTML</span><span>CSS</span><span>JavaScript</span></div></section>
+<section class="sec rv"><div class="sec__head"><h2>Result<i>实现效果</i></h2><span>04 / 04</span></div><div class="prose"><p>输出的是纯静态 HTML：生成完直接拿去部署，不依赖这套工具本身；图片以 base64 或相对路径填充，把文件拷走也能打开。</p><p>完全离线是硬约束：全程不联网、不调 AI，所有计算都在浏览器里完成，适合机房或无网环境。</p></div></section>
   
   <div class="pager">
   <a href="campus-lms.html"><span>← 上一个</span><b>校园课业通</b></a>
@@ -522,7 +669,6 @@ footer .dis{margin-top:8px;color:#939bad}
 </div>
   <footer class="foot">
     <span>20 / 2026</span>
-    <a href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">Source ↗</a>
   </footer>
 </main>
 </div>
@@ -567,27 +713,6 @@ footer .dis{margin-top:8px;color:#939bad}
       });
     }, {rootMargin:'-20% 0px -60% 0px'});
     secs.forEach(function(s){ io2.observe(s); });
-  }
-
-  /* ---------- 代码复制 ---------- */
-  document.querySelectorAll('.file__copy').forEach(function(btn){
-    btn.addEventListener('click', function(e){
-      e.preventDefault(); e.stopPropagation();
-      var pre = btn.closest('.file').querySelector('pre');
-      if(!pre) return;
-      var txt = pre.innerText;
-      var done = function(){ var o = btn.textContent; btn.textContent = '已复制'; setTimeout(function(){ btn.textContent = o; }, 1400); };
-      if(navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText(txt).then(done, function(){ fallback(txt, done); });
-      } else { fallback(txt, done); }
-    });
-  });
-  function fallback(txt, done){
-    var ta = document.createElement('textarea');
-    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    try{ document.execCommand('copy'); done(); }catch(err){}
-    document.body.removeChild(ta);
   }
 
   /* ---------- 灯箱 ---------- */

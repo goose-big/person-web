@@ -426,6 +426,220 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 
 /* 首屏：整机大图之后接可旋转模型 */
 .phero--model{margin-top:20px}
+
+/* ==================================================================
+   美化增强 · 仅作用于首页页头 / Overview / Directions 与项目详情页内容区
+   首页 Works 项目展示（.filters / .feat / .fcard / .subhd / .wrows / .wrow）保持原样
+   ================================================================== */
+
+/* ---------- 首页页头：浅工程网格 + 蓝色强调 ---------- */
+body.index .hdr{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(680px 320px at 88% 10%,rgba(36,80,216,.075),transparent 72%),
+    linear-gradient(90deg,rgba(36,80,216,.024) 1px,transparent 1px),
+    linear-gradient(rgba(36,80,216,.024) 1px,transparent 1px),
+    #fff;
+  background-size:auto,48px 48px,48px 48px,auto;
+  border-bottom:1px solid var(--line);
+}
+body.index .kicker{
+  display:inline-flex;align-items:center;gap:12px;margin-bottom:22px;
+  color:#5a6474;letter-spacing:.22em;
+}
+body.index .kicker::before{
+  content:"";display:block;width:22px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+}
+body.index .hdr h1{position:relative;font-weight:700}
+body.index .hdr h1::after{
+  content:"";display:block;margin-top:26px;width:72px;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--accent),rgba(36,80,216,.12));
+}
+body.index .hdr h1 span{
+  margin-top:18px;padding-left:16px;border-left:2px solid #cfd8ea;
+  font-size:19px;font-weight:400;color:#6b7482;
+}
+body.index .hdr__lede{
+  margin-top:24px;max-width:58ch;padding-left:18px;border-left:2px solid #d9e2f7;
+  font-size:17px;line-height:1.85;color:#5a6474;
+}
+
+/* ---------- 首页 Overview：主张 + 说明 + 收录标准 ---------- */
+body.index #overview .sec__head{
+  position:relative;margin-bottom:30px;padding-bottom:18px;
+}
+body.index #overview .sec__head::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:96px;height:2px;background:var(--accent);
+}
+body.index #overview .sec__head h2{
+  display:flex;align-items:center;gap:11px;font-weight:600;color:var(--ink);
+}
+body.index #overview .sec__head h2::before{
+  content:"";width:7px;height:7px;border-radius:2px;background:var(--accent);
+}
+body.index #overview .sec__head span{color:var(--accent);font-weight:500}
+body.index #overview .ov-block{
+  position:relative;max-width:84ch;padding:2px 0 2px 28px;
+  border-left:2px solid #dfe7f7;
+}
+body.index #overview .ov-lead{
+  margin:0;font-size:clamp(22px,2.2vw,29px);line-height:1.55;
+  font-weight:600;letter-spacing:-.02em;color:var(--ink);
+}
+body.index #overview .ov-lead b{
+  font-weight:700;color:var(--accent);
+  box-shadow:inset 0 -.28em 0 rgba(36,80,216,.12);
+}
+body.index #overview .ov-note{
+  margin:14px 0 0;max-width:66ch;font-size:16px;line-height:1.95;
+  color:#5a6474;letter-spacing:.01em;
+}
+body.index #overview .ov-tags{
+  display:flex;flex-wrap:wrap;gap:10px 12px;
+  margin:22px 0 0;padding:0;list-style:none;
+}
+body.index #overview .ov-tags li{
+  padding:5px 13px;border:1px solid #e2eaf8;border-radius:999px;
+  font-family:var(--mono);font-size:12px;letter-spacing:.08em;
+  color:#5a6474;background:#f8faff;
+}
+
+/* ---------- 首页 Directions：方向卡片 ---------- */
+body.index #dirs .sec__head{position:relative;padding-bottom:18px}
+body.index #dirs .sec__head::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:96px;height:2px;background:var(--accent);
+}
+body.index #dirs .sec__head h2{display:flex;align-items:center;gap:11px;font-weight:600}
+body.index #dirs .sec__head h2::before{
+  content:"";width:7px;height:7px;border-radius:2px;background:var(--accent);
+}
+body.index #dirs .sec__head span{color:var(--accent);font-weight:500}
+body.index .dir{position:relative;transition:background .28s}
+body.index .dir::before{
+  content:"";position:absolute;left:0;top:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--accent),transparent);opacity:0;transition:opacity .28s;
+}
+body.index .dir:hover{background:#f8faff}
+body.index .dir:hover::before{opacity:1}
+body.index .dir i{color:var(--accent);font-weight:500}
+body.index .dir b{font-size:22px}
+body.index .dir span{color:#5b6472}
+
+/* ---------- 项目详情页：页头 ---------- */
+body:not(.index) .hdr.phdr{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(620px 280px at 90% 8%,rgba(36,80,216,.065),transparent 72%),
+    linear-gradient(90deg,rgba(36,80,216,.022) 1px,transparent 1px),
+    linear-gradient(rgba(36,80,216,.022) 1px,transparent 1px),
+    #fff;
+  background-size:auto,48px 48px,48px 48px,auto;
+}
+body:not(.index) .hdr.phdr .kicker{
+  display:inline-flex;align-items:center;gap:12px;margin-bottom:20px;color:#5a6474;
+}
+body:not(.index) .hdr.phdr .kicker::before{
+  content:"";display:block;width:20px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+}
+body:not(.index) .hdr.phdr h1{font-weight:700;position:relative}
+body:not(.index) .hdr.phdr h1::after{
+  content:"";display:block;margin-top:22px;width:64px;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--accent),rgba(36,80,216,.12));
+}
+body:not(.index) .hdr.phdr .en{color:var(--accent);opacity:.82;margin-top:20px}
+body:not(.index) .hdr.phdr .hdr__lede{
+  margin-top:22px;max-width:74ch;padding-left:20px;border-left:2px solid #d9e2f7;
+  color:#4c5563;
+}
+body:not(.index) .tags span,.stacklist span{transition:all .22s}
+body:not(.index) .tags span:hover,.stacklist span:hover{
+  border-color:#c3d2f7;background:#f4f7ff;color:var(--accent);
+}
+
+/* ---------- 项目详情页：章节标题 ---------- */
+body:not(.index) .sec__head{
+  position:relative;padding-bottom:18px;margin-bottom:34px;
+}
+body:not(.index) .sec__head::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:88px;height:2px;background:var(--accent);
+}
+body:not(.index) .sec__head h2{font-weight:600;color:var(--ink)}
+body:not(.index) .sec__head h2 i{
+  padding:3px 11px;border-radius:999px;background:#f0f4fc;color:#5a6577;
+  font-size:12px;font-weight:400;letter-spacing:.05em;
+}
+body:not(.index) .sec__head span{color:var(--accent);font-weight:500}
+
+/* ---------- 项目详情页：正文与插图 ---------- */
+body:not(.index) .prose p{
+  font-size:19px;line-height:2;color:#313a48;letter-spacing:.004em;
+}
+body:not(.index) .prose b,body:not(.index) .prose strong{
+  color:#14203a;box-shadow:inset 0 -.32em 0 rgba(36,80,216,.13);
+}
+body:not(.index) figure.pshot{margin:34px 0 44px}
+body:not(.index) figure.pshot img{
+  border:1px solid var(--line);border-radius:14px;background:#f4f6fa;
+  box-shadow:0 22px 46px -30px rgba(15,23,42,.34);
+  transition:transform .6s cubic-bezier(.2,.7,.3,1),box-shadow .4s;
+}
+body:not(.index) figure.pshot:hover img{
+  transform:translateY(-2px);box-shadow:0 28px 56px -28px rgba(15,23,42,.36);
+}
+body:not(.index) figure.pshot figcaption{
+  margin-top:12px;padding:0 16px;text-align:center;
+  font-size:13.5px;line-height:1.65;color:#727b8a;
+}
+
+/* ---------- 项目详情页：要点 / 选型表 / 规格 ---------- */
+body:not(.index) .plist li{transition:background .25s}
+body:not(.index) .plist li:hover{background:#f8faff}
+body:not(.index) .plist .idx{
+  display:inline-grid;place-items:center;justify-self:start;align-self:start;
+  width:36px;height:27px;border-radius:7px;background:#eef3ff;
+  color:var(--accent);font-weight:600;letter-spacing:.04em;
+}
+body:not(.index) .plist h4{font-size:19.5px;color:#141c2e}
+body:not(.index) .plist p{color:#566070}
+body:not(.index) .mods thead th{
+  padding:12px 16px;background:#f7f9fc;color:#5a6577;border-bottom:1px solid var(--line);
+}
+body:not(.index) .mods tbody th{padding-left:16px;color:#141c2e}
+body:not(.index) .mods tbody td{padding-left:18px}
+body:not(.index) .mods tbody tr{transition:background .2s}
+body:not(.index) .mods tbody tr:hover{background:#f8faff}
+body:not(.index) .kv--wide dt{color:var(--accent);font-weight:500}
+
+/* ---------- 项目详情页：文档 / 提示 / 上下页 ---------- */
+body:not(.index) .docs li{position:relative;padding-left:26px;transition:color .25s}
+body:not(.index) .docs li::before{
+  content:"\2197";position:absolute;left:0;top:17px;font-family:var(--mono);
+  font-size:13px;color:var(--accent);
+}
+body:not(.index) .docs li:hover{color:var(--accent)}
+body:not(.index) .note{
+  background:#f4f7ff;border:1px solid #e1e9fb;border-left:3px solid var(--accent);
+  border-radius:0 14px 14px 0;color:#42506a;
+}
+body:not(.index) .pager a{transition:all .28s}
+body:not(.index) .pager a:hover{
+  border-color:#b9c8f2;background:#f8faff;
+  box-shadow:0 18px 36px -28px rgba(36,80,216,.42);
+}
+body:not(.index) .pager a span{color:var(--accent)}
+body:not(.index) .file__copy:hover{background:var(--accent);border-color:var(--accent)}
+
+/* ---------- 小屏适配 ---------- */
+@media(max-width:860px){
+  body.index #overview .brief__text{
+    padding:24px 22px 24px 34px;font-size:19px;line-height:1.85;
+  }
+  body.index #overview .brief__text::before{left:8px;top:2px;font-size:48px}
+  body.index .hdr__lede,body:not(.index) .hdr.phdr .hdr__lede{font-size:17.5px}
+  body.index .hdr h1 span{font-size:17px}
+}
 </style>
 
 </head>
@@ -448,1768 +662,7 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
 <section class="sec rv"><div class="sec__head"><h2>Approach<i>技术路线</i></h2><span>02 / 05</span></div><ul class="plist"><li><span class="idx">01</span><div><h4>大纲即幻灯片</h4><p>写字的功夫就是排版的功夫，不需要拖控件。</p></div></li><li><span class="idx">02</span><div><h4>离线到底</h4><p>PptxGenJS 打包本地，没有 CDN、没有上传。</p></div></li><li><span class="idx">03</span><div><h4>自动缩排</h4><p>内容越多字号越小，文本框溢出时继续缩，避免手动调。</p></div></li><li><span class="idx">04</span><div><h4>图片三种入口</h4><p>粘贴、选文件、拖拽，选最快的那个。</p></div></li></ul></section>
 <section class="sec rv"><div class="sec__head"><h2>Modules<i>模块与选型</i></h2><span>03 / 05</span></div><table class="mods"><thead><tr><th>型号 / 模块</th><th>在这台机器上的作用</th></tr></thead><tbody><tr><th>PptxGenJS 3.12（本地引入）</th><td>在浏览器里直接生成 .pptx，不需要 Office</td></tr><tr><th>5 套配色 / 16:9 与 4:3</th><td>版式与配色参数化，换主题不用重排版</td></tr><tr><th>单文件 + 内置脚本</th><td>断网可用，生成的文件本地下载</td></tr></tbody></table><dl class="kv kv--wide"><div><dt>输出</dt><dd>.pptx</dd></div><div><dt>配色</dt><dd>5 套</dd></div><div><dt>比例</dt><dd>16:9 / 4:3</dd></div><div><dt>引擎</dt><dd>PptxGenJS 3.12（本地）</dd></div><div><dt>依赖</dt><dd>浏览器即可，无需联网</dd></div></dl><div class="stacklist"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>PptxGenJS</span></div></section>
 <section class="sec rv"><div class="sec__head"><h2>Result<i>实现效果</i></h2><span>04 / 05</span></div><div class="prose"><p>和网页生成工具是一对：一个出 HTML、一个出 pptx，共同点是零依赖、零联网；使用说明写在同目录的 txt 里，交给别人也能直接上手。</p></div></section>
-<section class="sec rv"><div class="sec__head"><h2>Docs / Code<i>文档与源码</i></h2><span>05 / 05</span></div><ul class="docs docs--wide"><li>使用说明<span>三步生成、保存地址说明、图片、FAQ</span></li></ul><details class="file"><summary class="file__bar"><span class="file__name">index.html</span><span class="file__note">界面骨架</span><button class="file__copy" type="button">复制</button></summary><pre><code>&lt;!DOCTYPE html&gt;
-&lt;html lang=&quot;zh-CN&quot;&gt;
-&lt;head&gt;
-&lt;meta charset=&quot;utf-8&quot;&gt;
-&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
-&lt;title&gt;PPT 生成工具 · 离线版&lt;/title&gt;
-&lt;link rel=&quot;stylesheet&quot; href=&quot;style.css&quot;&gt;
-&lt;/head&gt;
-&lt;body&gt;
-
-&lt;header class=&quot;topbar&quot;&gt;
-  &lt;div class=&quot;brandwrap&quot;&gt;
-    &lt;div class=&quot;logo&quot;&gt;P&lt;/div&gt;
-    &lt;div class=&quot;brandtext&quot;&gt;
-      &lt;h1&gt;PPT 生成工具&lt;/h1&gt;
-      &lt;p class=&quot;sub&quot;&gt;完全离线 · 不用联网 · 按下面三步填写，点右上角即可生成 .pptx 文件&lt;/p&gt;
-    &lt;/div&gt;
-  &lt;/div&gt;
-  &lt;div class=&quot;top-actions&quot;&gt;
-    &lt;button class=&quot;ghost&quot; id=&quot;btnSample&quot; type=&quot;button&quot;&gt;载入示例&lt;/button&gt;
-    &lt;button class=&quot;ghost&quot; id=&quot;btnClear&quot; type=&quot;button&quot;&gt;清空&lt;/button&gt;
-    &lt;button class=&quot;primary&quot; id=&quot;btnGenerate&quot; type=&quot;button&quot;&gt;生成 PPT&lt;/button&gt;
-  &lt;/div&gt;
-&lt;/header&gt;
-
-&lt;main class=&quot;layout&quot;&gt;
-
-  &lt;section class=&quot;left&quot;&gt;
-    &lt;ol class=&quot;steps&quot;&gt;
-
-      &lt;li class=&quot;card&quot;&gt;
-        &lt;div class=&quot;step-head&quot;&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;h2&gt;填写封面信息&lt;/h2&gt;&lt;/div&gt;
-        &lt;p class=&quot;hint&quot;&gt;这些文字会出现在第 1 页（封面）上。日期留空则不显示。&lt;/p&gt;
-        &lt;div class=&quot;grid&quot;&gt;
-          &lt;label class=&quot;field span2&quot;&gt;&lt;span&gt;主标题&lt;/span&gt;
-            &lt;input id=&quot;fTitle&quot; type=&quot;text&quot; placeholder=&quot;例如：智慧课堂解决方案&quot;&gt;
-          &lt;/label&gt;
-          &lt;label class=&quot;field span2&quot;&gt;&lt;span&gt;副标题（可留空）&lt;/span&gt;
-            &lt;input id=&quot;fSubtitle&quot; type=&quot;text&quot; placeholder=&quot;例如：面向中小学的数字化教学新体验&quot;&gt;
-          &lt;/label&gt;
-          &lt;label class=&quot;field&quot;&gt;&lt;span&gt;汇报人 / 单位&lt;/span&gt;
-            &lt;input id=&quot;fAuthor&quot; type=&quot;text&quot; placeholder=&quot;例如：教学研发部&quot;&gt;
-          &lt;/label&gt;
-          &lt;label class=&quot;field&quot;&gt;&lt;span&gt;日期&lt;/span&gt;
-            &lt;input id=&quot;fDate&quot; type=&quot;text&quot; placeholder=&quot;例如：2026-12-15&quot;&gt;
-          &lt;/label&gt;
-        &lt;/div&gt;
-      &lt;/li&gt;
-
-      &lt;li class=&quot;card&quot;&gt;
-        &lt;div class=&quot;step-head&quot;&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;h2&gt;写内容大纲&lt;/h2&gt;&lt;/div&gt;
-        &lt;p class=&quot;hint&quot;&gt;
-          每写一行 &lt;code&gt;# 页标题&lt;/code&gt; 就是一页；&lt;code&gt;- &lt;/code&gt; 开头是要点；行首空两格再写 &lt;code&gt;- &lt;/code&gt; 是子要点；
-          &lt;code&gt;&amp;gt;&lt;/code&gt; 开头的内容放进「演讲者备注」（放映时看不到）；单独一行写 &lt;code&gt;[img1]&lt;/code&gt; 可插入图片库里的图。
-        &lt;/p&gt;
-        &lt;textarea id=&quot;outline&quot; spellcheck=&quot;false&quot; placeholder=&quot;# 第一页标题&amp;#10;- 要点一&amp;#10;- 要点二&amp;#10;  - 子要点&amp;#10;&amp;#10;# 第二页标题&amp;#10;- 要点一&quot;&gt;&lt;/textarea&gt;
-        &lt;div class=&quot;imgbar&quot;&gt;
-          &lt;label class=&quot;filebtn&quot;&gt;＋ 选择图片文件&lt;input type=&quot;file&quot; id=&quot;imgInput&quot; accept=&quot;image/png,image/jpeg,image/gif,image/webp&quot; multiple hidden&gt;&lt;/label&gt;
-          &lt;span class=&quot;paste-tip&quot;&gt;或截图后直接按 &lt;kbd&gt;Ctrl&lt;/kbd&gt; + &lt;kbd&gt;V&lt;/kbd&gt; 粘贴到这里&lt;/span&gt;
-          &lt;div class=&quot;img-list&quot; id=&quot;imgList&quot;&gt;&lt;/div&gt;
-        &lt;/div&gt;
-        &lt;p class=&quot;hint tiny&quot;&gt;图片会编号为 img1、img2…，在正文里单起一行写 &lt;code&gt;[img1]&lt;/code&gt;，该图就排在那一页右侧。粘贴时会自动把 &lt;code&gt;[imgN]&lt;/code&gt; 插到光标所在处。&lt;/p&gt;
-      &lt;/li&gt;
-
-      &lt;li class=&quot;card&quot;&gt;
-        &lt;div class=&quot;step-head&quot;&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;h2&gt;选样式、定保存位置&lt;/h2&gt;&lt;/div&gt;
-        &lt;p class=&quot;hint&quot;&gt;点一个配色，右侧预览立即变化。&lt;/p&gt;
-        &lt;div class=&quot;themes&quot; id=&quot;themeList&quot;&gt;&lt;/div&gt;
-
-        &lt;div class=&quot;grid&quot;&gt;
-          &lt;label class=&quot;field&quot;&gt;&lt;span&gt;画布比例&lt;/span&gt;
-            &lt;select id=&quot;fRatio&quot;&gt;
-              &lt;option value=&quot;16:9&quot;&gt;16:9 宽屏（推荐）&lt;/option&gt;
-              &lt;option value=&quot;4:3&quot;&gt;4:3 投影&lt;/option&gt;
-            &lt;/select&gt;
-          &lt;/label&gt;
-          &lt;label class=&quot;field&quot;&gt;&lt;span&gt;每页页脚文字（可留空）&lt;/span&gt;
-            &lt;input id=&quot;fFooter&quot; type=&quot;text&quot; placeholder=&quot;例如：内部资料 · 请勿外传&quot;&gt;
-          &lt;/label&gt;
-          &lt;label class=&quot;field&quot;&gt;&lt;span&gt;文件名（留空则用主标题）&lt;/span&gt;
-            &lt;input id=&quot;fName&quot; type=&quot;text&quot; placeholder=&quot;留空自动使用主标题&quot;&gt;
-          &lt;/label&gt;
-          &lt;label class=&quot;check&quot;&gt;&lt;input id=&quot;fPageNum&quot; type=&quot;checkbox&quot; checked&gt;&lt;span&gt;显示页码&lt;/span&gt;&lt;/label&gt;
-        &lt;/div&gt;
-
-        &lt;div class=&quot;outbox&quot;&gt;
-          &lt;div class=&quot;outrow&quot;&gt;
-            &lt;div&gt;
-              &lt;div class=&quot;outlabel&quot;&gt;文件保存位置&lt;/div&gt;
-              &lt;div id=&quot;dirText&quot; class=&quot;dirtext&quot;&gt;未设置 —— 生成时会弹出「另存为」让你选位置&lt;/div&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;outbtns&quot;&gt;
-              &lt;button class=&quot;ghost&quot; id=&quot;btnPickDir&quot; type=&quot;button&quot;&gt;选择文件夹&lt;/button&gt;
-              &lt;button class=&quot;ghost tiny-btn&quot; id=&quot;btnResetDir&quot; type=&quot;button&quot;&gt;清除&lt;/button&gt;
-            &lt;/div&gt;
-          &lt;/div&gt;
-          &lt;p class=&quot;hint tiny&quot;&gt;
-            浏览器的安全规则只允许写入你亲手选中的文件夹，无法直接读写任意路径；选一次会被记住，之后每次生成都会自动写入该文件夹（首次可能再问一次写入授权）。
-            如果你的浏览器不支持（如 Firefox），会自动改为普通下载到默认下载目录。
-          &lt;/p&gt;
-        &lt;/div&gt;
-      &lt;/li&gt;
-
-    &lt;/ol&gt;
-  &lt;/section&gt;
-
-  &lt;aside class=&quot;right&quot;&gt;
-    &lt;div class=&quot;preview-head&quot;&gt;
-      &lt;span class=&quot;ph-title&quot;&gt;实时预览&lt;/span&gt;
-      &lt;span id=&quot;pageInfo&quot; class=&quot;muted&quot;&gt;&lt;/span&gt;
-    &lt;/div&gt;
-    &lt;div id=&quot;preview&quot; class=&quot;preview&quot;&gt;&lt;/div&gt;
-  &lt;/aside&gt;
-
-&lt;/main&gt;
-
-&lt;div id=&quot;toast&quot; class=&quot;toast&quot;&gt;&lt;/div&gt;
-
-&lt;script src=&quot;vendor/pptxgen.bundle.js&quot;&gt;&lt;/script&gt;
-&lt;script src=&quot;app.js&quot;&gt;&lt;/script&gt;
-&lt;/body&gt;
-&lt;/html&gt;
-</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">app.js</span><span class="file__note">大纲解析、排版与导出</span><button class="file__copy" type="button">复制</button></summary><pre><code>/* ===================================================================
- * PPT 生成工具 · 离线版
- * 依赖：vendor/pptxgen.bundle.js（本地 PptxGenJS，已内置打包）
- * 全部逻辑在本机浏览器执行，不联网、不上传任何内容
- * =================================================================== */
-(function () {
-  &#x27;use strict&#x27;;
-
-  var FONT = &#x27;微软雅黑&#x27;;
-  var LS_KEY = &#x27;ppt-tool-state-v1&#x27;;
-  var DB_NAME = &#x27;ppt-tool-db&#x27;;
-  var DB_STORE = &#x27;kv&#x27;;
-
-  /* ---------------------------------------------------------------
-   * 主题配色
-   * ------------------------------------------------------------- */
-  var THEMES = [
-    {
-      key: &#x27;business&#x27;, name: &#x27;商务蓝&#x27;,
-      coverBg: &#x27;1F3864&#x27;, coverTitle: &#x27;FFFFFF&#x27;, coverSub: &#x27;C9DAF0&#x27;,
-      slideBg: &#x27;FFFFFF&#x27;, slideTitle: &#x27;1F3864&#x27;, slideText: &#x27;333333&#x27;,
-      slideSub: &#x27;5A6675&#x27;, accent: &#x27;2E75B6&#x27;, footer: &#x27;9AA7B4&#x27;, line: &#x27;DCE3EF&#x27;
-    },
-    {
-      key: &#x27;minimal&#x27;, name: &#x27;简约白&#x27;,
-      coverBg: &#x27;FFFFFF&#x27;, coverTitle: &#x27;14181F&#x27;, coverSub: &#x27;6B7280&#x27;,
-      slideBg: &#x27;FFFFFF&#x27;, slideTitle: &#x27;14181F&#x27;, slideText: &#x27;374151&#x27;,
-      slideSub: &#x27;6B7280&#x27;, accent: &#x27;14181F&#x27;, footer: &#x27;B0B7C3&#x27;, line: &#x27;E5E7EB&#x27;
-    },
-    {
-      key: &#x27;tech&#x27;, name: &#x27;科技深色&#x27;,
-      coverBg: &#x27;0B1120&#x27;, coverTitle: &#x27;FFFFFF&#x27;, coverSub: &#x27;93A3B8&#x27;,
-      slideBg: &#x27;111827&#x27;, slideTitle: &#x27;FFFFFF&#x27;, slideText: &#x27;D6DCE5&#x27;,
-      slideSub: &#x27;9BA9BC&#x27;, accent: &#x27;22D3EE&#x27;, footer: &#x27;64748B&#x27;, line: &#x27;1F2A3C&#x27;,
-      dark: true
-    },
-    {
-      key: &#x27;red&#x27;, name: &#x27;党政红&#x27;,
-      coverBg: &#x27;9E1B1B&#x27;, coverTitle: &#x27;FFFFFF&#x27;, coverSub: &#x27;F0D3D3&#x27;,
-      slideBg: &#x27;FFFFFF&#x27;, slideTitle: &#x27;9E1B1B&#x27;, slideText: &#x27;332B2B&#x27;,
-      slideSub: &#x27;6B5B5B&#x27;, accent: &#x27;C8A253&#x27;, footer: &#x27;B9A184&#x27;, line: &#x27;EFDEDE&#x27;
-    },
-    {
-      key: &#x27;green&#x27;, name: &#x27;清新绿&#x27;,
-      coverBg: &#x27;14603C&#x27;, coverTitle: &#x27;FFFFFF&#x27;, coverSub: &#x27;C6E6D6&#x27;,
-      slideBg: &#x27;FFFFFF&#x27;, slideTitle: &#x27;14603C&#x27;, slideText: &#x27;33413A&#x27;,
-      slideSub: &#x27;5D6E65&#x27;, accent: &#x27;22A06B&#x27;, footer: &#x27;A2B5AB&#x27;, line: &#x27;DDEAE3&#x27;
-    }
-  ];
-
-  var SAMPLE = [
-    &#x27;# 智慧课堂解决方案&#x27;,
-    &#x27;面向中小学的数字化教学新体验&#x27;,
-    &#x27;&#x27;,
-    &#x27;# 项目背景&#x27;,
-    &#x27;- 课堂互动不足，学生参与度偏低&#x27;,
-    &#x27;- 教学资源分散，备课平均耗时 6 小时/周&#x27;,
-    &#x27;- 学情数据缺失，难以实现精准教学&#x27;,
-    &#x27;&gt; 备注：这一页回答“为什么现在要做这件事”&#x27;,
-    &#x27;&#x27;,
-    &#x27;# 核心功能&#x27;,
-    &#x27;- 互动答题：一键发起，实时统计&#x27;,
-    &#x27;  - 支持选择题、判断题、抢答题&#x27;,
-    &#x27;  - 结果自动生成班级报表&#x27;,
-    &#x27;- 资源中心：10 万+ 课件模板，一键调用&#x27;,
-    &#x27;- 学情画像：自动记录每位学生的知识掌握度&#x27;,
-    &#x27;&#x27;,
-    &#x27;# 实施路径&#x27;,
-    &#x27;- 第一步 · 试点：选择 3 所学校、12 个班级&#x27;,
-    &#x27;- 第二步 · 推广：覆盖全区 60% 学校&#x27;,
-    &#x27;- 第三步 · 常态化：形成区域数字教研体系&#x27;,
-    &#x27;&#x27;,
-    &#x27;# 成效预期&#x27;,
-    &#x27;- 课堂互动率提升 45%&#x27;,
-    &#x27;- 教师备课时长下降 50%&#x27;,
-    &#x27;- 学生成绩 A 级占比提升 12 个百分点&#x27;,
-    &#x27;&#x27;,
-    &#x27;# 谢谢聆听&#x27;,
-    &#x27;欢迎交流指正&#x27;
-  ].join(&#x27;\n&#x27;);
-
-  /* ---------------------------------------------------------------
-   * 小工具
-   * ------------------------------------------------------------- */
-  function $(id) { return document.getElementById(id); }
-
-  var state = {
-    images: {},          // { img1: {name, data, ratio} }
-    theme: &#x27;business&#x27;,
-    slides: [],
-    dirHandle: null,
-    busy: false
-  };
-
-  function toast(msg, kind) {
-    var el = $(&#x27;toast&#x27;);
-    el.textContent = msg;
-    el.className = &#x27;toast show&#x27; + (kind ? &#x27; &#x27; + kind : &#x27;&#x27;);
-    clearTimeout(toast._t);
-    toast._t = setTimeout(function () { el.className = &#x27;toast&#x27;; }, kind === &#x27;err&#x27; ? 6000 : 3600);
-  }
-
-  function debounce(fn, wait) {
-    var t;
-    return function () {
-      var args = arguments, self = this;
-      clearTimeout(t);
-      t = setTimeout(function () { fn.apply(self, args); }, wait);
-    };
-  }
-
-  function esc(s) {
-    return String(s == null ? &#x27;&#x27; : s)
-      .replace(/&amp;/g, &#x27;&amp;amp;&#x27;).replace(/&lt;/g, &#x27;&amp;lt;&#x27;).replace(/&gt;/g, &#x27;&amp;gt;&#x27;)
-      .replace(/&quot;/g, &#x27;&amp;quot;&#x27;);
-  }
-
-  function todayStr() {
-    var d = new Date();
-    var p = function (n) { return (n &lt; 10 ? &#x27;0&#x27; : &#x27;&#x27;) + n; };
-    return d.getFullYear() + &#x27;-&#x27; + p(d.getMonth() + 1) + &#x27;-&#x27; + p(d.getDate());
-  }
-
-  function themeOf(key) {
-    for (var i = 0; i &lt; THEMES.length; i++) if (THEMES[i].key === key) return THEMES[i];
-    return THEMES[0];
-  }
-
-  function hex(c) { return &#x27;#&#x27; + c; }
-
-  /* ---------------------------------------------------------------
-   * IndexedDB（存放文件夹句柄）
-   * ------------------------------------------------------------- */
-  function idbOpen() {
-    return new Promise(function (resolve, reject) {
-      var req = indexedDB.open(DB_NAME, 1);
-      req.onupgradeneeded = function () {
-        if (!req.result.objectStoreNames.contains(DB_STORE)) req.result.createObjectStore(DB_STORE);
-      };
-      req.onsuccess = function () { resolve(req.result); };
-      req.onerror = function () { reject(req.error); };
-    });
-  }
-
-  function idbSet(key, val) {
-    return idbOpen().then(function (db) {
-      return new Promise(function (resolve, reject) {
-        var tx = db.transaction(DB_STORE, &#x27;readwrite&#x27;);
-        tx.objectStore(DB_STORE).put(val, key);
-        tx.oncomplete = function () { resolve(); };
-        tx.onerror = function () { reject(tx.error); };
-      });
-    });
-  }
-
-  function idbGet(key) {
-    return idbOpen().then(function (db) {
-      return new Promise(function (resolve, reject) {
-        var tx = db.transaction(DB_STORE, &#x27;readonly&#x27;);
-        var r = tx.objectStore(DB_STORE).get(key);
-        r.onsuccess = function () { resolve(r.result); };
-        r.onerror = function () { reject(r.error); };
-      });
-    });
-  }
-
-  function idbDel(key) {
-    return idbOpen().then(function (db) {
-      return new Promise(function (resolve, reject) {
-        var tx = db.transaction(DB_STORE, &#x27;readwrite&#x27;);
-        tx.objectStore(DB_STORE).delete(key);
-        tx.oncomplete = function () { resolve(); };
-        tx.onerror = function () { reject(tx.error); };
-      });
-    });
-  }
-
-  /* ---------------------------------------------------------------
-   * 大纲解析
-   *   # 标题        -&gt; 新的一页
-   *   - 要点        -&gt; 一级要点（行首 0~1 个空格）
-   *     - 子要点     -&gt; 二级要点（行首 2 个以上空格）
-   *   &gt; 备注        -&gt; 演讲者备注
-   *   [img1]        -&gt; 图片占位
-   *   其他文字       -&gt; 该页副标题/正文段落
-   * ------------------------------------------------------------- */
-  function parseOutline(text) {
-    var lines = String(text || &#x27;&#x27;).replace(/\r/g, &#x27;&#x27;).split(&#x27;\n&#x27;);
-    var slides = [];
-    var cur = null;
-
-    function flush() {
-      if (cur &amp;&amp; (cur.title || cur.bullets.length || cur.paragraphs.length)) slides.push(cur);
-      cur = null;
-    }
-    function blank() {
-      return { title: &#x27;&#x27;, subtitle: &#x27;&#x27;, bullets: [], paragraphs: [], note: &#x27;&#x27;, image: null };
-    }
-
-    lines.forEach(function (raw) {
-      var line = raw.replace(/\s+$/, &#x27;&#x27;);
-      if (!line.trim()) return;
-
-      if (/^-{3,}$/.test(line.trim())) { flush(); return; }
-
-      var h = line.match(/^\s*#{1,6}\s+(.*)$/);
-      if (h) {
-        flush();
-        cur = blank();
-        cur.title = h[1].trim();
-        return;
-      }
-      if (!cur) cur = blank();
-
-      var t = line.trim();
-
-      var img = t.match(/^\[(img\d+)\]$/i) || t.match(/^@(img\d+)$/i);
-      if (img) { cur.image = img[1].toLowerCase(); return; }
-
-      if (/^&gt;\s?/.test(t)) {
-        var noteTxt = t.replace(/^&gt;\s?/, &#x27;&#x27;);
-        cur.note += (cur.note ? &#x27;\n&#x27; : &#x27;&#x27;) + noteTxt;
-        return;
-      }
-
-      var b = raw.match(/^(\s*)[-*•·]\s+(.*)$/);
-      if (b) {
-        cur.bullets.push({ level: b[1].replace(/\t/g, &#x27;  &#x27;).length &gt;= 2 ? 1 : 0, text: b[2].trim() });
-        return;
-      }
-
-      // 其它文本：标题缺就补标题，否则当副标题/段落
-      if (!cur.title) { cur.title = t; return; }
-      if (!cur.subtitle &amp;&amp; !cur.bullets.length &amp;&amp; !cur.paragraphs.length) { cur.subtitle = t; return; }
-      cur.paragraphs.push(t);
-    });
-
-    flush();
-    return slides;
-  }
-
-  /* ---------------------------------------------------------------
-   * 版式几何（英寸为单位，1 英寸 = 72 磅/像素）
-   * 预览与真正生成的 pptx 共用这一套坐标，保证所见即所得
-   * ------------------------------------------------------------- */
-  function bodyFontSize(bullets) {
-    var weight = 0;
-    bullets.forEach(function (b) { weight += b.level ? 0.78 : 1; });
-    var fs = 19;
-    if (weight &gt; 5.5) fs = 19 - (weight - 5.5) * 1.15;
-    if (weight &gt; 11) fs = 19 - (5.5 * 1.15) - (weight - 11) * 0.75;
-    return Math.max(12, Math.round(fs * 10) / 10);
-  }
-
-  function geom(slide, ctx) {
-    var W = ctx.W, H = ctx.H, T = ctx.theme, kind = ctx.kind;
-    var k = W / 13.333;
-    var g = { kind: kind, W: W, H: H, rects: [], texts: [], bullets: null, images: [], nums: null };
-
-    if (kind === &#x27;cover&#x27; || kind === &#x27;end&#x27;) {
-      g.rects.push({ x: 0, y: 0, w: W, h: H, fill: T.coverBg });
-      g.rects.push({ x: 0, y: H - 0.26, w: W, h: 0.26, fill: T.accent });
-
-      if (kind === &#x27;cover&#x27;) {
-        g.rects.push({ x: 0.95, y: 2.06, w: 1.05, h: 0.07, fill: T.accent });
-        g.texts.push({
-          x: 0.95, y: 2.34, w: W - 1.9, h: 1.85, text: slide.title || &#x27;（未填写标题）&#x27;,
-          fontSize: 40 * k, color: T.coverTitle, bold: true, align: &#x27;left&#x27;, valign: &#x27;top&#x27;
-        });
-        if (slide.subtitle) {
-          g.texts.push({
-            x: 0.95, y: 4.42, w: W - 1.9, h: 0.8, text: slide.subtitle,
-            fontSize: 18 * k, color: T.coverSub, align: &#x27;left&#x27;, valign: &#x27;top&#x27;
-          });
-        }
-        if (ctx.coverMeta) {
-          g.texts.push({
-            x: 0.95, y: H - 1.16, w: W - 1.9, h: 0.45, text: ctx.coverMeta,
-            fontSize: 12.5 * k, color: T.coverSub, align: &#x27;left&#x27;, valign: &#x27;top&#x27;
-          });
-        }
-      } else {
-        g.rects.push({ x: W / 2 - 0.85, y: H / 2 - 0.9, w: 1.7, h: 0.06, fill: T.accent });
-        g.texts.push({
-          x: 0.95, y: H / 2 - 0.72, w: W - 1.9, h: 1.35, text: slide.title,
-          fontSize: 38 * k, color: T.coverTitle, bold: true, align: &#x27;center&#x27;, valign: &#x27;middle&#x27;
-        });
-        if (slide.subtitle) {
-          g.texts.push({
-            x: 0.95, y: H / 2 + 0.72, w: W - 1.9, h: 0.7, text: slide.subtitle,
-            fontSize: 16 * k, color: T.coverSub, align: &#x27;center&#x27;, valign: &#x27;top&#x27;
-          });
-        }
-      }
-      return g;
-    }
-
-    // 内容页 / 章节页
-    g.rects.push({ x: 0, y: 0, w: W, h: H, fill: T.slideBg });
-    g.rects.push({ x: 0, y: 0, w: W, h: 0.12, fill: T.accent });
-
-    if (kind === &#x27;section&#x27;) {
-      g.rects.push({ x: W / 2 - 0.8, y: H / 2 - 0.75, w: 1.6, h: 0.06, fill: T.accent });
-      g.texts.push({
-        x: 1.0, y: H / 2 - 0.55, w: W - 2.0, h: 1.3, text: slide.title,
-        fontSize: 34 * k, color: T.slideTitle, bold: true, align: &#x27;center&#x27;, valign: &#x27;middle&#x27;
-      });
-      if (slide.subtitle) {
-        g.texts.push({
-          x: 1.0, y: H / 2 + 0.8, w: W - 2.0, h: 0.6, text: slide.subtitle,
-          fontSize: 15 * k, color: T.slideSub, align: &#x27;center&#x27;, valign: &#x27;top&#x27;
-        });
-      }
-    } else {
-      g.texts.push({
-        x: 0.85, y: 0.46, w: W - 1.7, h: 0.86, text: slide.title,
-        fontSize: 26 * k, color: T.slideTitle, bold: true, align: &#x27;left&#x27;, valign: &#x27;middle&#x27;
-      });
-      g.rects.push({ x: 0.9, y: 1.4, w: 1.1, h: 0.055, fill: T.accent });
-
-      var hasImg = !!(slide.image &amp;&amp; state.images[slide.image]);
-      var textW = hasImg ? (W * 0.60 - 0.95 - 0.15) : (W - 1.85);
-
-      if (slide.image &amp;&amp; !hasImg) {
-        g.missingImage = { id: slide.image, x: W * 0.60 + 0.12, y: 1.72, w: W * 0.34, h: H - 2.6 };
-      }
-
-      if (slide.bullets.length) {
-        g.bullets = {
-          x: 0.9, y: 1.72, w: textW, h: H - 2.42,
-          fontSize: bodyFontSize(slide.bullets),
-          items: slide.bullets,
-          color: T.slideText, subColor: T.slideSub,
-          marker: T.accent
-        };
-      }
-      if (slide.paragraphs.length) {
-        g.texts.push({
-          x: 0.9, y: slide.bullets.length ? H - 1.35 : 1.85, w: textW,
-          h: slide.bullets.length ? 0.75 : 3.6,
-          text: slide.paragraphs.join(&#x27;\n&#x27;),
-          fontSize: (slide.bullets.length ? 13 : 16) * k,
-          color: T.slideSub, align: &#x27;left&#x27;, valign: &#x27;top&#x27;
-        });
-      }
-
-      if (hasImg) {
-        var img = state.images[slide.image];
-        var box = { x: W * 0.60 + 0.12, y: 1.72, w: W * 0.34, h: H - 2.6 };
-        var fitted = fitBox(img.ratio || 1.6, box);
-        g.images.push({ x: fitted.x, y: fitted.y, w: fitted.w, h: fitted.h, data: img.data, label: slide.image });
-      }
-    }
-
-    // 页脚 &amp; 页码
-    g.rects.push({ x: 0.9, y: H - 0.72, w: W - 1.8, h: 0.008, fill: T.line });
-    if (ctx.footer) {
-      g.texts.push({
-        x: 0.9, y: H - 0.62, w: W - 2.6, h: 0.34, text: ctx.footer,
-        fontSize: 10 * k, color: T.footer, align: &#x27;left&#x27;, valign: &#x27;middle&#x27;
-      });
-    }
-    if (ctx.showPageNum) {
-      g.texts.push({
-        x: W - 1.45, y: H - 0.62, w: 0.6, h: 0.34, text: String(ctx.index),
-        fontSize: 10.5 * k, color: T.footer, align: &#x27;right&#x27;, valign: &#x27;middle&#x27;
-      });
-    }
-    return g;
-  }
-
-  function fitBox(ratio, box) {
-    var w = box.w, h = w / ratio;
-    if (h &gt; box.h) { h = box.h; w = h * ratio; }
-    return { x: box.x + (box.w - w) / 2, y: box.y, w: w, h: h };
-  }
-
-  /* ---------------------------------------------------------------
-   * 页面类型判断
-   * ------------------------------------------------------------- */
-  function slideKind(slide, i, total) {
-    if (i === 0) return &#x27;cover&#x27;;
-    if (i === total - 1 &amp;&amp; /谢谢|感谢|致谢|thank|q\s*&amp;\s*a/i.test(slide.title || &#x27;&#x27;)) return &#x27;end&#x27;;
-    if (slide.bullets.length) return &#x27;content&#x27;;
-    return &#x27;section&#x27;;
-  }
-
-  /* ---------------------------------------------------------------
-   * 表单读取
-   * ------------------------------------------------------------- */
-  function readForm() {
-    var author = $(&#x27;fAuthor&#x27;).value.trim();
-    var date = $(&#x27;fDate&#x27;).value.trim();
-    var metaBits = [];
-    if (author) metaBits.push(author);
-    if (date) metaBits.push(date);
-
-    return {
-      title: $(&#x27;fTitle&#x27;).value.trim(),
-      subtitle: $(&#x27;fSubtitle&#x27;).value.trim(),
-      author: author,
-      date: date,
-      ratio: $(&#x27;fRatio&#x27;).value,
-      theme: state.theme,
-      footer: $(&#x27;fFooter&#x27;).value.trim(),
-      pageNum: $(&#x27;fPageNum&#x27;).checked,
-      fileName: $(&#x27;fName&#x27;).value.trim(),
-      coverMeta: metaBits.join(&#x27;        &#x27;)
-    };
-  }
-
-  // 修改“主标题”时，同步改写大纲里第一页的 # 标题，避免两处不一致
-  function syncCoverTitle(title) {
-    var ta = $(&#x27;outline&#x27;);
-    var lines = ta.value.split(&#x27;\n&#x27;);
-    for (var i = 0; i &lt; lines.length; i++) {
-      if (!lines[i].trim()) continue;
-      if (/^#\s+/.test(lines[i])) {
-        lines[i] = &#x27;# &#x27; + title;
-        ta.value = lines.join(&#x27;\n&#x27;);
-      }
-      return;
-    }
-  }
-
-  /* ---------------------------------------------------------------
-   * 预览渲染
-   * ------------------------------------------------------------- */
-  function buildModel() {
-    var meta = readForm();
-    var raw = parseOutline($(&#x27;outline&#x27;).value);
-    var slides = raw.slice();
-
-    // 第一页用表单里的封面标题覆盖（若大纲第一页没有标题）
-    if (!slides.length) {
-      slides.push({ title: meta.title || &#x27;未命名演示文稿&#x27;, subtitle: meta.subtitle, bullets: [], paragraphs: [], note: &#x27;&#x27;, image: null });
-    }
-    if (!slides[0].title &amp;&amp; meta.title) {
-      slides[0] = Object.assign({}, slides[0], { title: meta.title });
-    }
-    if (!slides[0].title) {
-      slides[0] = Object.assign({}, slides[0], { title: &#x27;未命名演示文稿&#x27; });
-    }
-    if (meta.subtitle &amp;&amp; !slides[0].subtitle) {
-      slides[0] = Object.assign({}, slides[0], { subtitle: meta.subtitle });
-    }
-
-    var W = meta.ratio === &#x27;4:3&#x27; ? 10 : 13.333;
-    var H = 7.5;
-    var T = themeOf(meta.theme);
-
-    return slides.map(function (s, i) {
-      var kind = slideKind(s, i, slides.length);
-      var ctx = {
-        kind: kind, W: W, H: H, theme: T,
-        coverMeta: meta.coverMeta, footer: meta.footer,
-        showPageNum: meta.pageNum, index: i + 1, total: slides.length
-      };
-      return { slide: s, g: geom(s, ctx), index: i + 1, kind: kind, total: slides.length };
-    });
-  }
-
-  function renderPreview() {
-    var model = buildModel();
-    state.slides = model.map(function (m) { return m.slide; });
-    var box = $(&#x27;preview&#x27;);
-    box.innerHTML = &#x27;&#x27;;
-
-    if (!model.length) {
-      box.innerHTML = &#x27;&lt;p class=&quot;muted&quot; style=&quot;padding:20px 4px&quot;&gt;还没有内容，在左边第 2 步写下 &lt;code&gt;# 标题&lt;/code&gt; 就能看到预览。&lt;/p&gt;&#x27;;
-      $(&#x27;pageInfo&#x27;).textContent = &#x27;&#x27;;
-      return;
-    }
-
-    model.forEach(function (m) {
-      var g = m.g;
-      var px = 72; // 1 英寸 = 72px
-      var wrap = document.createElement(&#x27;div&#x27;);
-      wrap.className = &#x27;thumb-wrap&#x27;;
-
-      var thumb = document.createElement(&#x27;div&#x27;);
-      thumb.className = &#x27;thumb&#x27; + (g.W &lt; 12 ? &#x27; r43&#x27; : &#x27;&#x27;);
-      var canvas = document.createElement(&#x27;div&#x27;);
-      canvas.className = &#x27;canvas&#x27;;
-      canvas.style.width = (g.W * px) + &#x27;px&#x27;;
-      canvas.style.height = (g.H * px) + &#x27;px&#x27;;
-      canvas.style.background = hex(themeOf(readForm().theme).slideBg);
-
-      g.rects.forEach(function (r) {
-        var d = document.createElement(&#x27;div&#x27;);
-        d.style.cssText = &#x27;position:absolute;left:&#x27; + r.x * px + &#x27;px;top:&#x27; + r.y * px +
-          &#x27;px;width:&#x27; + r.w * px + &#x27;px;height:&#x27; + Math.max(1, r.h * px) + &#x27;px;background:&#x27; + hex(r.fill) + &#x27;;&#x27;;
-        canvas.appendChild(d);
-      });
-
-      g.texts.forEach(function (t) {
-        var d = document.createElement(&#x27;div&#x27;);
-        drawTextBlock(d, t, px, FONT);
-        canvas.appendChild(d);
-      });
-
-      if (g.bullets) {
-        var b = g.bullets;
-        var holder = document.createElement(&#x27;div&#x27;);
-        holder.className = &#x27;fitbox&#x27;;
-        holder.style.cssText = &#x27;position:absolute;left:&#x27; + b.x * px + &#x27;px;top:&#x27; + b.y * px +
-          &#x27;px;width:&#x27; + b.w * px + &#x27;px;height:&#x27; + b.h * px + &#x27;px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;&#x27;;
-        var inner = document.createElement(&#x27;div&#x27;);
-        inner.style.cssText = &#x27;width:100%;font-family:&#x27; + FONT + &#x27;;line-height:1.55;&#x27;;
-        b.items.forEach(function (it) {
-          var row = document.createElement(&#x27;div&#x27;);
-          row.style.cssText = &#x27;position:relative;line-height:1.55;color:&#x27; + hex(it.level ? b.subColor : b.color) + &#x27;;&#x27; +
-            &#x27;padding-left:&#x27; + (it.level ? 34 : 18) + &#x27;px;margin-bottom:&#x27; + (it.level ? 4 : 7) + &#x27;px;&#x27; +
-            &#x27;font-size:&#x27; + b.fontSize + &#x27;px;white-space:pre-wrap;word-break:break-word;&#x27;;
-          var mk = document.createElement(&#x27;span&#x27;);
-          mk.textContent = it.level ? &#x27;◦&#x27; : &#x27;●&#x27;;
-          mk.style.cssText = &#x27;position:absolute;left:&#x27; + (it.level ? 16 : 2) + &#x27;px;top:0;color:&#x27; +
-            hex(b.marker) + &#x27;;font-size:&#x27; + (b.fontSize * (it.level ? 0.95 : 0.62)) + &#x27;px;line-height:1.55;&#x27;;
-          row.appendChild(mk);
-          row.appendChild(document.createTextNode(it.text));
-          inner.appendChild(row);
-        });
-        holder.appendChild(inner);
-        canvas.appendChild(holder);
-      }
-
-      g.images.forEach(function (im) {
-        var img = document.createElement(&#x27;img&#x27;);
-        img.src = im.data;
-        img.style.cssText = &#x27;position:absolute;left:&#x27; + im.x * px + &#x27;px;top:&#x27; + im.y * px +
-          &#x27;px;width:&#x27; + im.w * px + &#x27;px;height:&#x27; + im.h * px + &#x27;px;object-fit:contain;&#x27;;
-        canvas.appendChild(img);
-      });
-
-      if (g.missingImage) {
-        var mi = g.missingImage;
-        var T2 = themeOf(readForm().theme);
-        var ph = document.createElement(&#x27;div&#x27;);
-        ph.style.cssText = &#x27;position:absolute;left:&#x27; + mi.x * px + &#x27;px;top:&#x27; + mi.y * px +
-          &#x27;px;width:&#x27; + mi.w * px + &#x27;px;height:&#x27; + mi.h * px + &#x27;px;border:2px dashed &#x27; + hex(T2.footer) +
-          &#x27;;border-radius:6px;display:flex;align-items:center;justify-content:center;text-align:center;&#x27; +
-          &#x27;padding:10px;color:&#x27; + hex(T2.footer) + &#x27;;font-size:12px;line-height:1.6;white-space:pre-line;&#x27;;
-        ph.textContent = &#x27;[&#x27; + mi.id + &#x27;] 图片不在库中\n重新粘贴或选择图片&#x27;;
-        canvas.appendChild(ph);
-      }
-
-      thumb.appendChild(canvas);
-      wrap.appendChild(thumb);
-
-      var label = document.createElement(&#x27;div&#x27;);
-      label.className = &#x27;pg-label&#x27;;
-      var kindName = m.kind === &#x27;cover&#x27; ? &#x27;封面&#x27; : m.kind === &#x27;end&#x27; ? &#x27;结尾&#x27; : m.kind === &#x27;section&#x27; ? &#x27;章节页&#x27; : &#x27;内容页&#x27;;
-      label.textContent = &#x27;第 &#x27; + m.index + &#x27; / &#x27; + m.total + &#x27; 页 · &#x27; + kindName + (m.slide.note ? &#x27; · 含演讲备注&#x27; : &#x27;&#x27;);
-      wrap.appendChild(label);
-
-      box.appendChild(wrap);
-    });
-
-    var meta = readForm();
-    $(&#x27;pageInfo&#x27;).textContent = model.length + &#x27; 页 · &#x27; + (meta.ratio === &#x27;4:3&#x27; ? &#x27;4:3&#x27; : &#x27;16:9&#x27;) + &#x27; · &#x27; + themeOf(meta.theme).name;
-    fitTexts(box);
-    fitThumbs();
-  }
-
-  function drawTextBlock(d, t, px, font) {
-    d.className = &#x27;fitbox&#x27;;
-    d.style.cssText =
-      &#x27;position:absolute;left:&#x27; + t.x * px + &#x27;px;top:&#x27; + t.y * px + &#x27;px;&#x27; +
-      &#x27;width:&#x27; + t.w * px + &#x27;px;height:&#x27; + t.h * px + &#x27;px;&#x27; +
-      &#x27;display:flex;flex-direction:column;overflow:hidden;justify-content:&#x27; +
-      (t.valign === &#x27;middle&#x27; ? &#x27;center&#x27; : t.valign === &#x27;bottom&#x27; ? &#x27;flex-end&#x27; : &#x27;flex-start&#x27;) + &#x27;;&#x27;;
-    var inner = document.createElement(&#x27;div&#x27;);
-    inner.style.cssText =
-      &#x27;width:100%;font-family:&#x27; + font + &#x27;;font-size:&#x27; + t.fontSize + &#x27;px;line-height:1.32;&#x27; +
-      &#x27;color:&#x27; + hex(t.color) + &#x27;;text-align:&#x27; + (t.align || &#x27;left&#x27;) + &#x27;;&#x27; +
-      &#x27;font-weight:&#x27; + (t.bold ? &#x27;700&#x27; : &#x27;400&#x27;) + &#x27;;white-space:pre-wrap;word-break:break-word;&#x27;;
-    inner.textContent = t.text;
-    d.appendChild(inner);
-  }
-
-  // 内容超出文本框时等比缩小，模拟 PowerPoint 的“溢出时缩排文字”
-  function fitTexts(scope) {
-    var boxes = scope.querySelectorAll(&#x27;.fitbox&#x27;);
-    for (var i = 0; i &lt; boxes.length; i++) {
-      var outer = boxes[i];
-      var inner = outer.firstElementChild;
-      if (!inner) continue;
-      inner.style.transform = &#x27;none&#x27;;
-      inner.style.width = &#x27;100%&#x27;;
-      var oh = outer.clientHeight;
-      var ih = inner.scrollHeight;
-      if (oh &gt; 0 &amp;&amp; ih &gt; oh + 1) {
-        var s = oh / ih;
-        inner.style.transformOrigin = &#x27;top left&#x27;;
-        inner.style.transform = &#x27;scale(&#x27; + s + &#x27;)&#x27;;
-        inner.style.width = (100 / s) + &#x27;%&#x27;;
-      }
-    }
-  }
-
-  function fitThumbs() {
-    var thumbs = document.querySelectorAll(&#x27;.thumb&#x27;);
-    for (var i = 0; i &lt; thumbs.length; i++) {
-      var t = thumbs[i];
-      var c = t.querySelector(&#x27;.canvas&#x27;);
-      if (!c) continue;
-      var w = parseFloat(c.style.width);
-      if (!w) continue;
-      var s = t.clientWidth / w;
-      c.style.transform = &#x27;scale(&#x27; + s + &#x27;)&#x27;;
-    }
-  }
-
-  /* ---------------------------------------------------------------
-   * 生成 pptx
-   * ------------------------------------------------------------- */
-  function buildPptx() {
-    var meta = readForm();
-    var model = buildModel();
-    if (!model.length) throw new Error(&#x27;内容为空，请先在“内容大纲”里写点东西&#x27;);
-
-    if (typeof PptxGenJS === &#x27;undefined&#x27;) {
-      throw new Error(&#x27;本地库 vendor/pptxgen.bundle.js 没能加载，请确认文件是否完整&#x27;);
-    }
-
-    var W = meta.ratio === &#x27;4:3&#x27; ? 10 : 13.333;
-    var H = 7.5;
-    var pptx = new PptxGenJS();
-    pptx.defineLayout({ name: &#x27;CUSTOM&#x27;, width: W, height: H });
-    pptx.layout = &#x27;CUSTOM&#x27;;
-    pptx.author = meta.author || &#x27;&#x27;;
-    pptx.title = meta.title || (model[0].slide.title || &#x27;演示文稿&#x27;);
-    pptx.subject = meta.subtitle || &#x27;&#x27;;
-
-    model.forEach(function (m, i) {
-      var g = m.g;
-      var s = pptx.addSlide();
-
-      if (g.rects.length) {
-        s.background = { color: g.rects[0].fill };
-      }
-
-      g.rects.forEach(function (r, ri) {
-        if (ri === 0 &amp;&amp; r.w &gt;= W - 0.001 &amp;&amp; r.h &gt;= H - 0.001) return; // 整页底色已由 background 处理
-        s.addShape(pptx.ShapeType.rect, {
-          x: r.x, y: r.y, w: r.w, h: Math.max(0.008, r.h),
-          fill: { color: r.fill },
-          line: { color: r.fill, width: 0 }
-        });
-      });
-
-      g.texts.forEach(function (t) {
-        var opts = {
-          x: t.x, y: t.y, w: t.w, h: t.h,
-          fontFace: FONT,
-          fontSize: t.fontSize,
-          color: t.color,
-          bold: !!t.bold,
-          align: t.align || &#x27;left&#x27;,
-          valign: t.valign === &#x27;middle&#x27; ? &#x27;middle&#x27; : (t.valign === &#x27;bottom&#x27; ? &#x27;bottom&#x27; : &#x27;top&#x27;),
-          lineSpacingMultiple: 1.32,
-          isTextBox: true,
-          fit: &#x27;shrink&#x27;,
-          margin: 0
-        };
-        s.addText(t.text, opts);
-      });
-
-      if (g.bullets) {
-        var b = g.bullets;
-        var runs = b.items.map(function (it) {
-          return {
-            text: it.text,
-            options: {
-              bullet: { characterCode: it.level ? &#x27;25E6&#x27; : &#x27;25CF&#x27; },
-              indentLevel: it.level,
-              color: it.level ? b.subColor : b.color,
-              fontSize: b.fontSize,
-              breakLine: true,
-              paraSpaceAfter: it.level ? 4 : 9
-            }
-          };
-        });
-        s.addText(runs, {
-          x: b.x, y: b.y, w: b.w, h: b.h,
-          fontFace: FONT,
-          valign: &#x27;top&#x27;,
-          lineSpacingMultiple: 1.35,
-          isTextBox: true,
-          fit: &#x27;shrink&#x27;,
-          margin: 0
-        });
-      }
-
-      g.images.forEach(function (im) {
-        s.addImage({
-          data: im.data.replace(/^data:/, &#x27;&#x27;),
-          x: im.x, y: im.y, w: im.w, h: im.h
-        });
-      });
-
-      if (m.slide.note) s.addNotes(m.slide.note);
-    });
-
-    return pptx.write({ outputType: &#x27;blob&#x27; });
-  }
-
-  /* ---------------------------------------------------------------
-   * 保存
-   * ------------------------------------------------------------- */
-  function safeName(n) {
-    n = String(n || &#x27;&#x27;).trim().replace(/[\\/:*?&quot;&lt;&gt;|\r\n]/g, &#x27;_&#x27;);
-    if (!n) n = &#x27;演示文稿&#x27;;
-    if (!/\.pptx$/i.test(n)) n += &#x27;.pptx&#x27;;
-    return n;
-  }
-
-  async function ensurePermission(handle) {
-    if (!handle || !handle.queryPermission) return false;
-    var opts = { mode: &#x27;readwrite&#x27; };
-    try {
-      if (await handle.queryPermission(opts) === &#x27;granted&#x27;) return true;
-      if (await handle.requestPermission(opts) === &#x27;granted&#x27;) return true;
-    } catch (e) { /* 忽略，走上层回退 */ }
-    return false;
-  }
-
-  async function writeInto(handle, blob, name) {
-    var fh = await handle.getFileHandle(name, { create: true });
-    var w = await fh.createWritable();
-    await w.write(blob);
-    await w.close();
-  }
-
-  async function onGenerate() {
-    if (state.busy) return;
-    var btn = $(&#x27;btnGenerate&#x27;);
-    state.busy = true;
-    btn.disabled = true;
-    btn.textContent = &#x27;生成中…&#x27;;
-
-    try {
-      var blob = await buildPptx();
-      var m = readForm();
-      var parsed = parseOutline($(&#x27;outline&#x27;).value);
-      var autoName = (parsed[0] &amp;&amp; parsed[0].title) || &#x27;&#x27;;
-      var name = safeName(m.fileName || m.title || autoName || &#x27;演示文稿&#x27;);
-      var where = &#x27;&#x27;;
-
-      // ① 优先写入已选文件夹
-      if (state.dirHandle) {
-        try {
-          if (await ensurePermission(state.dirHandle)) {
-            await writeInto(state.dirHandle, blob, name);
-            where = &#x27;文件夹「&#x27; + state.dirHandle.name + &#x27;」中的 &#x27; + name;
-          }
-        } catch (e) {
-          console.warn(&#x27;[写文件夹失败]&#x27;, e);
-        }
-      }
-
-      // ② 没有文件夹，尝试系统另存为对话框
-      if (!where &amp;&amp; typeof window.showSaveFilePicker === &#x27;function&#x27;) {
-        try {
-          var fh = await window.showSaveFilePicker({
-            suggestedName: name,
-            types: [{
-              description: &#x27;PowerPoint 演示文稿&#x27;,
-              accept: { &#x27;application/vnd.openxmlformats-officedocument.presentationml.presentation&#x27;: [&#x27;.pptx&#x27;] }
-            }]
-          });
-          var w = await fh.createWritable();
-          await w.write(blob);
-          await w.close();
-          where = &#x27;你选择的文件 &#x27; + fh.name;
-        } catch (e) {
-          if (e &amp;&amp; (e.name === &#x27;AbortError&#x27; || e.code === 20)) {
-            toast(&#x27;已取消保存&#x27;);
-            return;
-          }
-          console.warn(&#x27;[另存为失败]&#x27;, e);
-        }
-      }
-
-      // ③ 兜底：普通下载
-      if (!where) {
-        var a = document.createElement(&#x27;a&#x27;);
-        var url = URL.createObjectURL(blob);
-        a.href = url;
-        a.download = name;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 8000);
-        where = &#x27;浏览器默认下载目录（文件 &#x27; + name + &#x27;）&#x27;;
-      }
-
-      toast(&#x27;已生成：&#x27; + where, &#x27;ok&#x27;);
-    } catch (err) {
-      console.error(err);
-      toast(&#x27;生成失败：&#x27; + ((err &amp;&amp; err.message) || err), &#x27;err&#x27;);
-    } finally {
-      state.busy = false;
-      btn.disabled = false;
-      btn.textContent = &#x27;生成 PPT&#x27;;
-    }
-  }
-
-  /* ---------------------------------------------------------------
-   * 文件夹选择
-   * ------------------------------------------------------------- */
-  async function pickDir() {
-    if (typeof window.showDirectoryPicker !== &#x27;function&#x27;) {
-      toast(&#x27;当前浏览器不支持直接写入文件夹，生成时会改为普通下载（推荐用 Chrome 或 Edge 打开）&#x27;, &#x27;err&#x27;);
-      return;
-    }
-    try {
-      var handle = await window.showDirectoryPicker({ mode: &#x27;readwrite&#x27;, id: &#x27;ppt-out&#x27;, startIn: &#x27;desktop&#x27; });
-      state.dirHandle = handle;
-      try { await idbSet(&#x27;outDir&#x27;, handle); } catch (e) { console.warn(e); }
-      renderDir();
-      toast(&#x27;已记住输出文件夹「&#x27; + handle.name + &#x27;」，之后生成会直接写入这里&#x27;);
-    } catch (e) {
-      if (e &amp;&amp; e.name === &#x27;AbortError&#x27;) return;
-      console.warn(e);
-      toast(&#x27;无法选择文件夹：&#x27; + ((e &amp;&amp; e.message) || e), &#x27;err&#x27;);
-    }
-  }
-
-  function renderDir() {
-    var el = $(&#x27;dirText&#x27;);
-    if (state.dirHandle) {
-      el.className = &#x27;dirtext ok&#x27;;
-      el.textContent = &#x27;已设置：文件夹「&#x27; + state.dirHandle.name + &#x27;」 —— 生成后直接写入该文件夹&#x27;;
-    } else {
-      el.className = &#x27;dirtext&#x27;;
-      el.textContent = &#x27;未设置 —— 生成时会弹出「另存为」让你选位置&#x27;;
-    }
-  }
-
-  async function resetDir() {
-    state.dirHandle = null;
-    try { await idbDel(&#x27;outDir&#x27;); } catch (e) { console.warn(e); }
-    renderDir();
-    toast(&#x27;已清除保存位置，下次生成会重新询问&#x27;);
-  }
-
-  /* ---------------------------------------------------------------
-   * 图片库
-   * ------------------------------------------------------------- */
-  var persistImages = debounce(function () {
-    try {
-      idbSet(&#x27;images&#x27;, state.images).catch(function () { });
-    } catch (e) { /* 忽略：存不下也不影响本次使用 */ }
-  }, 800);
-
-  function renderImages() {
-    var box = $(&#x27;imgList&#x27;);
-    box.innerHTML = &#x27;&#x27;;
-    Object.keys(state.images).forEach(function (id) {
-      var img = state.images[id];
-      var chip = document.createElement(&#x27;div&#x27;);
-      chip.className = &#x27;img-chip&#x27;;
-      chip.title = img.name + &#x27; —— 在正文中单独一行写 [&#x27; + id + &#x27;]&#x27;;
-      var im = document.createElement(&#x27;img&#x27;);
-      im.src = img.data;
-      var tag = document.createElement(&#x27;span&#x27;);
-      tag.className = &#x27;tag&#x27;;
-      tag.textContent = id;
-      var del = document.createElement(&#x27;button&#x27;);
-      del.className = &#x27;del&#x27;;
-      del.type = &#x27;button&#x27;;
-      del.textContent = &#x27;×&#x27;;
-      del.onclick = function () {
-        delete state.images[id];
-        renderImages();
-        renderPreview();
-        persistImages();
-      };
-      chip.appendChild(im);
-      chip.appendChild(tag);
-      chip.appendChild(del);
-      box.appendChild(chip);
-    });
-  }
-
-  function nextImageId() {
-    var idx = 1;
-    Object.keys(state.images).forEach(function (k) {
-      var n = parseInt(k.replace(&#x27;img&#x27;, &#x27;&#x27;), 10);
-      if (n &gt;= idx) idx = n + 1;
-    });
-    return &#x27;img&#x27; + idx;
-  }
-
-  function addOneImage(file) {
-    return new Promise(function (resolve) {
-      var reader = new FileReader();
-      reader.onload = function () {
-        var data = String(reader.result);
-        var probe = new Image();
-        function finish(ratio) {
-          var id = nextImageId();
-          state.images[id] = {
-            name: file.name || (&#x27;粘贴的图片-&#x27; + id),
-            data: data,
-            ratio: ratio
-          };
-          resolve(id);
-        }
-        probe.onload = function () {
-          var r = probe.width &amp;&amp; probe.height ? probe.width / probe.height : 1.6;
-          finish(r &gt; 0.05 &amp;&amp; r &lt; 20 ? r : 1.6);
-        };
-        probe.onerror = function () { finish(1.6); };
-        probe.src = data;
-      };
-      reader.onerror = function () { resolve(null); };
-      reader.readAsDataURL(file);
-    });
-  }
-
-  // 在光标处插入 [imgN]，并保证单独成行
-  function insertPlaceholder(id) {
-    var ta = $(&#x27;outline&#x27;);
-    if (document.activeElement !== ta) return false;
-    var val = ta.value;
-    var pos = ta.selectionStart;
-    var before = val.slice(0, pos);
-    var after = val.slice(pos);
-    var pre = (before &amp;&amp; !/\n$/.test(before)) ? &#x27;\n&#x27; : &#x27;&#x27;;
-    var post = (after &amp;&amp; !/^\n/.test(after)) ? &#x27;\n&#x27; : &#x27;&#x27;;
-    ta.setRangeText(pre + &#x27;[&#x27; + id + &#x27;]&#x27; + post, pos, pos, &#x27;end&#x27;);
-    return true;
-  }
-
-  function addImages(files, autoInsert) {
-    var list = Array.prototype.slice.call(files || []).filter(function (f) {
-      return f &amp;&amp; /^image\//.test(f.type || &#x27;&#x27;);
-    });
-    if (!list.length) return;
-
-    var ids = [];
-    var inserted = 0;
-    var chain = Promise.resolve();
-    list.forEach(function (file) {
-      chain = chain.then(function () {
-        return addOneImage(file).then(function (id) {
-          if (!id) return;
-          ids.push(id);
-          if (autoInsert &amp;&amp; insertPlaceholder(id)) inserted++;
-        });
-      });
-    });
-
-    chain.then(function () {
-      renderImages();
-      renderPreview();
-      persist();
-      persistImages();
-      if (!ids.length) { toast(&#x27;这几张图片没能加入，换一张试试&#x27;, &#x27;err&#x27;); return; }
-      if (inserted) {
-        toast(&#x27;已加入 &#x27; + inserted + &#x27; 张图片（&#x27; + ids.join(&#x27;、&#x27;) + &#x27;），并插入到光标所在处&#x27;);
-      } else {
-        toast(&#x27;已加入图片库：&#x27; + ids.join(&#x27;、&#x27;) + &#x27; —— 在正文里单独一行写 [&#x27; + ids[0] + &#x27;] 即可插入&#x27;);
-      }
-    });
-  }
-
-  // 剪贴板粘贴图片（Ctrl+V）
-  function imagesFromClipboard(e) {
-    var out = [];
-    var dt = e.clipboardData || window.clipboardData;
-    if (!dt) return out;
-    if (dt.items) {
-      for (var i = 0; i &lt; dt.items.length; i++) {
-        var it = dt.items[i];
-        if (it.kind === &#x27;file&#x27; &amp;&amp; /^image\//.test(it.type)) {
-          var f = it.getAsFile();
-          if (f) out.push(f);
-        }
-      }
-    }
-    if (!out.length &amp;&amp; dt.files) {
-      for (var j = 0; j &lt; dt.files.length; j++) {
-        if (/^image\//.test(dt.files[j].type)) out.push(dt.files[j]);
-      }
-    }
-    return out;
-  }
-
-  /* ---------------------------------------------------------------
-   * 主题卡片
-   * ------------------------------------------------------------- */
-  function renderThemes() {
-    var box = $(&#x27;themeList&#x27;);
-    box.innerHTML = &#x27;&#x27;;
-    THEMES.forEach(function (t) {
-      var b = document.createElement(&#x27;button&#x27;);
-      b.type = &#x27;button&#x27;;
-      b.className = &#x27;theme-card&#x27; + (t.key === state.theme ? &#x27; on&#x27; : &#x27;&#x27;);
-      b.title = t.name;
-      var prev = document.createElement(&#x27;div&#x27;);
-      prev.className = &#x27;theme-prev&#x27;;
-      prev.style.background = hex(t.coverBg);
-      var l1 = document.createElement(&#x27;div&#x27;);
-      l1.className = &#x27;l1&#x27;;
-      l1.style.background = hex(t.coverTitle);
-      var l2 = document.createElement(&#x27;div&#x27;);
-      l2.className = &#x27;l2&#x27;;
-      l2.style.background = hex(t.accent);
-      prev.appendChild(l1);
-      prev.appendChild(l2);
-      var nm = document.createElement(&#x27;div&#x27;);
-      nm.className = &#x27;theme-name&#x27;;
-      nm.textContent = t.name;
-      b.appendChild(prev);
-      b.appendChild(nm);
-      b.onclick = function () {
-        state.theme = t.key;
-        renderThemes();
-        renderPreview();
-        persist();
-      };
-      box.appendChild(b);
-    });
-  }
-
-  /* ---------------------------------------------------------------
-   * 草稿持久化
-   * ------------------------------------------------------------- */
-  var persist = debounce(function () {
-    try {
-      var meta = readForm();
-      localStorage.setItem(LS_KEY, JSON.stringify({
-        outline: $(&#x27;outline&#x27;).value,
-        title: meta.title, subtitle: meta.subtitle, author: meta.author, date: meta.date,
-        ratio: meta.ratio, theme: meta.theme, footer: meta.footer,
-        pageNum: meta.pageNum, fileName: meta.fileName
-      }));
-    } catch (e) { /* 隐私模式下可能不可用，忽略 */ }
-  }, 500);
-
-  function restore() {
-    var raw = null;
-    try { raw = localStorage.getItem(LS_KEY); } catch (e) { }
-    var d = null;
-    if (raw) { try { d = JSON.parse(raw); } catch (e) { d = null; } }
-
-    if (!d) {
-      $(&#x27;outline&#x27;).value = SAMPLE;
-      $(&#x27;fTitle&#x27;).value = &#x27;智慧课堂解决方案&#x27;;
-      $(&#x27;fSubtitle&#x27;).value = &#x27;面向中小学的数字化教学新体验&#x27;;
-      $(&#x27;fAuthor&#x27;).value = &#x27;教学研发部&#x27;;
-      $(&#x27;fDate&#x27;).value = todayStr();
-      $(&#x27;fName&#x27;).value = &#x27;&#x27;;
-      $(&#x27;fFooter&#x27;).value = &#x27;内部资料&#x27;;
-      return;
-    }
-    $(&#x27;outline&#x27;).value = d.outline || SAMPLE;
-    $(&#x27;fTitle&#x27;).value = d.title || &#x27;&#x27;;
-    $(&#x27;fSubtitle&#x27;).value = d.subtitle || &#x27;&#x27;;
-    $(&#x27;fAuthor&#x27;).value = d.author || &#x27;&#x27;;
-    $(&#x27;fDate&#x27;).value = d.date || &#x27;&#x27;;
-    $(&#x27;fRatio&#x27;).value = d.ratio || &#x27;16:9&#x27;;
-    $(&#x27;fFooter&#x27;).value = d.footer || &#x27;&#x27;;
-    $(&#x27;fName&#x27;).value = d.fileName || &#x27;&#x27;;
-    $(&#x27;fPageNum&#x27;).checked = d.pageNum !== false;
-    state.theme = d.theme || &#x27;business&#x27;;
-  }
-
-  /* ---------------------------------------------------------------
-   * 初始化
-   * ------------------------------------------------------------- */
-  function init() {
-    restore();
-    renderThemes();
-    renderImages();
-    renderDir();
-    renderPreview();
-
-    var rerender = debounce(renderPreview, 220);
-    var rerenderAndSave = debounce(function () { renderPreview(); persist(); }, 260);
-
-    $(&#x27;outline&#x27;).addEventListener(&#x27;input&#x27;, rerenderAndSave);
-    $(&#x27;fTitle&#x27;).addEventListener(&#x27;input&#x27;, function () {
-      syncCoverTitle(this.value);
-      rerenderAndSave();
-    });
-    [&#x27;fSubtitle&#x27;, &#x27;fAuthor&#x27;, &#x27;fDate&#x27;, &#x27;fFooter&#x27;, &#x27;fName&#x27;].forEach(function (id) {
-      $(id).addEventListener(&#x27;input&#x27;, rerenderAndSave);
-    });
-    $(&#x27;fRatio&#x27;).addEventListener(&#x27;change&#x27;, function () { renderPreview(); persist(); });
-    $(&#x27;fPageNum&#x27;).addEventListener(&#x27;change&#x27;, function () { renderPreview(); persist(); });
-
-    $(&#x27;imgInput&#x27;).addEventListener(&#x27;change&#x27;, function (e) {
-      addImages(e.target.files, true);
-      e.target.value = &#x27;&#x27;;
-    });
-
-    // 直接粘贴截图（Ctrl+V）：加入图片库，并在光标处插入 [imgN]
-    document.addEventListener(&#x27;paste&#x27;, function (e) {
-      var imgs = imagesFromClipboard(e);
-      if (!imgs.length) return;
-      e.preventDefault();
-      addImages(imgs, true);
-    });
-
-    // 拖拽图片进页面
-    document.addEventListener(&#x27;dragover&#x27;, function (e) {
-      if (e.dataTransfer &amp;&amp; e.dataTransfer.types &amp;&amp;
-        (e.dataTransfer.types.indexOf(&#x27;Files&#x27;) &gt; -1 || e.dataTransfer.types.indexOf(&#x27;application/x-moz-file&#x27;) &gt; -1)) {
-        e.preventDefault();
-      }
-    });
-    document.addEventListener(&#x27;drop&#x27;, function (e) {
-      if (!e.dataTransfer || !e.dataTransfer.files || !e.dataTransfer.files.length) return;
-      var imgs = Array.prototype.filter.call(e.dataTransfer.files, function (f) {
-        return /^image\//.test(f.type || &#x27;&#x27;);
-      });
-      if (!imgs.length) return;
-      e.preventDefault();
-      addImages(imgs, true);
-    });
-
-    $(&#x27;btnGenerate&#x27;).addEventListener(&#x27;click&#x27;, onGenerate);
-    $(&#x27;btnPickDir&#x27;).addEventListener(&#x27;click&#x27;, pickDir);
-    $(&#x27;btnResetDir&#x27;).addEventListener(&#x27;click&#x27;, resetDir);
-
-    $(&#x27;btnSample&#x27;).addEventListener(&#x27;click&#x27;, function () {
-      $(&#x27;outline&#x27;).value = SAMPLE;
-      $(&#x27;fTitle&#x27;).value = &#x27;智慧课堂解决方案&#x27;;
-      $(&#x27;fSubtitle&#x27;).value = &#x27;面向中小学的数字化教学新体验&#x27;;
-      $(&#x27;fAuthor&#x27;).value = &#x27;教学研发部&#x27;;
-      $(&#x27;fDate&#x27;).value = todayStr();
-      $(&#x27;fName&#x27;).value = &#x27;&#x27;;
-      renderPreview(); persist();
-      toast(&#x27;示例已载入，可直接点右上角「生成 PPT」看效果&#x27;);
-    });
-
-    $(&#x27;btnClear&#x27;).addEventListener(&#x27;click&#x27;, function () {
-      var hasImg = Object.keys(state.images).length;
-      var msg = hasImg
-        ? &#x27;确定清空大纲、封面信息和图片库（&#x27; + hasImg + &#x27; 张图片）吗？此操作不可撤销。&#x27;
-        : &#x27;确定清空大纲和封面信息吗？此操作不可撤销。&#x27;;
-      if (!confirm(msg)) return;
-      $(&#x27;outline&#x27;).value = &#x27;&#x27;;
-      $(&#x27;fTitle&#x27;).value = &#x27;&#x27;;
-      $(&#x27;fSubtitle&#x27;).value = &#x27;&#x27;;
-      $(&#x27;fAuthor&#x27;).value = &#x27;&#x27;;
-      $(&#x27;fDate&#x27;).value = &#x27;&#x27;;
-      $(&#x27;fName&#x27;).value = &#x27;&#x27;;
-      $(&#x27;fFooter&#x27;).value = &#x27;&#x27;;
-      state.images = {};
-      renderImages();
-      persistImages();
-      renderPreview(); persist();
-    });
-
-    document.addEventListener(&#x27;keydown&#x27;, function (e) {
-      if ((e.ctrlKey || e.metaKey) &amp;&amp; e.key === &#x27;Enter&#x27;) { e.preventDefault(); onGenerate(); }
-    });
-
-    // 预览卡片自适应缩放
-    if (window.ResizeObserver) {
-      new ResizeObserver(function () { fitThumbs(); }).observe($(&#x27;preview&#x27;));
-    }
-    window.addEventListener(&#x27;resize&#x27;, debounce(fitThumbs, 120));
-
-    // 供调试/二次开发使用
-    window.__pptTool = {
-      buildModel: buildModel,
-      buildPptx: buildPptx,
-      parseOutline: parseOutline,
-      state: state
-    };
-
-    // 恢复上次的文件夹句柄
-    idbGet(&#x27;outDir&#x27;).then(function (h) {
-      if (h &amp;&amp; h.name) {
-        state.dirHandle = h;
-        renderDir();
-      }
-    }).catch(function (e) { console.warn(&#x27;读取上次的文件夹失败&#x27;, e); });
-
-    // 恢复上次的图片库
-    idbGet(&#x27;images&#x27;).then(function (imgs) {
-      if (!imgs || typeof imgs !== &#x27;object&#x27;) return;
-      if (!Object.keys(imgs).length) return;
-      state.images = imgs;
-      renderImages();
-      renderPreview();
-    }).catch(function (e) { console.warn(&#x27;读取图片库失败&#x27;, e); });
-  }
-
-  if (document.readyState === &#x27;loading&#x27;) {
-    document.addEventListener(&#x27;DOMContentLoaded&#x27;, init);
-  } else {
-    init();
-  }
-})();
-</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">style.css</span><span class="file__note">界面样式</span><button class="file__copy" type="button">复制</button></summary><pre><code>:root {
-  --bg: #f2f4f7;
-  --panel: #ffffff;
-  --line: #e4e7ec;
-  --text: #1d2129;
-  --muted: #6b7280;
-  --brand: #2b62e8;
-  --brand-d: #1c4bc4;
-  --shadow: 0 2px 10px rgba(16, 24, 40, .06);
-  --radius: 14px;
-}
-
-* { box-sizing: border-box; }
-
-html, body {
-  margin: 0;
-  padding: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, system-ui, sans-serif;
-  font-size: 14px;
-  -webkit-font-smoothing: antialiased;
-}
-
-/* ---------------- 顶栏 ---------------- */
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 12px 22px;
-  background: linear-gradient(120deg, #101a33 0%, #1b2f5c 58%, #2b62e8 160%);
-  color: #fff;
-  box-shadow: 0 2px 14px rgba(16, 24, 40, .18);
-}
-
-.brandwrap { display: flex; align-items: center; gap: 12px; min-width: 0; }
-
-.logo {
-  width: 36px; height: 36px;
-  border-radius: 10px;
-  background: #fff;
-  color: #1b2f5c;
-  font-weight: 800;
-  font-size: 20px;
-  display: flex; align-items: center; justify-content: center;
-  flex: 0 0 auto;
-}
-
-.brandtext h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: .3px; }
-.brandtext .sub { margin: 2px 0 0; font-size: 12px; color: rgba(255,255,255,.72); }
-
-.top-actions { display: flex; gap: 8px; flex: 0 0 auto; }
-
-button { font-family: inherit; cursor: pointer; border-radius: 9px; font-size: 13px; transition: .15s; }
-
-.primary {
-  border: 0;
-  background: #fff;
-  color: #1b2f5c;
-  font-weight: 700;
-  padding: 9px 20px;
-}
-.primary:hover { background: #eef3ff; }
-.primary:disabled { opacity: .6; cursor: progress; }
-
-.ghost {
-  border: 1px solid rgba(255,255,255,.32);
-  background: transparent;
-  color: #fff;
-  padding: 8px 14px;
-}
-.ghost:hover { background: rgba(255,255,255,.14); }
-
-/* ---------------- 布局 ---------------- */
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  gap: 18px;
-  padding: 18px 22px 40px;
-  max-width: 1640px;
-  margin: 0 auto;
-  align-items: start;
-}
-
-.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
-
-.card {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 16px 18px 18px;
-}
-
-.step-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
-.step-head h2 { margin: 0; font-size: 15px; font-weight: 700; }
-
-.num {
-  width: 22px; height: 22px; border-radius: 50%;
-  background: #e8efff; color: var(--brand);
-  font-size: 12px; font-weight: 700;
-  display: flex; align-items: center; justify-content: center;
-  flex: 0 0 auto;
-}
-
-.hint { margin: 4px 0 12px; color: var(--muted); font-size: 12.5px; line-height: 1.7; }
-.hint.tiny { font-size: 12px; }
-.hint code {
-  background: #f0f3f9;
-  border: 1px solid #e2e8f4;
-  border-radius: 5px;
-  padding: 0 5px;
-  font-family: Consolas, &quot;Courier New&quot;, monospace;
-  font-size: 11.5px;
-  color: #2b62e8;
-}
-
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
-.field { display: flex; flex-direction: column; gap: 5px; }
-.field.span2 { grid-column: span 2; }
-.field &gt; span { font-size: 12px; color: #4b5563; font-weight: 600; }
-
-input[type=&quot;text&quot;], select, textarea {
-  width: 100%;
-  border: 1px solid #d8dde8;
-  border-radius: 9px;
-  padding: 8px 11px;
-  font-size: 13px;
-  font-family: inherit;
-  color: var(--text);
-  background: #fff;
-  outline: none;
-  transition: .15s;
-}
-input[type=&quot;text&quot;]:focus, select:focus, textarea:focus {
-  border-color: var(--brand);
-  box-shadow: 0 0 0 3px rgba(43, 98, 232, .12);
-}
-
-textarea {
-  min-height: 300px;
-  resize: vertical;
-  line-height: 1.85;
-  font-size: 13px;
-  padding: 12px 14px;
-  background: #fcfdff;
-}
-
-.check { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: #4b5563; padding-top: 20px; }
-.check input { width: 15px; height: 15px; accent-color: var(--brand); }
-
-/* ---------------- 图片库 ---------------- */
-.imgbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
-
-.filebtn {
-  display: inline-block;
-  border: 1px dashed #c3cfe6;
-  color: var(--brand);
-  background: #f7faff;
-  border-radius: 9px;
-  padding: 7px 13px;
-  font-size: 12.5px;
-  cursor: pointer;
-}
-.filebtn:hover { background: #eef4ff; border-color: var(--brand); }
-
-.img-list { display: flex; gap: 8px; flex-wrap: wrap; }
-
-.paste-tip { font-size: 12px; color: var(--muted); }
-.paste-tip kbd {
-  display: inline-block;
-  border: 1px solid #d5dbe7;
-  border-bottom-width: 2px;
-  border-radius: 5px;
-  background: #f8fafd;
-  padding: 0 5px;
-  margin: 0 1px;
-  font-family: Consolas, monospace;
-  font-size: 11px;
-  color: #475467;
-}
-
-.img-chip {
-  position: relative;
-  width: 62px; height: 46px;
-  border-radius: 7px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  background: #fff;
-}
-.img-chip img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.img-chip .tag {
-  position: absolute; left: 0; bottom: 0;
-  background: rgba(17, 25, 40, .72);
-  color: #fff;
-  font-size: 9.5px;
-  padding: 1px 5px;
-  letter-spacing: .2px;
-}
-.img-chip .del {
-  position: absolute; right: 0; top: 0;
-  width: 16px; height: 16px;
-  border: 0; padding: 0;
-  border-radius: 0 0 0 6px;
-  background: rgba(17, 25, 40, .6);
-  color: #fff;
-  font-size: 11px;
-  line-height: 16px;
-  text-align: center;
-}
-.img-chip .del:hover { background: #d92020; }
-
-/* ---------------- 主题选择 ---------------- */
-.themes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; margin-bottom: 14px; }
-
-.theme-card {
-  border: 2px solid var(--line);
-  border-radius: 10px;
-  overflow: hidden;
-  cursor: pointer;
-  background: #fff;
-  transition: .15s;
-  padding: 0;
-}
-.theme-card:hover { transform: translateY(-1px); border-color: #b9c8e6; }
-.theme-card.on { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(43,98,232,.14); }
-
-.theme-prev { height: 42px; position: relative; display: flex; flex-direction: column; justify-content: center; padding: 0 7px; gap: 3px; }
-.theme-prev .l1 { height: 5px; width: 70%; border-radius: 2px; }
-.theme-prev .l2 { height: 3px; width: 45%; border-radius: 2px; opacity: .55; }
-.theme-name { font-size: 11px; color: #4b5563; padding: 4px 0 5px; text-align: center; }
-.theme-card.on .theme-name { color: var(--brand); font-weight: 700; }
-
-/* ---------------- 输出设置 ---------------- */
-.outbox { margin-top: 12px; border: 1px solid var(--line); border-radius: 11px; padding: 12px 14px; background: #fafbfe; }
-.outrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.outlabel { font-size: 12px; color: #4b5563; font-weight: 600; margin-bottom: 3px; }
-.dirtext { font-size: 12.5px; color: #1f2937; word-break: break-all; }
-.dirtext.ok { color: #0f7b3f; }
-.outbtns { display: flex; gap: 8px; flex: 0 0 auto; }
-.outbtns .ghost, .outbtns .tiny-btn {
-  border: 1px solid #cfd8e8;
-  background: #fff;
-  color: #2b62e8;
-  padding: 7px 13px;
-}
-.outbtns .ghost:hover { background: #eef4ff; }
-.tiny-btn { border: 1px solid var(--line); background: #fff; color: var(--muted); padding: 7px 11px; }
-.tiny-btn:hover { color: #d92020; border-color: #f3c2c2; }
-
-/* ---------------- 预览 ---------------- */
-.right { position: sticky; top: 74px; }
-
-.preview-head {
-  display: flex; align-items: baseline; justify-content: space-between;
-  margin: 0 2px 10px;
-}
-.ph-title { font-size: 14px; font-weight: 700; }
-.muted { color: var(--muted); font-size: 12px; }
-
-.preview {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  max-height: calc(100vh - 130px);
-  overflow-y: auto;
-  padding: 2px 4px 20px 2px;
-}
-
-.thumb-wrap { }
-
-.thumb {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  background: #fff;
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 3px 12px rgba(16, 24, 40, .12);
-  border: 1px solid #e6e9f0;
-}
-.thumb.r43 { aspect-ratio: 4 / 3; }
-
-.thumb .canvas {
-  position: absolute;
-  top: 0; left: 0;
-  transform-origin: top left;
-  background: #fff;
-  overflow: hidden;
-}
-.thumb .canvas * { box-sizing: border-box; }
-
-.pg-label { font-size: 11.5px; color: var(--muted); margin: 6px 2px 0; }
-
-/* ---------------- toast ---------------- */
-.toast {
-  position: fixed;
-  left: 50%;
-  bottom: 26px;
-  transform: translate(-50%, 20px);
-  background: rgba(20, 26, 40, .94);
-  color: #fff;
-  padding: 11px 20px;
-  border-radius: 10px;
-  font-size: 13px;
-  max-width: min(760px, 88vw);
-  opacity: 0;
-  pointer-events: none;
-  transition: .25s;
-  z-index: 99;
-  line-height: 1.6;
-  box-shadow: 0 8px 26px rgba(0,0,0,.24);
-}
-.toast.show { opacity: 1; transform: translate(-50%, 0); }
-.toast.ok { background: #0f7b3f; }
-.toast.err { background: #b42318; }
-
-/* ---------------- 响应式 ---------------- */
-@media (max-width: 1080px) {
-  .layout { grid-template-columns: 1fr; }
-  .right { position: static; order: -1; }
-  .preview { max-height: none; overflow: visible; padding-bottom: 4px; }
-  .themes { grid-template-columns: repeat(3, 1fr); }
-}
-@media (max-width: 720px) {
-  .topbar { flex-wrap: wrap; }
-  .grid { grid-template-columns: 1fr; }
-  .field.span2 { grid-column: span 1; }
-  .layout { padding: 14px; }
-  .themes { grid-template-columns: repeat(2, 1fr); }
-}
-</code></pre></details><details class="file"><summary class="file__bar"><span class="file__name">使用说明.txt</span><span class="file__note">完整操作说明与常见问题</span><button class="file__copy" type="button">复制</button></summary><pre><code>========================================
- PPT 生成工具（离线版）· 使用说明
-========================================
-
-一、怎么打开
-----------------------------------------
-双击同目录下的 index.html 即可（建议用 Chrome 或 Edge 打开）。
-所有功能都在这台电脑的浏览器里运行，不需要联网，也不会上传任何内容。
-可以把整个「ppt工具」文件夹拷到 U 盘，换电脑照样能用。
-
-建议把这个文件夹放在固定位置，不要单独把 index.html 拖走，
-因为它依赖同目录下的 app.js、style.css 和 vendor\pptxgen.bundle.js。
-
-
-二、三步生成一份 PPT
-----------------------------------------
-第 1 步  填写封面信息
-          主标题、副标题、汇报人、日期。改“主标题”会同步改掉大纲里第一页的 # 标题，
-          两边永远一致。
-
-第 2 步  写内容大纲（这是核心）
-          纯文本写法，右侧实时看到成品样子：
-            # 页标题        每写一行就是一个新页面
-            - 要点          一级要点
-              - 子要点      行首空两格再写 - ，就是二级要点
-            &gt; 备注          写进“演讲者备注”，放映时观众看不到
-            [img1]          单独一行，把图片库里第 1 张图插到该页右侧
-          最后一页标题写“谢谢”“感谢”“Thank”会自动排成结尾页。
-
-第 3 步  选配色、定保存位置
-          5 套配色（商务蓝 / 简约白 / 科技深色 / 党政红 / 清新绿），点一下即时换。
-          画布可选 16:9（宽屏）或 4:3（老投影仪）。
-          点“选择文件夹”指定输出位置；不选也行，生成时会弹出“另存为”让你挑。
-          填好文件名（留空则自动用主标题），点右上角「生成 PPT」。
-
-生成完浏览器底部会提示文件落在哪里。快捷键 Ctrl + Enter 也能生成。
-
-
-三、关于“保存地址”要说明的地方
-----------------------------------------
-浏览器出于安全限制，网页不能直接读写硬盘上的任意路径，所以只有三种方式：
-
-1) 先点「选择文件夹」再生成
-   文件会直接写进你选的那个文件夹，一次选择会被记住，下次不用再选。
-   界面只会显示文件夹名字（浏览器不给完整路径），实际就是你所选的那个文件夹。
-   这是最接近“自定义输出地址”的方式，推荐。
-
-2) 不选文件夹直接生成
-   会弹出系统“另存为”窗口，你可以自己挑任意目录和文件名。
-
-3) 浏览器不支持或被限制时
-   自动改为普通下载，文件进浏览器默认下载目录。
-
-注：方式 1、2 需要 Chrome / Edge 等 Chromium 内核浏览器；
-Firefox 只能用方式 3，下载目录在浏览器设置里改。
-
-
-四、图片（三种加图方式，任选）
-----------------------------------------
-1) 直接粘贴（最快，推荐）
-   在任意截图工具里截好图（Win+Shift+S、微信截图等），回到大纲里按 Ctrl + V，
-   图片直接进图片库，并自动在该页光标处插入 [imgN]，不用再选文件。
-
-2) 选择文件
-   点「＋ 选择图片文件」，可一次选多张。
-
-3) 拖拽
-   直接把图片文件从文件夹拖到页面上，也会进图片库。
-
-图片编号 img1、img2…，正文里单独一行写 [img1] 就排到那一页右侧，左侧文字自动变窄。
-每页最多一张图；把鼠标放到图片库缩略图上会显示编号，点右上角 × 删除。
-图片会跟着大纲一起存在本机，关掉再打开还在；若某个 [imgN] 的图被删了，
-预览里会显示虚线提示“图片不在库中”。
-
-
-五、文件清单
-----------------------------------------
-index.html                 主页面，双击它就能用
-app.js                     生成逻辑（大纲解析 / 排版 / 导出）
-style.css                  界面样式
-vendor\pptxgen.bundle.js   本地 PPT 生成库（PptxGenJS 3.12，已打包好，勿删）
-使用说明.txt               本文件
-
-
-六、常见问题
-----------------------------------------
-Q: 打开一片空白？
-A: 确认是双击 index.html 而不是别的文件；确认 vendor\pptxgen.bundle.js 还在。
-   若用 IE 或很旧的浏览器，请换 Chrome / Edge。
-
-Q: 生成的 PPT 里文字超出版面？
-A: 程序已按“内容越多字号越小”自动排版，并在文本框溢出时自动缩排。
-   如果某一页实在太多字，建议拆成两页——一页 5 条左右最好看。
-
-Q: 想恢复成刚打开时的示例？
-A: 点右上角「载入示例」。所有内容都会自动存在本机浏览器里，
-   关掉再打开还是上次的内容；点「清空」可全部清掉。
-
-Q: 改了内容但没保存？
-A: 边写边自动记在本机。生成的文件不会在关闭后自动更新，改完要点一次「生成 PPT」。
-
-Q: 能生成别的格式吗（PDF、图片）？
-A: 目前只输出 .pptx。在 PowerPoint / WPS 里打开后，可以再“另存为 PDF”。
-</code></pre></details></section>
+<section class="sec rv"><div class="sec__head"><h2>Docs<i>文档资料</i></h2><span>05 / 05</span></div><ul class="docs docs--wide"><li>使用说明<span>三步生成、保存地址说明、图片、FAQ</span></li></ul></section>
   
   <div class="pager">
   <a href="web-builder.html"><span>← 上一个</span><b>离线网页生成工具</b></a>
@@ -2217,7 +670,6 @@ A: 目前只输出 .pptx。在 PowerPoint / WPS 里打开后，可以再“另�
 </div>
   <footer class="foot">
     <span>21 / 2026</span>
-    <a href="https://github.com/goose-big/person-web" target="_blank" rel="noopener">Source ↗</a>
   </footer>
 </main>
 </div>
@@ -2262,27 +714,6 @@ A: 目前只输出 .pptx。在 PowerPoint / WPS 里打开后，可以再“另�
       });
     }, {rootMargin:'-20% 0px -60% 0px'});
     secs.forEach(function(s){ io2.observe(s); });
-  }
-
-  /* ---------- 代码复制 ---------- */
-  document.querySelectorAll('.file__copy').forEach(function(btn){
-    btn.addEventListener('click', function(e){
-      e.preventDefault(); e.stopPropagation();
-      var pre = btn.closest('.file').querySelector('pre');
-      if(!pre) return;
-      var txt = pre.innerText;
-      var done = function(){ var o = btn.textContent; btn.textContent = '已复制'; setTimeout(function(){ btn.textContent = o; }, 1400); };
-      if(navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText(txt).then(done, function(){ fallback(txt, done); });
-      } else { fallback(txt, done); }
-    });
-  });
-  function fallback(txt, done){
-    var ta = document.createElement('textarea');
-    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    try{ document.execCommand('copy'); done(); }catch(err){}
-    document.body.removeChild(ta);
   }
 
   /* ---------- 灯箱 ---------- */
