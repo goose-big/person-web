@@ -429,7 +429,7 @@ figure.inln figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.
     <div class="tags"><span>原生 JS</span><span>SPA</span><span>localStorage</span><span>响应式</span></div>
   </div>
 </header>
-
+<div class="phero"><figure class="pshot pshot--crop" style="margin:0"><img src="../assets/img/campus-lms/01.webp" alt="界面：登录页，学生 / 教师 / 管理员三角色入口，演示账号走本地虚构数据" fetchpriority="high" decoding="async"><figcaption>界面：登录页，学生 / 教师 / 管理员三角色入口，演示账号走本地虚构数据</figcaption></figure></div>
 
 <main class="main">
   <section class="sec rv"><div class="sec__head"><h2>Overview<i>概览</i></h2><span>01 / 05</span></div><div class="prose"><p>一个面向校内课程教学的可运行 Web 原型：覆盖管理员、教师、学生三类角色，把作业从发布到退回重交的闭环走完。桌面端是课程工作台布局，移动端换成校园服务卡片加底部导航，交互参考手机版易班，学业信息参考教务系统常用栏目的组织方式。</p><p>学生能看课程与课表、在线提交文本或文件、查看批阅结果与反馈、按退回意见重交，也能读教学资料、看成绩与学分绩点、向教师提问。教师能维护课程简介与大纲、发布与编辑作业、看班级提交情况、在线评分写评语或退回、导出 CSV 成绩，并分类上传资料、回复和置顶课程问题。</p><p>管理员维护用户、角色、密码与账号状态，支持按行批量导入账号，维护教学班，发布定时生效或下架的公告，配置学校与学期信息以及 50 MB 附件上限。</p><p>技术上刻意保持零依赖：原生 JS 写 SPA，路由用 hash，数据存 localStorage，所以克隆下来就能跑，不需要装包。附带冒烟测试脚本，用本机 Chrome 或 Edge 自动检查三角色核心页面、390 px 手机视口、作业提交、退回重交、评分与成绩可见性。</p><p>README 里也写了边界：这是课程作业原型，不连真实教务系统，不含选课、重修、缓考、支付、短信或直播；浏览器只存文件名和大小，不持久化二进制附件。正式部署要补服务端认证、按课程与班级的数据权限、文件头校验、隔离存储、审计日志与事务。</p></div></section>
